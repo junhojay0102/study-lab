@@ -1,4 +1,14 @@
 /*! study-lab · 모바일 퍼스트 (360px 기준) · 라이트/다크 자동 */
+/* Noto Sans KR (OFL 1.1) — 셀프 호스팅 가변 폰트(wght 100–900).
+   공신폰 학습지원 앱처럼 외부 CDN이 막힌 환경에서도 뜨도록 저장소 내부 fonts/에서 로드.
+   원본: google/fonts ofl/notosanskr NotoSansKR[wght].ttf → 한글 음절 전체(U+AC00–D7A3)·로마자·문장부호 서브셋 */
+@font-face {
+  font-family: 'Noto Sans KR';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/NotoSansKR-Variable.woff2') format('woff2');
+}
 :root {
   --bg: #f4f1ea;
   --paper: #fffdf8;
@@ -66,7 +76,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
 body {
-  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+  font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
   font-size: 15px;
   line-height: 1.55;
   word-break: keep-all;

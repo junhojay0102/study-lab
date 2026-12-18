@@ -78,7 +78,8 @@
 | 파일 | 설명 |
 |---|---|
 | `index.html` | 앱 껍데기 — 스크립트 6개(keys → 공부 데이터 → gemini → app → study) + 테마 초기화 스니펫 |
-| `style.css` | 모바일 퍼스트 스타일(360px 기준, 라이트/다크·테마 토글) + 공부 모드 스타일 |
+| `style.css` | 모바일 퍼스트 스타일(360px 기준, 라이트/다크·테마 토글) + 공부 모드 스타일. 맨 위 `@font-face`로 셀프 호스팅 `Noto Sans KR`(가변 wght 100–900)을 선언하고 `body` font-family 최상단에 둔다 |
+| `fonts/` | `NotoSansKR-Variable.woff2`(약 1.09MB, 한글 음절 전체 U+AC00–D7A3·로마자·문장부호 서브셋 가변 폰트) + `OFL.txt`(SIL Open Font License 1.1). 외부 CDN이 막힌 공신폰에서도 저장소 내부에서 로드 |
 | `app.js` | 홈(공부 카드·AI 키 패널·테마 토글), `keys.enc.json` 감지·복호화, 딥링크 진입, `window.StudyLab` 노출 |
 | `study.js` | 개념·연습 공부 모드(과학 단원/국어 세트, 즉시 채점, 힌트/해설, 문단 메모·하이라이트, AI 질문 모달, 서술형 AI 첨삭·자가 체크) |
 | `study-science.js` / `study-science.json` | 공부 모드 과학 6단원 개념 카드(SVG 6종) + 확인 퀴즈 30문항(`SC101`~`SC130`) |
@@ -87,6 +88,7 @@
 | `keys.js` | `C15Keys` — 암호 백업(`keys.enc.json`) 형식 호환 |
 | `keys.enc.json` | c15-printer와 공유하는 암호화 키 백업 |
 | `qa/qa_study_360.py` | 공부 모드 360px QA — 홈·과학·국어·AI 모의 응답·딥링크·테마·키 패널·데스크톱 뷰포트 |
+| `qa/qa_font_360.py` | 셀프 호스팅 폰트 360px QA — 외부 CDN 차단 상태에서 `document.fonts` 로드(`Noto Sans KR` 100 900) · 400/700/900 체크 · 오류 0건 |
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
 
 ### 문항 추가·수정
