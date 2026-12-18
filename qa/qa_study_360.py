@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""study-lab 개념·연습 공부 모드 360px QA
-- 과학 6단원(SC101~SC130) · 국어 4세트(KR101~KR116) 흐름 검증 + 스크린샷
+"""study-lab 개념·연습 공부 모드 360px QA (레벨테스트 제거 후)
+- 홈(탭 없이 공부 카드 2개) · 과학 6단원(SC101~SC130) · 국어 4세트(KR101~KR116)
+- 테마 토글(자동/라이트/다크) · Gemini 키 패널(keys.enc.json) · 딥링크(?code=SC101/KR101)
+- 데스크톱 뷰포트 · 콘솔/페이지 오류 0건
 - 실행: QA_OUT=... CHROME_PATH=... python3 qa/qa_study_360.py
 """
-import http.server, threading, functools, os, json, time
+import http.server, threading, functools, os, json
 from playwright.sync_api import sync_playwright
 
 ROOT = os.environ.get("STUDY_LAB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,40 +38,106 @@ def clear_toast(page):
     page.evaluate("const t=document.getElementById('toast'); if(t) t.classList.remove('show');")
     page.wait_for_timeout(260)
 
-def make_ctx(b, init_script=None):
-    ctx = b.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
+def make_ctx(b, init_script=None, width=360, height=780, mobile=True):
+    ctx = b.new_context(viewport={"width": width, "height": height},
+                        device_scale_factor=2 if mobile else 1,
+                        is_mobile=mobile, has_touch=mobile, locale="ko-KR")
     ctx.grant_permissions(["clipboard-read", "clipboard-write"])
     if init_script:
         ctx.add_init_script(init_script)
     return ctx
 
+def bg(page):
+    return page.evaluate("getComputedStyle(document.body).backgroundColor")
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=EXE, args=["--no-sandbox"]) if EXE else p.chromium.launch(args=["--no-sandbox"])
 
-    # ═══════════════ 1) 홈 탭 → 과학 공부 모드 ═══════════════
+    # ═══════════════ 1) 홈(공부 전용) → 테마 토글 → 키 패널 ═══════════════
     ctx1 = make_ctx(b)
     page = ctx1.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     page.goto(BASE, wait_until="networkidle")
-    page.wait_for_timeout(300)
+    page.wait_for_timeout(350)
 
-    check(page.locator(".home-tab").count() == 2, "홈: 2탭(레벨테스트 / 개념·연습 공부)")
-    check(page.locator(".subject-card").count() == 2, "홈(레벨테스트 탭): 기존 과목 카드 2개 유지")
-    check("active" in (page.locator('.home-tab[data-tab="test"]').get_attribute("class") or ""), "홈: 기본은 레벨테스트 탭")
-    shot(page, "30-study-home-test-360.png")
-
-    page.locator('.home-tab[data-tab="study"]').click()
-    page.wait_for_timeout(250)
-    check(page.locator(".study-card").count() == 2, "홈(개념·연습 공부 탭): 공부 카드 2개")
+    check(page.locator(".home-tab").count() == 0 and page.locator(".home-tabs").count() == 0, "홈: 탭 바 제거됨 (탭 전환 없음)")
+    check(page.locator(".subject-card").count() == 2 and page.locator(".study-card").count() == 2, "홈: 공부 카드 2개(과학·국어) 바로 표시")
     check(page.locator('[data-study-open="science"]').count() == 1 and page.locator('[data-study-open="korean"]').count() == 1, "홈: 과학/국어 공부 카드 버튼")
-    check("푼 문항 0/30" in page.inner_text('[data-study-open="science"]'), "홈: 과학 진행률 표시(0/30)")
-    check("객관식 0/12" in page.inner_text('[data-study-open="korean"]'), "홈: 국어 진행률 표시")
-    no_overflow(page, "홈(공부 탭)")
-    shot(page, "31-study-home-360.png")
+    sci_card = page.inner_text('[data-study-open="science"]')
+    kor_card = page.inner_text('[data-study-open="korean"]')
+    check("과학 · 중1 개념 1회독" in sci_card and "30문항" in sci_card and "푼 문항 0/30" in sci_card, "홈: 과학 카드(중1 개념 1회독·30문항·진행률 0/30)")
+    check("국어 · 탈내신 교양 비문학" in kor_card and "16문항" in kor_card and "객관식 0/12" in kor_card, "홈: 국어 카드(교양 비문학·16문항·진행률)")
+    check(page.evaluate("window.SCIENCE_TEST === undefined && window.KOREAN_TEST === undefined"), "레벨테스트 데이터(SCIENCE_TEST/KOREAN_TEST) 미로드")
+    title = page.title()
+    desc = page.locator('meta[name="description"]').get_attribute("content") or ""
+    body_txt = page.inner_text("body")
+    for word in ("레벨테스트", "레테", "계단식"):
+        check(word not in title and word not in desc and word not in body_txt and word not in page.content().replace("study_lab", ""), f"홈: '{word}' 문구 없음 (title·description·본문)")
+    no_overflow(page, "홈")
+    shot(page, "home-study-only-360.png")
 
-    # 과학 1단원
+    # 테마 토글: 자동 → 라이트 → 다크 → 자동
+    tbtn = page.locator("#theme-toggle")
+    check(tbtn.inner_text().strip() == "🌓 자동", f"테마: 기본 자동 — '{tbtn.inner_text().strip()}'")
+    page.emulate_media(color_scheme="dark")
+    page.wait_for_timeout(120)
+    check(bg(page) == "rgb(19, 21, 26)", f"테마: 자동 + OS 다크 → 다크 배경 ({bg(page)})")
+    page.emulate_media(color_scheme="light")
+    page.wait_for_timeout(120)
+    check(bg(page) == "rgb(244, 241, 234)", f"테마: 자동 + OS 라이트 → 라이트 배경 ({bg(page)})")
+    tbtn.click(); page.wait_for_timeout(120)
+    check(tbtn.inner_text().strip() == "☀️ 라이트" and page.evaluate("document.documentElement.getAttribute('data-theme')") == "light", "테마: 클릭 → 라이트")
+    page.emulate_media(color_scheme="dark"); page.wait_for_timeout(120)
+    check(bg(page) == "rgb(244, 241, 234)", f"테마: 라이트 고정은 OS 다크에서도 라이트 ({bg(page)})")
+    shot(page, "theme-light-360.png")
+    tbtn.click(); page.wait_for_timeout(150)
+    check(tbtn.inner_text().strip() == "🌙 다크" and page.evaluate("document.documentElement.getAttribute('data-theme')") == "dark", "테마: 클릭 → 다크")
+    check(bg(page) == "rgb(19, 21, 26)", f"테마: 다크 배경 적용 ({bg(page)})")
+    check(page.locator("#theme-color").get_attribute("content") == "#13151a", "테마: theme-color 메타 다크로 변경")
+    shot(page, "theme-dark-360.png")
+    # 새로고침 후에도 다크 유지(헤드 스니펫이 먼저 적용)
+    page.reload(wait_until="networkidle"); page.wait_for_timeout(300)
+    check(page.evaluate("document.documentElement.getAttribute('data-theme')") == "dark" and page.locator("#theme-toggle").inner_text().strip() == "🌙 다크", "테마: 새로고침 후 다크 유지")
+    page.locator("#theme-toggle").click(); page.wait_for_timeout(150)
+    check(page.locator("#theme-toggle").inner_text().strip() == "🌓 자동" and page.evaluate("document.documentElement.getAttribute('data-theme')") is None, "테마: 다시 클릭 → 자동 복귀")
+    page.emulate_media(color_scheme="light"); page.wait_for_timeout(100)
+
+    # 키 패널: 저장소 keys.enc.json 감지 + 틀린 비밀번호 오류 + 붙여넣기 복호화 왕복 + 삭제
+    page.locator("#key-panel > summary").click()
+    page.wait_for_timeout(250)
+    repo_txt = page.inner_text("#keys-repo-status")
+    check("암호화된 키 파일 있음" in repo_txt, f"키 패널: keys.enc.json 감지 — '{repo_txt}'")
+    check(not page.evaluate("document.getElementById('keys-repo-row').hidden"), "키 패널: 백업 비밀번호 입력칸 표시")
+    page.fill("#keys-repo-pw", "wrongpassword123")
+    page.locator('[data-action="repo-load"]').click()
+    page.wait_for_timeout(1800)
+    err_txt = page.inner_text("#key-status-line")
+    check("불러오지 못했어" in err_txt, f"키 패널: 틀린 비밀번호 오류 안내 — '{err_txt[:60]}'")
+
+    env_json = page.evaluate("""async () => {
+      const env = await C15Keys.encryptKeys({password:'studyLabTest123', keys:{gemini:'AIzaSyTESTKEY_studylab_000000000000'}});
+      return C15Keys.toJson(env);
+    }""")
+    page.locator(".kp-paste > summary").click()
+    page.fill("#keys-paste", env_json)
+    page.fill("#keys-paste-pw", "studyLabTest123")
+    page.locator('[data-action="paste-load"]').click()
+    page.wait_for_timeout(1500)
+    saved_key = page.evaluate("localStorage.getItem('c15_gemini_key')")
+    check(saved_key == "AIzaSyTESTKEY_studylab_000000000000", "키 패널: keys.enc.json 형식 복호화 → localStorage c15_gemini_key 저장")
+    check("저장됨 · 끝 4자리 0000" in page.inner_text("#key-panel > summary"), "키 패널: 저장 상태(끝 4자리) 표시")
+    clear_toast(page)
+    shot(page, "key-panel-360.png")
+    page.locator('[data-action="key-delete"]').click()
+    page.wait_for_timeout(200)
+    check(page.evaluate("localStorage.getItem('c15_gemini_key')") is None, "키 패널: 저장한 키 삭제")
+    clear_toast(page)
+    page.locator("#key-panel > summary").click()  # 닫기
+    page.wait_for_timeout(150)
+
+    # ═══════════════ 2) 과학 공부 모드 ═══════════════
     page.locator('[data-study-open="science"]').click()
     page.wait_for_selector(".concept-card")
     page.wait_for_timeout(200)
@@ -93,7 +161,6 @@ with sync_playwright() as p:
     page.wait_for_timeout(150)
     check(q1.locator(".qi-explain").count() == 1, "SC101: 해설 두 번째 클릭 시 전체 해설 표시")
     check("지렁이" in q1.locator(".qi-explain").inner_text(), "SC101: 해설에 근거(지렁이) 포함")
-    # 오답(0번 고래) 선택
     q1.locator('.opt[data-i="0"]').click()
     page.wait_for_timeout(180)
     q1 = page.locator('.q-item[data-code="SC101"]')
@@ -102,19 +169,15 @@ with sync_playwright() as p:
     check(q1.locator('.opt[data-i="3"].correct').count() == 1 and q1.locator('.opt[data-i="0"].wrong').count() == 1, "SC101: 정답/내 답 선지 색 구분")
     no_overflow(page, "과학 1단원 오답 후")
     shot(page, "33-study-sci-sc101-answered-360.png")
-    # 다시 풀기 → 정답(3번 지렁이... SC101 정답은 index 3) 고르기
     q1.locator('[data-st-action="sci-reset"]').click()
     page.wait_for_timeout(150)
     check(page.locator('.q-item[data-code="SC101"] .qi-result').count() == 0, "SC101: 다시 풀기 → 채점 초기화")
     page.locator('.q-item[data-code="SC101"] .opt[data-i="3"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="SC101"] .qi-result').inner_text(), "SC101: 정답 선택 → 즉시 정답 표시")
-    # SC102 정답(3) 선택
     page.locator('.q-item[data-code="SC103"] .opt[data-i="2"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="SC103"] .qi-result').inner_text(), "SC103: 5계 분류 정답(균계) 즉시 채점")
-
-    # 힌트 버튼
     q2 = page.locator('.q-item[data-code="SC102"]')
     q2.locator('[data-st-action="sci-hint"]').click()
     page.wait_for_timeout(150)
@@ -136,8 +199,7 @@ with sync_playwright() as p:
     check(page.locator(".ask-modal").count() == 0, "AI 질문 모달: 닫기 동작")
 
     # 다른 단원 탭 이동: 2단원·3단원(그래프)·6단원(지구 내부)
-    page.locator('.unit-tab[data-i="1"]').click()
-    page.wait_for_timeout(180)
+    page.locator('.unit-tab[data-i="1"]').click(); page.wait_for_timeout(180)
     check("물질의 상태 변화" in page.inner_text(".cc-title"), "과학 2단원 이동: 물질의 상태 변화")
     codes2 = [page.locator(".q-item .qi-code").nth(i).inner_text().strip() for i in range(5)]
     check(codes2[0] == "SC106" and codes2[4] == "SC110", f"과학 2단원 코드 SC106~SC110 — {codes2}")
@@ -146,32 +208,29 @@ with sync_playwright() as p:
     clear_toast(page)
     shot(page, "35-study-sci-unit2-360.png")
 
-    page.locator('.unit-tab[data-i="2"]').click()
-    page.wait_for_timeout(180)
+    page.locator('.unit-tab[data-i="2"]').click(); page.wait_for_timeout(180)
     check("기체의 성질" in page.inner_text(".cc-title") and page.locator(".cc-diagram svg").count() == 1, "과학 3단원: 기체의 성질 + 보일·샤를 그래프 SVG")
     clear_toast(page)
     shot(page, "36-study-sci-unit3-360.png")
 
-    page.locator('.unit-tab[data-i="5"]').click()
-    page.wait_for_timeout(180)
+    page.locator('.unit-tab[data-i="5"]').click(); page.wait_for_timeout(180)
     check("지권의 변화" in page.inner_text(".cc-title"), "과학 6단원 이동: 지권의 변화 & 광합성 기초")
     codes6 = [page.locator(".q-item .qi-code").nth(i).inner_text().strip() for i in range(5)]
     check(codes6 == ["SC126", "SC127", "SC128", "SC129", "SC130"], f"과학 6단원 코드 SC126~SC130 — {codes6}")
     clear_toast(page)
     shot(page, "37-study-sci-unit6-360.png")
 
-    # 다크 모드 스니펫
-    page.emulate_media(color_scheme="dark")
-    page.wait_for_timeout(200)
+    # 다크 모드(OS 자동) 스니펫
+    page.emulate_media(color_scheme="dark"); page.wait_for_timeout(200)
+    check(bg(page) == "rgb(19, 21, 26)", f"다크 모드(자동): 과학 화면 다크 배경 ({bg(page)})")
     shot(page, "38-study-dark-sci-360.png")
-    page.emulate_media(color_scheme="light")
-    page.wait_for_timeout(100)
+    page.emulate_media(color_scheme="light"); page.wait_for_timeout(100)
 
-    # ═══════════════ 2) 국어 공부 모드 ═══════════════
+    # ═══════════════ 3) 국어 공부 모드 ═══════════════
     page.locator('.study-head [data-st-action="home"]').click()
     page.wait_for_selector('[data-study-open="korean"]')
     page.wait_for_timeout(200)
-    check("active" in (page.locator('.home-tab[data-tab="study"]').get_attribute("class") or ""), "홈 복귀: 개념·연습 공부 탭 유지")
+    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 2, "홈 복귀: 탭 없이 공부 카드 2개")
     check("푼 문항 2/30" in page.inner_text('[data-study-open="science"]'), "홈: 과학 진행률 반영(푼 문항 2/30)")
 
     page.locator('[data-study-open="korean"]').click()
@@ -205,14 +264,12 @@ with sync_playwright() as p:
     saved_memo = page.evaluate("JSON.parse(localStorage.getItem('study_lab_study_korean_v1')||'{}').memos")
     check(saved_memo and saved_memo.get("KR1", {}).get("0", "").startswith("롤스:"), "국어: 문단 메모 localStorage 저장")
 
-    # KR101 정답(3) 선택
     page.locator('.q-item[data-code="KR101"] .opt[data-i="3"]').click()
     page.wait_for_timeout(200)
     check("정답!" in page.locator('.q-item[data-code="KR101"] .qi-result').inner_text(), "KR101: 정답 즉시 채점")
     check(page.evaluate("document.querySelector('.study-passage .para .para-memo-input').value").startswith("롤스:"), "국어: 채점 후 재렌더에도 메모 유지")
     check("hl" in (page.locator(".study-passage .para").nth(1).get_attribute("class") or ""), "국어: 재렌더 후 문단 하이라이트 유지")
 
-    # KR102 힌트 게이팅
     q102 = page.locator('.q-item[data-code="KR102"]')
     q102.locator('[data-st-action="kor-explain"]').click()
     page.wait_for_timeout(150)
@@ -224,7 +281,6 @@ with sync_playwright() as p:
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="KR102"] .qi-result').inner_text(), "KR102: 명제 O/X 정답 즉시 채점")
 
-    # KR103 정답(0) 선택, KR104 서술형: 키 없음 → 자가 체크
     page.locator('.q-item[data-code="KR103"] .opt[data-i="0"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="KR103"] .qi-result').inner_text(), "KR103: 논리 적용 정답 즉시 채점")
@@ -246,9 +302,7 @@ with sync_playwright() as p:
     clear_toast(page)
     shot(page, "40-study-kor-essay-selfcheck-360.png")
 
-    # 세트 이동: 4세트(벤야민) 확인
-    page.locator('.unit-tab[data-i="3"]').click()
-    page.wait_for_timeout(200)
+    page.locator('.unit-tab[data-i="3"]').click(); page.wait_for_timeout(200)
     check("벤야민" in page.inner_text(".study-title"), "국어 4세트 이동: 벤야민")
     k4 = [page.locator(".q-item .qi-code").nth(i).inner_text().strip() for i in range(4)]
     check(k4 == ["KR113", "KR114", "KR115", "KR116"], f"국어 4세트 코드 {k4}")
@@ -256,18 +310,17 @@ with sync_playwright() as p:
     clear_toast(page)
     shot(page, "41-study-kor-set4-360.png")
 
-    # 페이지 새로고침 → 진행률/탭/답 유지
-    page.goto(BASE, wait_until="networkidle")
-    page.wait_for_timeout(350)
-    check("active" in (page.locator('.home-tab[data-tab="study"]').get_attribute("class") or ""), "새로고침: 개념·연습 공부 탭 유지")
+    # 새로고침 → 진행률 유지(탭 없음)
+    page.goto(BASE, wait_until="networkidle"); page.wait_for_timeout(350)
+    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 2, "새로고침: 공부 홈 유지")
     sci_card = page.inner_text('[data-study-open="science"]')
-    check("푼 문항 2/30" in sci_card and "맞힌 문항 2/30" in sci_card, f"새로고침: 과학 진행률 유지 — '{sci_card.splitlines()[-2] if len(sci_card.splitlines())>1 else sci_card[:60]}'")
+    check("푼 문항 2/30" in sci_card and "맞힌 문항 2/30" in sci_card, "새로고침: 과학 진행률 유지")
     kor_card = page.inner_text('[data-study-open="korean"]')
     check("객관식 3/12" in kor_card and "서술형 첨삭 1/4" in kor_card, "새로고침: 국어 진행률 유지(객관식 3/12 · 서술형 첨삭 1/4)")
     check(len(errs) == 0, f"콘솔/페이지 오류 없음 (ctx1) — {errs[:3]}")
     ctx1.close()
 
-    # ═══════════════ 3) Gemini 모의 응답: 국어 AI 첨삭 + 과학 AI 질문 ═══════════════
+    # ═══════════════ 4) Gemini 모의 응답: 국어 AI 첨삭 + 과학 AI 질문 ═══════════════
     fake_init = "try{localStorage.setItem('c15_gemini_key','AIzaSyFAKEKEYFORQATESTONLY_1234567890');}catch(e){}"
     ctx2 = make_ctx(b, init_script=fake_init)
     page2 = ctx2.new_page()
@@ -298,7 +351,7 @@ with sync_playwright() as p:
     page2.route("**/generativelanguage.googleapis.com/**", mock_gemini)
     page2.goto(BASE + "?mode=study", wait_until="networkidle")
     page2.wait_for_timeout(300)
-    check("active" in (page2.locator('.home-tab[data-tab="study"]').get_attribute("class") or ""), "딥링크 ?mode=study: 공부 탭으로 시작")
+    check(page2.locator(".home-tab").count() == 0 and page2.locator(".study-card").count() == 2, "딥링크 ?mode=study(호환): 공부 홈 바로 표시")
     check("저장됨 · 끝 4자리 7890" in page2.inner_text("#key-panel > summary"), "키 있는 상태: 홈 키 패널에 저장됨 표시")
 
     page2.locator('[data-study-open="korean"]').click()
@@ -314,12 +367,10 @@ with sync_playwright() as p:
     check("상 · 1점" in page2.locator('.q-item[data-code="KR104"] .grade-badge').inner_text(), "국어 서술형 AI 첨삭: 상 · 1점 뱃지")
     check(calls["grade"] == 1, f"국어 서술형 AI 첨삭: Gemini 요청 1회 — {calls}")
     gb = page2.locator('.q-item[data-code="KR104"]')
-    gb.scroll_into_view_if_needed()
-    page2.wait_for_timeout(200)
+    gb.scroll_into_view_if_needed(); page2.wait_for_timeout(200)
     shot(page2, "42-study-kor-ai-grade-360.png", full=False)
     no_overflow(page2, "국어 AI 첨삭")
 
-    # 과학 AI에게 더 물어보기 (모의 응답)
     page2.locator('.study-head [data-st-action="home"]').click()
     page2.wait_for_selector('[data-study-open="science"]')
     page2.locator('[data-study-open="science"]').click()
@@ -337,30 +388,95 @@ with sync_playwright() as p:
     shot(page2, "43-study-sci-ai-answer-360.png", full=False)
     page2.locator('.ask-modal [data-st-action="ask-close"]').first.click()
     page2.wait_for_timeout(100)
-
-    # 키 저장 상태에서 첫 진입(새 문항)에서도 AI 버튼 정상 (요청 본문에 지문 포함 확인용)
     check(len(errs2) == 0, f"콘솔/페이지 오류 없음 (ctx2) — {errs2[:3]}")
     ctx2.close()
 
-    # ═══════════════ 4) 딥링크 (?study=science&code=SC106 / #KR113) ═══════════════
+    # ═══════════════ 5) 딥링크 (?code=SC101 / ?code=KR101 / ?study= / # / ?keys=1) ═══════════════
     ctx3 = make_ctx(b)
     page3 = ctx3.new_page()
     errs3 = []
     page3.on("pageerror", lambda e: errs3.append(str(e)))
+    page3.on("console", lambda m: errs3.append(m.text) if m.type == "error" else None)
+
+    page3.goto(BASE + "?code=SC101", wait_until="networkidle")
+    page3.wait_for_selector('.q-item[data-code="SC101"]')
+    page3.wait_for_timeout(300)
+    check("생물의 다양성" in page3.inner_text(".cc-title"), "딥링크 ?code=SC101 → 과학 1단원 바로 열기")
+    check(page3.locator('.q-item[data-code="SC101"]').count() == 1, "딥링크 ?code=SC101: 문항 위치 표시")
+    no_overflow(page3, "딥링크 ?code=SC101")
+    shot(page3, "44-study-deeplink-sc101-360.png")
+
+    page3.goto(BASE + "?code=KR101", wait_until="networkidle")
+    page3.wait_for_selector('.q-item[data-code="KR101"]')
+    page3.wait_for_timeout(300)
+    check("롤스" in page3.inner_text(".study-title"), "딥링크 ?code=KR101 → 국어 1세트(롤스) 바로 열기")
+    check(page3.locator('.q-item[data-code="KR101"]').count() == 1, "딥링크 ?code=KR101: 문항 위치 표시")
+    no_overflow(page3, "딥링크 ?code=KR101")
+    shot(page3, "45-study-deeplink-kr101-360.png")
+
+    page3.goto(BASE + "?code=KR104", wait_until="networkidle")
+    page3.wait_for_selector('#essay-KR104')
+    page3.wait_for_timeout(300)
+    check("롤스" in page3.inner_text(".study-title") and page3.locator('#essay-KR104').count() == 1, "딥링크 ?code=KR104(OMR 서술형 링크) → 국어 1세트 서술형 문항 열기")
+
     page3.goto(BASE + "?study=science&code=SC106", wait_until="networkidle")
     page3.wait_for_selector('.q-item[data-code="SC106"]')
-    page3.wait_for_timeout(300)
-    check("물질의 상태 변화" in page3.inner_text(".cc-title"), "딥링크 ?study=science&code=SC106 → 과학 2단원 바로 열기")
-    check(page3.locator('.q-item[data-code="SC106"]').count() == 1, "딥링크: SC106 문항 위치 표시")
-    no_overflow(page3, "딥링크 과학 2단원")
-    shot(page3, "44-study-deeplink-360.png")
+    page3.wait_for_timeout(250)
+    check("물질의 상태 변화" in page3.inner_text(".cc-title"), "딥링크 ?study=science&code=SC106 → 과학 2단원")
+    check(page3.locator('.q-item[data-code="SC106"]').count() == 1, "딥링크 ?code=SC106 문항 위치")
 
     page3.goto(BASE + "?code=KR113", wait_until="networkidle")
     page3.wait_for_selector('.q-item[data-code="KR113"]')
-    page3.wait_for_timeout(300)
-    check("벤야민" in page3.inner_text(".study-title"), "딥링크 ?code=KR113 → 국어 4세트(벤야민) 바로 열기")
-    check(len(errs3) == 0, f"콘솔/페이지 오류 없음 (ctx3) — {errs3[:2]}")
+    page3.wait_for_timeout(250)
+    check("벤야민" in page3.inner_text(".study-title"), "딥링크 ?code=KR113 → 국어 4세트(벤야민)")
+
+    page3.goto(BASE + "?mode=study&study=korean", wait_until="networkidle")
+    page3.wait_for_selector(".study-passage")
+    page3.wait_for_timeout(250)
+    check("롤스" in page3.inner_text(".study-title"), "딥링크 ?mode=study&study=korean(학습지 QR) → 국어 1세트")
+
+    page3.goto(BASE + "?mode=study&study=science", wait_until="networkidle")
+    page3.wait_for_selector(".concept-card")
+    page3.wait_for_timeout(250)
+    check("생물의 다양성" in page3.inner_text(".cc-title"), "딥링크 ?mode=study&study=science(학습지 QR) → 과학 1단원")
+
+    page3.goto(BASE + "#SC106", wait_until="networkidle")
+    page3.wait_for_selector('.q-item[data-code="SC106"]')
+    page3.wait_for_timeout(250)
+    check("물질의 상태 변화" in page3.inner_text(".cc-title"), "딥링크 #SC106 → 과학 2단원")
+
+    page3.goto(BASE + "?keys=1", wait_until="networkidle")
+    page3.wait_for_timeout(400)
+    check(page3.evaluate("document.getElementById('key-panel') && document.getElementById('key-panel').open === true"), "딥링크 ?keys=1 → AI 키 패널 펼침")
+    check(len(errs3) == 0, f"콘솔/페이지 오류 없음 (ctx3) — {errs3[:3]}")
     ctx3.close()
+
+    # ═══════════════ 6) 데스크톱 뷰포트 (1280×900) ═══════════════
+    ctx4 = make_ctx(b, width=1280, height=900, mobile=False)
+    page4 = ctx4.new_page()
+    errs4 = []
+    page4.on("pageerror", lambda e: errs4.append(str(e)))
+    page4.on("console", lambda m: errs4.append(m.text) if m.type == "error" else None)
+    page4.goto(BASE, wait_until="networkidle")
+    page4.wait_for_timeout(350)
+    check(page4.locator(".study-card").count() == 2 and page4.locator(".home-tab").count() == 0, "데스크톱: 공부 홈 카드 2개(탭 없음)")
+    box = page4.locator("#app").bounding_box()
+    check(box and box["width"] <= 520 and box["x"] > 0, f"데스크톱: 앱 폭 520px 이하 중앙 정렬 (w={box['width']:.0f}, x={box['x']:.0f})")
+    sw = page4.evaluate("document.documentElement.scrollWidth")
+    check(sw <= 1280, f"데스크톱: 가로 넘침 없음 (scrollWidth={sw})")
+    shot(page4, "46-desktop-home.png")
+    page4.locator('[data-study-open="science"]').click()
+    page4.wait_for_selector(".concept-card"); page4.wait_for_timeout(200)
+    check(page4.locator(".q-item").count() == 5, "데스크톱: 과학 1단원 개념 카드 + 확인 5문항")
+    shot(page4, "47-desktop-sci-unit1.png")
+    page4.locator('.study-head [data-st-action="home"]').click()
+    page4.wait_for_selector('[data-study-open="korean"]')
+    page4.locator('[data-study-open="korean"]').click()
+    page4.wait_for_selector(".study-passage"); page4.wait_for_timeout(200)
+    check(page4.locator(".q-item").count() == 4, "데스크톱: 국어 1세트 지문 + 4문항")
+    shot(page4, "48-desktop-kor-set1.png")
+    check(len(errs4) == 0, f"콘솔/페이지 오류 없음 (ctx4 데스크톱) — {errs4[:3]}")
+    ctx4.close()
     b.close()
 srv.shutdown()
 
@@ -368,6 +484,6 @@ print("\n==== SUMMARY ====")
 print(f"PASS {len(passed)} / FAIL {len(failed)}")
 for f in failed:
     print("  FAILED:", f)
-print("screenshots:", sorted(n for n in os.listdir(OUT) if n.startswith(("30-", "31-", "32-", "33-", "34-", "35-", "36-", "37-", "38-", "39-", "40-", "41-", "42-", "43-", "44-"))))
+print("home screenshot:", os.path.join(OUT, "home-study-only-360.png"))
 if failed:
     raise SystemExit(1)

@@ -1,7 +1,7 @@
 /*! study-lab · 📖 개념·연습 공부 모드 (과학 6단원 30문항 + 국어 4세트 16문항)
  *  의존: study-science.js(SCIENCE_STUDY) · study-korean.js(KOREAN_STUDY) · gemini.js(StudyGemini)
  *        app.js가 노출하는 StudyLab(goHome·toast·geminiKey·geminiModel·savePref·loadPref)
- *  - 홈의 '개념·연습 공부' 탭에서 진입한다.
+ *  - 홈(#app)의 과학·국어 공부 카드에서 진입한다.
  *  - 데이터는 SC101~SC130 / KR101~KR116 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
  *  - 진행 상황(답·힌트·메모·첨삭 결과)은 localStorage에 자동 저장한다.
  */
