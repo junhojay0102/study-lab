@@ -1,0 +1,841 @@
+/*! study-lab · 📖 개념·연습 공부 모드 (과학 6단원 30문항 + 국어 4세트 16문항)
+ *  의존: study-science.js(SCIENCE_STUDY) · study-korean.js(KOREAN_STUDY) · gemini.js(StudyGemini)
+ *        app.js가 노출하는 StudyLab(goHome·toast·geminiKey·geminiModel·savePref·loadPref)
+ *  - 홈의 '개념·연습 공부' 탭에서 진입한다.
+ *  - 데이터는 SC101~SC130 / KR101~KR116 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
+ *  - 진행 상황(답·힌트·메모·첨삭 결과)은 localStorage에 자동 저장한다.
+ */
+(function () {
+  "use strict";
+
+  const KEY_SCI = "study_lab_study_science_v1";
+  const KEY_KOR = "study_lab_study_korean_v1";
+  const NUM = ["①", "②", "③", "④", "⑤"];
+  const ASK_CHIPS = [
+    "이 개념을 더 쉽게 설명해 줘",
+    "정답이 왜 이건지 풀이 과정을 알려 줘",
+    "비슷한 예시 하나만 들어 줘"
+  ];
+
+  /* ── helpers ── */
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function stripTags(s) { return String(s == null ? "" : s).replace(/<[^>]+>/g, ""); }
+  function escRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function loadJSON(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } }
+  function saveJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장소 차단 */ } }
+  function savePref(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* */ } }
+  function geminiKey() { return String((window.StudyLab && window.StudyLab.geminiKey()) || "").trim(); }
+  function geminiModel() { return (window.StudyLab && window.StudyLab.geminiModel()) || "gemini-3.5-flash-lite"; }
+  function toast(msg) { if (window.StudyLab && window.StudyLab.toast) window.StudyLab.toast(msg); }
+  function flash(msg) { toast(msg); }
+  function fmtPts(n) { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+
+  /* ── state ── */
+  const ST = {
+    view: null,                 // null | "science" | "korean"
+    sciIdx: 0,
+    korIdx: 0,
+    sci: { answers: {}, hints: {}, explains: {} },
+    kor: { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {} },
+    ask: null,                  // { code, loading, answer, error, questionText, model }
+    korLoading: {},
+    korError: {}
+  };
+
+  function loadAll() {
+    const ds = loadJSON(KEY_SCI, {}) || {};
+    ST.sci = { answers: ds.answers || {}, hints: ds.hints || {}, explains: ds.explains || {} };
+    const dk = loadJSON(KEY_KOR, {}) || {};
+    ST.kor = {
+      choice: dk.choice || {}, hints: dk.hints || {}, explains: dk.explains || {},
+      essays: dk.essays || {}, grades: dk.grades || {}, memos: dk.memos || {}, highlights: dk.highlights || {}
+    };
+  }
+  function saveSci() { saveJSON(KEY_SCI, ST.sci); }
+  function saveKor() { saveJSON(KEY_KOR, ST.kor); }
+  loadAll();
+
+  /* ── data lookup ── */
+  function sciData() { return window.SCIENCE_STUDY; }
+  function korData() { return window.KOREAN_STUDY; }
+  function findSciQuestion(code) {
+    const units = sciData().units;
+    for (let i = 0; i < units.length; i++) {
+      const q = units[i].questions.find((x) => x.code === code);
+      if (q) return { q, unit: units[i], unitIdx: i };
+    }
+    return null;
+  }
+  function findKorQuestion(code) {
+    const sets = korData().sets;
+    for (let i = 0; i < sets.length; i++) {
+      const q = sets[i].questions.find((x) => x.code === code);
+      if (q) return { q, set: sets[i], setIdx: i };
+    }
+    return null;
+  }
+
+  /* ── progress (홈 카드용) ── */
+  function progressOf(subject) {
+    if (subject === "science") {
+      const all = sciData().questions;
+      let answered = 0, correct = 0;
+      all.forEach((q) => {
+        const a = ST.sci.answers[q.code];
+        if (a !== undefined && a !== null) { answered += 1; if (a === q.answer) correct += 1; }
+      });
+      return { total: all.length, answered, correct, pct: Math.round((correct / all.length) * 100) };
+    }
+    const all = korData().questions;
+    let choiceAns = 0, choiceOk = 0, essays = 0;
+    all.forEach((q) => {
+      if (q.type === "choice") {
+        const a = ST.kor.choice[q.code];
+        if (a !== undefined && a !== null) { choiceAns += 1; if (a === q.answer) choiceOk += 1; }
+      } else if (ST.kor.grades[q.code]) essays += 1;
+    });
+    const done = choiceAns + essays;
+    return { total: all.length, answered: done, correct: choiceOk, choiceAns, choiceOk, essays, pct: Math.round((done / all.length) * 100) };
+  }
+
+  /* ── 홈(개념·연습 공부 탭) HTML ── */
+  function renderHomeHTML() {
+    const sp = progressOf("science");
+    const kp = progressOf("korean");
+    const sci = sciData(), kor = korData();
+    return `<div class="study-home">
+      <section class="subject-cards" aria-label="공부 모드 과목 선택">
+        <button type="button" class="subject-card study-card sci" data-study-open="science">
+          <div class="sc-top"><span class="sc-emoji">🔬</span><span class="sc-badge">중1 · 6단원 · 30문항</span></div>
+          <h2>과학 · 중1 개념 1회독</h2>
+          <p>핵심 개념 카드를 읽고 바로 확인 퀴즈 5문항. 생물의 다양성부터 지권의 변화·광합성까지.</p>
+          <div class="sc-steps">${sci.units.map((u) => `<span class="sc-step">${esc(u.shortTitle)}</span>`).join("")}</div>
+          <div class="study-progress">
+            <div class="sp-bar"><div class="sp-fill" style="width:${sp.pct}%"></div></div>
+            <div class="sp-text"><span>푼 문항 ${sp.answered}/${sp.total}</span><span>맞힌 문항 ${sp.correct}/${sp.total}</span></div>
+          </div>
+          <span class="sc-cta">🔬 과학 개념 공부 시작 →</span>
+        </button>
+        <button type="button" class="subject-card study-card kor" data-study-open="korean">
+          <div class="sc-top"><span class="sc-emoji">📖</span><span class="sc-badge">4세트 · 16문항</span></div>
+          <h2>국어 · 탈내신 교양 비문학</h2>
+          <p>롤스·쿤·카너먼·벤야민 지문 4편을 읽고, 명제 O/X·근거 따지기 객관식 3문항 + 서술형 AI 첨삭 1문항.</p>
+          <div class="sc-steps">${kor.sets.map((s) => `<span class="sc-step">${esc(s.shortTitle)}</span>`).join("")}</div>
+          <div class="study-progress">
+            <div class="sp-bar"><div class="sp-fill" style="width:${kp.pct}%"></div></div>
+            <div class="sp-text"><span>객관식 ${kp.choiceAns}/12 · 서술형 첨삭 ${kp.essays}/4</span><span>객관식 정답 ${kp.choiceOk}/12</span></div>
+          </div>
+          <span class="sc-note">✍️ 서술형은 Gemini 키가 있으면 AI 첨삭, 없어도 모범 답안·채점 기준으로 자가 채점</span>
+          <span class="sc-cta">📖 국어 비문학 공부 시작 →</span>
+        </button>
+      </section>
+      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과는 이 브라우저(localStorage)에 자동 저장돼.</p>
+    </div>`;
+  }
+
+  /* ══════════════════════════════════════════════
+   *  🔬 과학 공부 모드
+   * ══════════════════════════════════════════════ */
+  function sciQuestionHTML(q, qi) {
+    const chosen = ST.sci.answers[q.code];
+    const hinted = !!ST.sci.hints[q.code];
+    const explained = !!ST.sci.explains[q.code];
+    const isAns = chosen !== undefined && chosen !== null;
+    const ok = isAns && chosen === q.answer;
+    const options = q.options.map((o, i) => {
+      let cls = "";
+      let mark = "";
+      if (isAns) {
+        if (i === q.answer) { cls = "correct"; mark = "✓ 정답"; }
+        else if (i === chosen) { cls = "wrong"; mark = "✕ 내 답"; }
+      }
+      return `<button type="button" class="opt ${cls}" data-st-action="sci-choose" data-code="${q.code}" data-i="${i}" role="radio" aria-checked="${chosen === i}" ${isAns ? 'aria-disabled="true"' : ""}>
+        <span class="opt-num">${i + 1}</span><span class="opt-text">${esc(o)}</span>${mark ? `<span class="opt-mark">${mark}</span>` : ""}</button>`;
+    }).join("");
+    return `<article class="q-item ${isAns ? (ok ? "correct" : "wrong") : ""}" id="q-${q.code}" data-code="${q.code}">
+      <div class="qi-head">
+        <span class="qi-no">${String(qi + 1).padStart(2, "0")}</span>
+        <span class="qi-code">${q.code}</span>
+        <span class="qi-topic">${esc(q.topic)}</span>
+      </div>
+      <h4 class="qi-stem">${q.stem}</h4>
+      <div class="qi-opts" role="radiogroup" aria-label="${q.code} 선지">${options}</div>
+      ${isAns ? `<div class="qi-result ${ok ? "ok" : "no"}">${ok ? "⭕ 정답!" : `❌ 아쉬워! 정답은 ${NUM[q.answer]} ${esc(q.options[q.answer])}`}${!ok && !explained ? " — 해설을 꼭 확인해 봐." : ""}</div>` : ""}
+      <div class="qi-tools">
+        <button type="button" class="btn small ghost ${hinted ? "on" : ""}" data-st-action="sci-hint" data-code="${q.code}">💡 1단계 힌트 ${hinted ? "숨기기" : "보기"}</button>
+        <button type="button" class="btn small ghost ${explained ? "on" : ""}" data-st-action="sci-explain" data-code="${q.code}">📖 해설 ${explained ? "접기" : "보기"}</button>
+        <button type="button" class="btn small ghost" data-st-action="sci-ask" data-code="${q.code}">🤖 AI에게 더 물어보기</button>
+        ${isAns ? `<button type="button" class="btn small ghost" data-st-action="sci-reset" data-code="${q.code}">🔄 다시 풀기</button>` : ""}
+      </div>
+      ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
+      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}</div>` : ""}
+    </article>`;
+  }
+
+  function scienceHTML() {
+    const data = sciData();
+    const units = data.units;
+    if (ST.sciIdx < 0 || ST.sciIdx >= units.length) ST.sciIdx = 0;
+    const unit = units[ST.sciIdx];
+    const ans = ST.sci.answers;
+    let allAnswered = 0, allCorrect = 0;
+    data.questions.forEach((q) => {
+      if (ans[q.code] !== undefined && ans[q.code] !== null) allAnswered += 1;
+      if (ans[q.code] === q.answer) allCorrect += 1;
+    });
+    const answeredCount = unit.questions.filter((q) => ans[q.code] !== undefined && ans[q.code] !== null).length;
+    const correctCount = unit.questions.filter((q) => ans[q.code] === q.answer).length;
+
+    const tabs = units.map((u, i) => {
+      const done = u.questions.every((q) => ans[q.code] === q.answer);
+      return `<button type="button" class="unit-tab ${i === ST.sciIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="sci-unit" data-i="${i}" role="tab" aria-selected="${i === ST.sciIdx}">${done ? "✓ " : ""}${u.unitNo}. ${esc(u.shortTitle)}</button>`;
+    }).join("");
+
+    const points = unit.concept.points.map((p) => `<div class="cc-point"><span class="cc-term">${esc(p.term)}</span><span class="cc-text">${esc(p.text)}</span></div>`).join("");
+    const diagram = unit.concept.diagram
+      ? `<figure class="cc-diagram">${unit.concept.diagram}${unit.concept.diagramCaption ? `<figcaption class="cc-figcap">${esc(unit.concept.diagramCaption)}</figcaption>` : ""}</figure>`
+      : "";
+
+    const isLastUnit = ST.sciIdx === units.length - 1;
+    return `
+      <header class="study-head">
+        <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
+        <div class="study-head-main">
+          <div class="study-kicker">STUDY MODE · 과학 개념 1회독</div>
+          <div class="study-title">🔬 중1 과학 · ${esc(unit.title)}</div>
+        </div>
+        <span class="study-count-pill">${ST.sciIdx + 1}/${units.length} 단원</span>
+      </header>
+      <div class="study-progress-row">
+        <div class="sp-bar"><div class="sp-fill" style="width:${Math.round((allCorrect / data.questions.length) * 100)}%"></div></div>
+        <span class="spr-text">전체 ${allAnswered}/${data.questions.length} 풀이 · ${allCorrect} 맞힘</span>
+      </div>
+      <nav class="unit-tabs" aria-label="단원 선택">${tabs}</nav>
+
+      <section class="card concept-card" aria-label="핵심 개념 카드">
+        <div class="cc-kicker"><span>UNIT ${unit.unitNo} · 핵심 개념 카드</span><span class="cc-codes">${unit.codeFrom}–${unit.codeTo}</span></div>
+        <h2 class="cc-title">${esc(unit.title)}</h2>
+        <p class="cc-headline">${esc(unit.concept.headline)}</p>
+        ${diagram}
+        <div class="cc-points">${points}</div>
+        <div class="cc-caution"><b>⚠️ 헷갈리기 쉬운 포인트</b> ${esc(unit.concept.caution)}</div>
+      </section>
+
+      <section class="unit-quiz" aria-label="확인 퀴즈 5문항">
+        <div class="uq-head">
+          <h3>✏️ 확인 퀴즈 5문항</h3>
+          <span class="uq-score">${answeredCount}/5 풀이 · <b>${correctCount}/5 정답</b></span>
+        </div>
+        ${unit.questions.map(sciQuestionHTML).join("")}
+      </section>
+
+      <div class="study-nav">
+        <button type="button" class="btn ghost" data-st-action="sci-prev-unit" ${ST.sciIdx === 0 ? "disabled" : ""}>← 이전 단원</button>
+        <button type="button" class="btn primary" data-st-action="sci-next-unit" ${isLastUnit ? "disabled" : ""}>다음 단원 →</button>
+      </div>
+      <p class="study-foot-note">문항 코드 ${unit.codeFrom}–${unit.codeTo}는 종이 학습지·answer-plz·OMR과 공유돼. 진행 상황은 이 브라우저에 자동 저장돼.</p>`;
+  }
+
+  function renderScienceView() {
+    const app = document.getElementById("app");
+    app.className = "wrap study sci";
+    app.innerHTML = scienceHTML();
+  }
+
+  /* ══════════════════════════════════════════════
+   *  📖 국어 공부 모드
+   * ══════════════════════════════════════════════ */
+  function markTerms(text, terms) {
+    let html = esc(text);
+    const list = (terms || []).slice().sort((a, b) => b.length - a.length);
+    if (!list.length) return html;
+    const re = new RegExp(list.map((t) => escRe(esc(t))).join("|"), "g");
+    return html.replace(re, (m) => `<mark class="kw-mark">${m}</mark>`);
+  }
+
+  function paragraphHTML(set, p, i) {
+    const hl = (ST.kor.highlights[set.id] || []);
+    const isHl = hl.indexOf(i) >= 0;
+    const memo = ((ST.kor.memos[set.id] || {})[i]) || "";
+    return `<div class="para ${isHl ? "hl" : ""}" data-set="${set.id}" data-para="${i}">
+      <span class="para-no">${i + 1}</span>
+      <div class="para-main">
+        <p class="para-text" data-st-action="para-toggle" data-set="${set.id}" data-para="${i}" role="button" tabindex="0" aria-pressed="${isHl}" title="탭해서 핵심 문단 표시">${markTerms(p, set.passage.keyTerms)}</p>
+        <details class="para-memo">
+          <summary>✏️ 메모${memo ? " ✓" : ""}</summary>
+          <textarea class="para-memo-input" data-st-input="para-memo" data-set="${set.id}" data-para="${i}" rows="2" maxlength="300" placeholder="이 문단에서 기억할 점을 메모해 둬">${esc(memo)}</textarea>
+        </details>
+      </div>
+    </div>`;
+  }
+
+  function computeSelfGrade(metArr) {
+    const met = (metArr || []).map(Boolean);
+    const count = met.filter(Boolean).length;
+    const score = count >= 3 ? 1 : count === 2 ? 0.5 : 0;
+    const level = score >= 1 ? "상" : score >= 0.5 ? "중" : "하";
+    return { source: "self", met, score, level, ts: Date.now() };
+  }
+
+  function gradeBadge(g) {
+    if (!g) return `<span class="grade-badge none">미채점</span>`;
+    const cls = g.score >= 1 ? "high" : g.score >= 0.5 ? "mid" : "low";
+    return `<span class="grade-badge ${cls}">${esc(g.level || (g.score >= 1 ? "상" : g.score >= 0.5 ? "중" : "하"))} · ${fmtPts(g.score)}점</span>`;
+  }
+
+  function renderGradeBlock(q, g, hasKey, err) {
+    let out = "";
+    if (g && g.source === "ai") {
+      const crit = (g.criteria || []).map((c, i) => {
+        const txt = q.criteria[i] || "";
+        return `<li><span class="crit-mark ${c.met ? "ok" : "no"}">${c.met ? "✓" : "✗"}</span> ${esc(txt)}${c.note ? `<div class="crit-note">${esc(c.note)}</div>` : ""}</li>`;
+      }).join("");
+      out += `<div class="ai-box ok"><b>🤖 AI 첨삭${g.model ? ` <span class="ai-model">· ${esc(g.model)}</span>` : ""}</b>
+        <p class="ai-feedback">${esc(g.feedback || "")}</p>
+        <ul class="crit-list">${crit}</ul></div>`;
+      return out;
+    }
+    if (err) {
+      out += `<div class="ai-box err"><b>⚠️ AI 첨삭에 실패했어</b><br>${esc(err)}<br><span class="ai-muted">아래 채점 기준을 직접 체크해서 자가 채점해 줘.</span></div>`;
+    } else if (!hasKey) {
+      out += `<div class="ai-box note">🔑 Gemini 키가 없어서 자가 채점으로 진행해. 모범 답안과 채점 기준을 보고 직접 체크해 줘. (키는 홈의 <b>AI 서술형 채점 키</b>나 <b>AI에게 더 물어보기</b>에서 저장할 수 있어)</div>`;
+    }
+    const met = (g && g.source === "self" && Array.isArray(g.met)) ? g.met : q.criteria.map(() => false);
+    const boxes = q.criteria.map((c, ci) =>
+      `<label class="crit ${met[ci] ? "checked" : ""}"><input type="checkbox" data-st-change="kor-self" data-code="${q.code}" data-ci="${ci}" ${met[ci] ? "checked" : ""}><span>${esc(c)}</span></label>`).join("");
+    const gLine = g && g.source === "self" ? `${fmtPts(g.score)}점 (${g.level})` : "아직 체크 전 · 0점";
+    out += `<div class="self-check">
+      <div class="self-title">✅ 자가 체크 — 내 답안에 들어간 채점 기준을 모두 골라 줘 (3개=1점, 2개=0.5점)</div>
+      <div class="crit-list">${boxes}</div>
+      <div class="self-score">자가 점수: ${gLine}</div>
+    </div>`;
+    return out;
+  }
+
+  function korChoiceHTML(q, qi) {
+    const chosen = ST.kor.choice[q.code];
+    const hinted = !!ST.kor.hints[q.code];
+    const explained = !!ST.kor.explains[q.code];
+    const isAns = chosen !== undefined && chosen !== null;
+    const ok = isAns && chosen === q.answer;
+    const options = q.options.map((o, i) => {
+      let cls = "", mark = "";
+      if (isAns) {
+        if (i === q.answer) { cls = "correct"; mark = "✓ 정답"; }
+        else if (i === chosen) { cls = "wrong"; mark = "✕ 내 답"; }
+      }
+      return `<button type="button" class="opt ${cls}" data-st-action="kor-choose" data-code="${q.code}" data-i="${i}" role="radio" aria-checked="${chosen === i}" ${isAns ? 'aria-disabled="true"' : ""}>
+        <span class="opt-num">${i + 1}</span><span class="opt-text">${esc(o)}</span>${mark ? `<span class="opt-mark">${mark}</span>` : ""}</button>`;
+    }).join("");
+    return `<article class="q-item ${isAns ? (ok ? "correct" : "wrong") : ""}" id="q-${q.code}" data-code="${q.code}">
+      <div class="qi-head">
+        <span class="qi-no">${String(qi + 1).padStart(2, "0")}</span>
+        <span class="qi-code">${q.code}</span>
+        <span class="qi-topic">${esc(q.topic)}</span>
+      </div>
+      ${q.box ? q.box : ""}
+      <h4 class="qi-stem">${q.stem}</h4>
+      <div class="qi-opts" role="radiogroup" aria-label="${q.code} 선지">${options}</div>
+      ${isAns ? `<div class="qi-result ${ok ? "ok" : "no"}">${ok ? "⭕ 정답!" : `❌ 아쉬워! 정답은 ${NUM[q.answer]} ${esc(q.options[q.answer])}`}${!ok && !explained ? " — 해설을 꼭 확인해 봐." : ""}</div>` : ""}
+      <div class="qi-tools">
+        <button type="button" class="btn small ghost ${hinted ? "on" : ""}" data-st-action="kor-hint" data-code="${q.code}">💡 1단계 힌트 ${hinted ? "숨기기" : "보기"}</button>
+        <button type="button" class="btn small ghost ${explained ? "on" : ""}" data-st-action="kor-explain" data-code="${q.code}">📖 해설 ${explained ? "접기" : "보기"}</button>
+        ${isAns ? `<button type="button" class="btn small ghost" data-st-action="kor-reset" data-code="${q.code}">🔄 다시 풀기</button>` : ""}
+      </div>
+      ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
+      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}</div>` : ""}
+    </article>`;
+  }
+
+  function korEssayHTML(q, qi) {
+    const hasKey = !!geminiKey();
+    const text = String(ST.kor.essays[q.code] || "");
+    const g = ST.kor.grades[q.code] || null;
+    const loading = !!ST.korLoading[q.code];
+    const err = ST.korError[q.code] || "";
+    const hinted = !!ST.kor.hints[q.code];
+    const aiBtnLabel = loading ? "🤖 AI 첨삭 중…" : (g && g.source === "ai" ? "🔄 AI 다시 첨삭" : "🤖 AI 첨삭 받기");
+    return `<article class="q-item essay-item ${g ? "graded" : ""}" id="q-${q.code}" data-code="${q.code}">
+      <div class="qi-head">
+        <span class="qi-no">${String(qi + 1).padStart(2, "0")}</span>
+        <span class="qi-code">${q.code}</span>
+        <span class="qi-topic">${esc(q.topic)}</span>
+        <span class="q-type-chip">✍️ 서술형</span>
+        ${g ? gradeBadge(g) : ""}
+      </div>
+      <h4 class="qi-stem">${q.stem}</h4>
+      <textarea class="essay-input study-essay-input" id="essay-${q.code}" data-st-input="essay" data-code="${q.code}" rows="5" maxlength="600" placeholder="지문의 구체적인 근거·사례를 들어 2~3문장으로 써 봐." aria-label="${q.code} 서술형 답안">${esc(text)}</textarea>
+      <div class="essay-guide"><span id="essay-count-${q.code}">${text.trim().length}자</span> · 지문 속 구체적인 근거·사례를 들어 썼는지 AI가 채점해 줘. 키가 없으면 모범 답안으로 자가 채점할 수 있어.</div>
+      <div class="qi-tools">
+        <button type="button" class="btn small ghost ${hinted ? "on" : ""}" data-st-action="kor-hint" data-code="${q.code}">💡 1단계 힌트 ${hinted ? "숨기기" : "보기"}</button>
+        <button type="button" class="btn small primary" data-st-action="kor-grade" data-code="${q.code}" ${loading ? "disabled" : ""}>${aiBtnLabel}</button>
+        ${text || g ? `<button type="button" class="btn small ghost" data-st-action="kor-essay-reset" data-code="${q.code}">🗑 답안·채점 지우기</button>` : ""}
+      </div>
+      ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
+      ${loading ? `<div class="ai-box loading">🤖 Gemini가 답안을 첨삭하고 있어… 잠시만 (보통 5~15초)</div>` : ""}
+      ${(!loading) ? renderGradeBlock(q, g, hasKey, err) : ""}
+      <details class="model-details">
+        <summary>📝 모범 답안 · 핵심 키워드 보기</summary>
+        <div class="model-body">${esc(q.modelAnswer)}
+          <div class="kw-chips">${(q.keywords || []).map((k) => `<span class="kw">${esc(k)}</span>`).join("")}</div>
+        </div>
+      </details>
+    </article>`;
+  }
+
+  function koreanHTML() {
+    const data = korData();
+    const sets = data.sets;
+    if (ST.korIdx < 0 || ST.korIdx >= sets.length) ST.korIdx = 0;
+    const set = sets[ST.korIdx];
+
+    let choiceOkAll = 0, essaysAll = 0;
+    data.sets.forEach((s) => {
+      s.questions.forEach((q) => {
+        if (q.type === "choice") { if (ST.kor.choice[q.code] === q.answer) choiceOkAll += 1; }
+        else if (ST.kor.grades[q.code]) essaysAll += 1;
+      });
+    });
+
+    const tabs = sets.map((s, i) => {
+      const done = s.questions.every((q) => q.type === "choice" ? ST.kor.choice[q.code] === q.answer : !!ST.kor.grades[q.code]);
+      return `<button type="button" class="unit-tab ${i === ST.korIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="kor-unit" data-i="${i}" role="tab" aria-selected="${i === ST.korIdx}">${done ? "✓ " : ""}${s.setNo}. ${esc(s.shortTitle)}</button>`;
+    }).join("");
+
+    const paras = set.passage.paragraphs.map((p, i) => paragraphHTML(set, p, i)).join("");
+    const choiceQs = set.questions.filter((q) => q.type === "choice");
+    const essayQs = set.questions.filter((q) => q.type === "essay");
+    const ordered = set.questions; // 데이터 순서: 객관식 3 → 서술형 1
+    let qi = 0;
+    const quizHTML = ordered.map((q) => {
+      const idx = qi++;
+      return q.type === "essay" ? korEssayHTML(q, idx) : korChoiceHTML(q, idx);
+    }).join("");
+
+    const isLastSet = ST.korIdx === sets.length - 1;
+    return `
+      <header class="study-head">
+        <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
+        <div class="study-head-main">
+          <div class="study-kicker">STUDY MODE · 국어 교양 비문학</div>
+          <div class="study-title">📖 ${esc(set.field)} · ${esc(set.shortTitle)}</div>
+        </div>
+        <span class="study-count-pill">${ST.korIdx + 1}/${sets.length} 세트</span>
+      </header>
+      <div class="study-progress-row">
+        <div class="sp-bar"><div class="sp-fill" style="width:${Math.round(((choiceOkAll + essaysAll) / 16) * 100)}%"></div></div>
+        <span class="spr-text">객관식 ${choiceOkAll}/12 정답 · 서술형 첨삭 ${essaysAll}/4</span>
+      </div>
+      <nav class="unit-tabs" aria-label="지문 선택">${tabs}</nav>
+
+      <details class="passage study-passage" open>
+        <summary><span>📄</span><span>지문 · ${esc(set.passage.title)}</span><span class="passage-hint">탭해서 접기/펼치기</span></summary>
+        <div class="passage-body study-passage-body">
+          <div class="passage-meta"><span class="pm-field">${esc(set.field)}</span><span class="pm-source">${esc(set.passage.source)}</span></div>
+          <div class="passage-guide">📌 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 펼쳐 기록 · 밑줄 친 단어는 핵심어</div>
+          ${paras}
+        </div>
+      </details>
+
+      <section class="unit-quiz" aria-label="객관식 3문항과 서술형 1문항">
+        <div class="uq-head">
+          <h3>✏️ 객관식 3문항 + ✍️ 서술형 1문항</h3>
+          <span class="uq-score">${choiceQs.length}객관식 · ${essayQs.length}서술형</span>
+        </div>
+        ${quizHTML}
+      </section>
+
+      <div class="study-nav">
+        <button type="button" class="btn ghost" data-st-action="kor-prev-set" ${ST.korIdx === 0 ? "disabled" : ""}>← 이전 세트</button>
+        <button type="button" class="btn primary" data-st-action="kor-next-set" ${isLastSet ? "disabled" : ""}>다음 세트 →</button>
+      </div>
+      <p class="study-foot-note">문항 코드 ${set.codeFrom}–${set.codeTo}는 종이 학습지·answer-plz·OMR과 공유돼. 진행 상황은 이 브라우저에 자동 저장돼.</p>`;
+  }
+
+  function renderKoreanView() {
+    const app = document.getElementById("app");
+    app.className = "wrap study kor";
+    app.innerHTML = koreanHTML();
+  }
+
+  /* ── 공통 렌더 ── */
+  function rerender(keepScroll) {
+    const y = keepScroll ? window.scrollY : 0;
+    if (ST.view === "science") renderScienceView();
+    else if (ST.view === "korean") renderKoreanView();
+    if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  }
+
+  function open(subject, opts) {
+    opts = opts || {};
+    if (subject !== "science" && subject !== "korean") subject = "science";
+    ST.view = subject;
+    let code = opts.code ? String(opts.code).toUpperCase() : "";
+    if (code) {
+      if (subject === "science") {
+        const hit = findSciQuestion(code);
+        if (hit) ST.sciIdx = hit.unitIdx;
+      } else {
+        const hit = findKorQuestion(code);
+        if (hit) ST.korIdx = hit.setIdx;
+      }
+    }
+    rerender(false);
+    if (code) {
+      setTimeout(() => {
+        const el = document.getElementById("q-" + code);
+        if (el) {
+          el.scrollIntoView({ block: "center", behavior: "smooth" });
+          el.classList.add("flash");
+          setTimeout(() => el.classList.remove("flash"), 1800);
+        }
+      }, 80);
+    }
+  }
+
+  /* ══════════════════════════════════════════════
+   *  🤖 AI에게 더 물어보기 모달
+   * ══════════════════════════════════════════════ */
+  function askModalHTML() {
+    const a = ST.ask;
+    if (!a) return "";
+    const found = findSciQuestion(a.code);
+    const q = found ? found.q : null;
+    if (!q) return "";
+    const key = geminiKey();
+    const chips = ASK_CHIPS.map((s) => `<button type="button" class="ask-chip" data-st-action="ask-chip" data-text="${esc(s)}">${esc(s)}</button>`).join("");
+    return `<div class="modal-overlay" data-st-modal-backdrop>
+      <div class="modal ask-modal" role="dialog" aria-modal="true" aria-label="AI에게 더 물어보기">
+        <div class="ask-head">
+          <h3>🤖 AI에게 더 물어보기</h3>
+          <button type="button" class="ask-close" data-st-action="ask-close" aria-label="닫기">✕</button>
+        </div>
+        <div class="ask-ctx"><b>${q.code}</b> ${esc(q.topic)} — ${esc(stripTags(q.stem))}</div>
+        ${!key ? `<div class="ai-box note">🔑 Gemini 키가 아직 없어. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 저장하면 AI에게 물어볼 수 있어.
+          <div class="kp-row" style="margin-top:8px"><input type="password" id="ask-key-input" placeholder="Gemini API 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API 키"><button type="button" class="btn small primary" data-st-action="ask-key-save">저장</button></div></div>` : ""}
+        <div class="ask-chips">${chips}</div>
+        <textarea id="ask-input" class="ask-input" rows="3" maxlength="400" placeholder="이 문제나 개념에 대해 궁금한 점을 물어봐" aria-label="AI에게 물어볼 질문">${esc(a.questionText || "")}</textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" data-st-action="ask-close">닫기</button>
+          <button type="button" class="btn primary" data-st-action="ask-send" ${a.loading ? "disabled" : ""}>${a.loading ? "🤔 생각 중…" : "물어보기"}</button>
+        </div>
+        ${a.loading ? `<div class="ai-box loading">Gemini가 답을 준비하고 있어…</div>` : ""}
+        ${a.error ? `<div class="ai-box err">⚠️ ${esc(a.error)}</div>` : ""}
+        ${a.answer ? `<div class="ask-answer"><b>🤖 선생님의 답${a.model ? ` <span class="ai-model">· ${esc(a.model)}</span>` : ""}</b><p>${esc(a.answer).replace(/\n/g, "<br>")}</p></div>` : ""}
+      </div>
+    </div>`;
+  }
+
+  function renderAskModal() {
+    const root = document.getElementById("modal-root");
+    if (!root) return;
+    root.innerHTML = askModalHTML();
+    const ta = document.getElementById("ask-input");
+    if (ta && ST.ask && !ST.ask.loading) {
+      try { ta.focus(); } catch { /* */ }
+    }
+  }
+
+  function closeAsk() {
+    ST.ask = null;
+    const root = document.getElementById("modal-root");
+    if (root) root.innerHTML = "";
+  }
+
+  async function sendAsk() {
+    if (!ST.ask) return;
+    const code = ST.ask.code;
+    const found = findSciQuestion(code);
+    if (!found) return;
+    const inp = document.getElementById("ask-input");
+    const text = String((inp && inp.value != null ? inp.value : ST.ask.questionText) || "").trim();
+    if (text.length < 2) { toast("궁금한 점을 조금 더 자세히 적어 줘!"); return; }
+    const key = geminiKey();
+    if (!key) { toast("🔑 먼저 Gemini 키를 저장해 줘!"); return; }
+    ST.ask.questionText = text;
+    ST.ask.loading = true;
+    ST.ask.answer = "";
+    ST.ask.error = "";
+    renderAskModal();
+    const unit = found.unit;
+    const conceptSummary = unit.concept.headline + " " + unit.concept.points.map((p) => `${p.term}: ${p.text}`).join(" / ");
+    try {
+      const r = await window.StudyGemini.askQuestion({
+        apiKey: key,
+        model: geminiModel(),
+        question: found.q,
+        chosen: ST.sci.answers[code],
+        unitTitle: `${unit.unitNo}단원 ${unit.title}`,
+        conceptSummary: conceptSummary,
+        questionText: text
+      });
+      if (ST.ask && ST.ask.code === code) {
+        ST.ask.answer = r.answer;
+        ST.ask.model = r.model;
+        ST.ask.loading = false;
+      }
+    } catch (e) {
+      if (ST.ask && ST.ask.code === code) {
+        ST.ask.error = (e && e.message) ? e.message : String(e);
+        ST.ask.loading = false;
+      }
+    }
+    if (ST.ask && ST.ask.code === code) renderAskModal();
+  }
+
+  /* ══════════════════════════════════════════════
+   *  📖 국어 서술형 AI 첨삭
+   * ══════════════════════════════════════════════ */
+  async function gradeKoreanEssay(code) {
+    const found = findKorQuestion(code);
+    if (!found) return;
+    const q = found.q, set = found.set;
+    const text = String(ST.kor.essays[code] || "").trim();
+    if (!text) {
+      toast("✍️ 서술형 답안을 먼저 써 줘!");
+      const ta = document.getElementById("essay-" + code);
+      if (ta) { try { ta.focus(); } catch { /* */ } }
+      return;
+    }
+    const key = geminiKey();
+    if (!key) {
+      ST.korError[code] = "Gemini 키가 없어. 아래 채점 기준을 직접 체크해 자가 채점해 줘.";
+      renderKoreanPreserve();
+      return;
+    }
+    ST.korLoading[code] = true;
+    delete ST.korError[code];
+    renderKoreanPreserve();
+    try {
+      const passageText = set.passage.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join("\n");
+      const r = await window.StudyGemini.gradeEssay({
+        apiKey: key,
+        model: geminiModel(),
+        question: q,
+        answer: text,
+        passageText: passageText
+      });
+      ST.kor.grades[code] = {
+        source: "ai", level: r.level, score: r.score,
+        criteria: r.criteria, feedback: r.feedback,
+        model: r.model, fallback: !!r.fallback, ts: Date.now()
+      };
+      delete ST.korError[code];
+    } catch (e) {
+      ST.korError[code] = (e && e.message) ? e.message : String(e);
+    }
+    delete ST.korLoading[code];
+    saveKor();
+    if (ST.view === "korean") renderKoreanPreserve();
+  }
+
+  function renderKoreanPreserve() {
+    if (ST.view !== "korean") return;
+    const y = window.scrollY;
+    renderKoreanView();
+    window.scrollTo(0, y);
+  }
+
+  /* ══════════════════════════════════════════════
+   *  이벤트
+   * ══════════════════════════════════════════════ */
+  function onDocClick(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+
+    // 공부 모드 홈 카드 진입
+    const opener = t.closest("[data-study-open]");
+    if (opener) {
+      open(opener.dataset.studyOpen);
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    const el = t.closest("[data-st-action]");
+    if (!el) {
+      if (t.matches && t.matches("[data-st-modal-backdrop]")) closeAsk();
+      return;
+    }
+    const action = el.dataset.stAction;
+
+    /* ── 홈/모달 공통 ── */
+    if (action === "home") { closeAsk(); ST.view = null; if (window.StudyLab && window.StudyLab.goHome) window.StudyLab.goHome(); return; }
+    if (action === "ask-close") { closeAsk(); return; }
+    if (action === "ask-send") { sendAsk(); return; }
+    if (action === "ask-chip") {
+      const inp = document.getElementById("ask-input");
+      const txt = el.dataset.text || "";
+      if (inp) { inp.value = txt; try { inp.focus(); } catch { /* */ } }
+      if (ST.ask) ST.ask.questionText = txt;
+      return;
+    }
+    if (action === "ask-key-save") {
+      const inp = document.getElementById("ask-key-input");
+      const v = String((inp && inp.value) || "").trim();
+      if (v.length < 20) { toast("키가 너무 짧아. AI Studio에서 받은 키 전체를 붙여 넣어 줘."); return; }
+      savePref("c15_gemini_key", v);
+      toast(`🔑 Gemini 키를 저장했어 · 끝 4자리 ${v.slice(-4)} (이 브라우저에만)`);
+      if (ST.ask) renderAskModal();
+      return;
+    }
+
+    /* ── 과학 ── */
+    if (action === "sci-unit") { ST.sciIdx = Number(el.dataset.i) || 0; rerender(false); return; }
+    if (action === "sci-prev-unit") { if (ST.sciIdx > 0) { ST.sciIdx -= 1; rerender(false); } return; }
+    if (action === "sci-next-unit") { if (ST.sciIdx < sciData().units.length - 1) { ST.sciIdx += 1; rerender(false); } return; }
+    if (action === "sci-choose") {
+      const code = el.dataset.code;
+      if (ST.sci.answers[code] !== undefined && ST.sci.answers[code] !== null) {
+        toast("이미 채점한 문항이야. 다시 풀려면 ‘🔄 다시 풀기’를 눌러 줘.");
+        return;
+      }
+      ST.sci.answers[code] = Number(el.dataset.i);
+      saveSci();
+      rerender(true);
+      return;
+    }
+    if (action === "sci-hint") {
+      const code = el.dataset.code;
+      if (ST.sci.hints[code]) delete ST.sci.hints[code]; else ST.sci.hints[code] = true;
+      saveSci(); rerender(true); return;
+    }
+    if (action === "sci-explain") {
+      const code = el.dataset.code;
+      if (ST.sci.explains[code]) { delete ST.sci.explains[code]; saveSci(); rerender(true); return; }
+      const answered = ST.sci.answers[code] !== undefined && ST.sci.answers[code] !== null;
+      if (!answered && !ST.sci.hints[code]) {
+        ST.sci.hints[code] = true; saveSci(); rerender(true);
+        toast("💡 힌트를 먼저 열었어! 해설은 버튼을 한 번 더 누르면 보여 줄게.");
+        return;
+      }
+      ST.sci.explains[code] = true; saveSci(); rerender(true); return;
+    }
+    if (action === "sci-reset") {
+      const code = el.dataset.code;
+      delete ST.sci.answers[code]; delete ST.sci.hints[code]; delete ST.sci.explains[code];
+      saveSci(); rerender(true); return;
+    }
+    if (action === "sci-ask") {
+      ST.ask = { code: el.dataset.code, loading: false, answer: "", error: "", questionText: "" };
+      renderAskModal();
+      return;
+    }
+
+    /* ── 국어 ── */
+    if (action === "kor-unit") { ST.korIdx = Number(el.dataset.i) || 0; rerender(false); return; }
+    if (action === "kor-prev-set") { if (ST.korIdx > 0) { ST.korIdx -= 1; rerender(false); } return; }
+    if (action === "kor-next-set") { if (ST.korIdx < korData().sets.length - 1) { ST.korIdx += 1; rerender(false); } return; }
+    if (action === "kor-choose") {
+      const code = el.dataset.code;
+      if (ST.kor.choice[code] !== undefined && ST.kor.choice[code] !== null) {
+        toast("이미 채점한 문항이야. 다시 풀려면 ‘🔄 다시 풀기’를 눌러 줘.");
+        return;
+      }
+      ST.kor.choice[code] = Number(el.dataset.i);
+      saveKor(); renderKoreanPreserve(); return;
+    }
+    if (action === "kor-hint") {
+      const code = el.dataset.code;
+      if (ST.kor.hints[code]) delete ST.kor.hints[code]; else ST.kor.hints[code] = true;
+      saveKor(); renderKoreanPreserve(); return;
+    }
+    if (action === "kor-explain") {
+      const code = el.dataset.code;
+      if (ST.kor.explains[code]) { delete ST.kor.explains[code]; saveKor(); renderKoreanPreserve(); return; }
+      const answered = ST.kor.choice[code] !== undefined && ST.kor.choice[code] !== null;
+      if (!answered && !ST.kor.hints[code]) {
+        ST.kor.hints[code] = true; saveKor(); renderKoreanPreserve();
+        toast("💡 힌트를 먼저 열었어! 해설은 버튼을 한 번 더 누르면 보여 줄게.");
+        return;
+      }
+      ST.kor.explains[code] = true; saveKor(); renderKoreanPreserve(); return;
+    }
+    if (action === "kor-reset") {
+      const code = el.dataset.code;
+      delete ST.kor.choice[code]; delete ST.kor.hints[code]; delete ST.kor.explains[code];
+      saveKor(); renderKoreanPreserve(); return;
+    }
+    if (action === "kor-grade") { gradeKoreanEssay(el.dataset.code); return; }
+    if (action === "kor-essay-reset") {
+      const code = el.dataset.code;
+      delete ST.kor.essays[code]; delete ST.kor.grades[code]; delete ST.korError[code];
+      saveKor(); renderKoreanPreserve(); return;
+    }
+    if (action === "para-toggle") {
+      const setId = el.dataset.set;
+      const idx = Number(el.dataset.para);
+      const arr = (ST.kor.highlights[setId] || []).slice();
+      const pos = arr.indexOf(idx);
+      if (pos >= 0) arr.splice(pos, 1); else arr.push(idx);
+      ST.kor.highlights[setId] = arr;
+      saveKor(); renderKoreanPreserve(); return;
+    }
+  }
+
+  function onDocInput(e) {
+    const t = e.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-st-input="essay"]')) {
+      const code = t.dataset.code;
+      ST.kor.essays[code] = t.value;
+      saveKor();
+      const c = document.getElementById("essay-count-" + code);
+      if (c) c.textContent = String(t.value || "").trim().length + "자";
+    } else if (t.matches('[data-st-input="para-memo"]')) {
+      const setId = t.dataset.set;
+      const idx = t.dataset.para;
+      if (!ST.kor.memos[setId]) ST.kor.memos[setId] = {};
+      ST.kor.memos[setId][idx] = t.value;
+      saveKor();
+    } else if (t.id === "ask-input") {
+      if (ST.ask) ST.ask.questionText = t.value;
+    }
+  }
+
+  function onDocChange(e) {
+    const t = e.target;
+    if (!t || !t.matches) return;
+    if (t.matches('[data-st-change="kor-self"]')) {
+      const code = t.dataset.code;
+      const ci = Number(t.dataset.ci);
+      const found = findKorQuestion(code);
+      if (!found) return;
+      const q = found.q;
+      const cur = ST.kor.grades[code];
+      const met = (cur && cur.source === "self" && Array.isArray(cur.met)) ? cur.met.slice() : q.criteria.map(() => false);
+      met[ci] = !!t.checked;
+      ST.kor.grades[code] = computeSelfGrade(met);
+      delete ST.korError[code];
+      saveKor();
+      renderKoreanPreserve();
+    }
+  }
+
+  function onDocKey(e) {
+    if (e.key === "Escape" && ST.ask) { closeAsk(); return; }
+    const t = e.target;
+    if (!t || !t.matches) return;
+    if ((e.key === "Enter" || e.key === " ") && t.matches('[data-st-action="para-toggle"]')) {
+      e.preventDefault();
+      t.click();
+    }
+  }
+
+  function init() {
+    document.addEventListener("click", onDocClick);
+    document.addEventListener("input", onDocInput);
+    document.addEventListener("change", onDocChange);
+    document.addEventListener("keydown", onDocKey);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+
+  window.StudyMode = {
+    renderHomeHTML: renderHomeHTML,
+    open: open,
+    progressOf: progressOf,
+    reload: loadAll
+  };
+})();

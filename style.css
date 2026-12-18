@@ -300,3 +300,138 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .toast { position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px); background: var(--ink); color: var(--bg); font-size: 12.5px; font-weight: 800; padding: 10px 15px; border-radius: 999px; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s; max-width: 92vw; text-align: center; line-height: 1.45; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ─────────── 홈 탭 (레벨테스트 / 개념·연습 공부) ─────────── */
+.home-tabs { display: flex; gap: 6px; padding: 5px; margin: 2px 0 14px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.home-tab { flex: 1 1 0; min-width: 0; border: none; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 800; padding: 10px 4px; border-radius: 11px; cursor: pointer; white-space: nowrap; line-height: 1.2; }
+.home-tab.active { background: var(--ink); color: var(--bg); }
+.study-progress { margin-top: 10px; }
+.study-progress .sp-bar, .study-progress-row .sp-bar { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.study-progress .sp-fill { height: 100%; border-radius: 999px; background: var(--card-accent, var(--accent)); transition: width 0.3s ease; }
+.study-progress .sp-text { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); font-weight: 700; }
+.study-home-foot { margin: 14px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+
+/* ─────────── 공부 모드 공통 ─────────── */
+#app.study { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.study-head { display: flex; align-items: center; gap: 8px; padding: 2px 0 8px; }
+.study-head-main { flex: 1 1 auto; min-width: 0; }
+.study-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); }
+.study-title { font-size: 15.5px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.study-count-pill { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+.study-progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.study-progress-row .sp-bar { flex: 1 1 auto; }
+.study-progress-row .sp-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.3s ease; }
+.spr-text { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.unit-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 2px 10px; margin: 0 -2px; }
+.unit-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 8px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.unit-tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.unit-tab.done:not(.active) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* ─────────── 핵심 개념 카드 ─────────── */
+.concept-card { border-color: var(--accent); }
+.cc-kicker { display: flex; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.03em; color: var(--accent); margin-bottom: 4px; }
+.cc-codes { font-family: ui-monospace, 'D2Coding', monospace; color: var(--muted); font-weight: 700; }
+.cc-title { margin: 2px 0 6px; font-size: 19px; font-weight: 900; line-height: 1.3; letter-spacing: -0.02em; }
+.cc-headline { margin: 0 0 10px; font-size: 13.5px; line-height: 1.68; font-weight: 700; }
+.cc-diagram { margin: 4px 0 11px; padding: 8px 6px 5px; background: var(--paper2); border: 1.5px solid var(--line); border-radius: 14px; }
+.cc-diagram svg { display: block; width: 100%; height: auto; color: var(--ink); }
+.cc-figcap { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.cc-points { display: flex; flex-direction: column; gap: 6px; }
+.cc-point { display: flex; gap: 7px; align-items: flex-start; font-size: 12.8px; line-height: 1.62; }
+.cc-term { flex: 0 0 auto; max-width: 96px; white-space: nowrap; font-size: 11px; font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 7px; margin-top: 1px; }
+.cc-text { flex: 1 1 auto; min-width: 0; }
+.cc-caution { margin-top: 10px; background: var(--warn-soft); border-radius: 12px; padding: 9px 11px; font-size: 12.3px; line-height: 1.6; }
+.cc-caution b { display: block; font-size: 11px; color: var(--warn); margin-bottom: 1px; }
+
+/* ─────────── 확인 퀴즈 공통 ─────────── */
+.uq-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 4px 2px 9px; flex-wrap: wrap; }
+.uq-head h3 { margin: 0; font-size: 15px; font-weight: 900; }
+.uq-score { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.uq-score b { color: var(--accent); }
+.q-item { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; padding: 13px; margin-bottom: 11px; box-shadow: var(--shadow); scroll-margin-top: 16px; }
+.q-item.correct { border-color: var(--ok); }
+.q-item.wrong { border-color: var(--danger); }
+.qi-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+.qi-no { font-size: 15px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.qi-code { font-family: ui-monospace, 'D2Coding', monospace; font-size: 10px; font-weight: 800; color: var(--muted); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+.qi-topic { font-size: 11px; font-weight: 700; color: var(--muted); margin-left: auto; text-align: right; }
+.qi-stem { margin: 0 0 10px; font-size: 15px; font-weight: 800; line-height: 1.6; letter-spacing: -0.01em; white-space: pre-line; }
+.qi-stem u { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.qi-opts { display: flex; flex-direction: column; gap: 7px; }
+.q-item .opt { padding: 10px 11px; font-size: 13.8px; gap: 9px; }
+.q-item .opt-num { width: 24px; height: 24px; font-size: 12px; }
+.opt.correct { border-color: var(--ok); background: var(--ok-soft); font-weight: 800; }
+.opt.correct .opt-num { background: var(--ok); border-color: var(--ok); color: var(--paper); }
+.opt.wrong { border-color: var(--danger); background: var(--danger-soft); }
+.opt.wrong .opt-num { background: var(--danger); border-color: var(--danger); color: var(--paper); }
+.opt[aria-disabled="true"] { cursor: default; }
+.opt-mark { flex: 0 0 auto; align-self: center; font-size: 10.5px; font-weight: 900; white-space: nowrap; margin-left: 2px; }
+.opt.correct .opt-mark { color: var(--ok); }
+.opt.wrong .opt-mark { color: var(--danger); }
+.qi-result { margin-top: 9px; border-radius: 11px; padding: 8px 10px; font-size: 12.5px; line-height: 1.55; font-weight: 800; }
+.qi-result.ok { background: var(--ok-soft); color: var(--ok); }
+.qi-result.no { background: var(--danger-soft); color: var(--danger); }
+.qi-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.btn.small.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.qi-hint { margin-top: 8px; background: var(--warn-soft); border-radius: 11px; padding: 9px 11px; font-size: 12.5px; line-height: 1.62; }
+.qi-explain { margin-top: 8px; background: var(--paper2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; font-size: 12.5px; line-height: 1.68; }
+.qi-hint b, .qi-explain b { display: block; font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+.box { background: var(--paper2); border: 1.5px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; font-size: 13px; line-height: 1.68; }
+.box b { display: block; font-size: 11px; color: var(--accent); margin-bottom: 4px; }
+.box-line { padding-left: 2px; }
+.box-line + .box-line { margin-top: 3px; }
+
+/* ─────────── 국어 지문 · 문단 메모 ─────────── */
+.study-passage { margin-bottom: 12px; }
+.study-passage > summary { font-size: 13px; padding: 12px 13px; }
+.study-passage-body { padding-top: 4px; }
+.passage-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.pm-field { font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+.passage-guide { font-size: 11px; color: var(--muted); background: var(--paper); border: 1px dashed var(--line); border-radius: 9px; padding: 6px 9px; margin-bottom: 10px; line-height: 1.55; }
+.para { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 7px; padding: 5px 5px 5px 2px; border-radius: 10px; transition: background 0.15s; }
+.para.hl { background: rgba(255, 208, 64, 0.32); }
+@media (prefers-color-scheme: dark) { .para.hl { background: rgba(255, 208, 64, 0.16); } }
+.para-no { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+.para-main { flex: 1 1 auto; min-width: 0; }
+.para-text { margin: 0; font-size: 13.6px; line-height: 1.8; cursor: pointer; }
+.kw-mark { background: linear-gradient(transparent 58%, var(--accent-soft) 58%); color: inherit; font-weight: 800; padding: 0 1px; border-radius: 3px; }
+.para-memo { margin-top: 3px; }
+.para-memo > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); padding: 2px 6px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
+.para-memo > summary::-webkit-details-marker { display: none; }
+.para-memo-input { width: 100%; margin-top: 5px; border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 9px; font-size: 12.5px; line-height: 1.55; background: var(--paper); color: var(--ink); resize: vertical; }
+.para-memo-input:focus { outline: none; border-color: var(--accent); }
+
+/* ─────────── 서술형 · AI 첨삭 ─────────── */
+.essay-item .q-type-chip { margin-left: auto; }
+.essay-item .grade-badge { margin-left: 0; }
+.study-essay-input { min-height: 108px; }
+.essay-item .qi-tools .btn.primary { flex: 1 1 auto; }
+.essay-item .ai-box { margin-top: 9px; margin-bottom: 0; }
+.essay-item .self-check { margin-top: 9px; }
+.essay-item .model-details { margin-top: 10px; }
+.ai-model { font-weight: 600; color: var(--muted); }
+.ai-muted { color: var(--muted); }
+
+/* ─────────── 하단 이동 · 강조 ─────────── */
+.study-nav { display: flex; gap: 8px; margin: 4px 0 0; }
+.study-nav .btn { flex: 1 1 0; }
+.study-foot-note { margin: 12px 2px 0; font-size: 11px; color: var(--muted); line-height: 1.55; }
+@keyframes qflash { 0%, 100% { box-shadow: var(--shadow); } 30%, 70% { box-shadow: 0 0 0 3px var(--accent); } }
+.q-item.flash { animation: qflash 1.6s ease; }
+
+/* ─────────── AI에게 더 물어보기 모달 ─────────── */
+.modal.ask-modal { max-height: 88vh; overflow-y: auto; }
+.ask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ask-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.ask-close { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.ask-ctx { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: var(--bg); border-radius: 10px; padding: 7px 9px; margin-bottom: 9px; }
+.ask-ctx b { color: var(--accent); font-family: ui-monospace, 'D2Coding', monospace; margin-right: 3px; }
+.ask-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.ask-chip { border: 1.5px solid var(--line); background: var(--paper2); color: var(--ink); border-radius: 999px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.3; }
+.ask-chip:active { border-color: var(--accent); }
+.ask-input { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 11px; font-size: 14px; line-height: 1.55; background: var(--paper2); color: var(--ink); resize: vertical; margin-bottom: 10px; }
+.ask-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ask-modal .ai-box { margin-top: 10px; margin-bottom: 0; }
+.ask-answer { margin-top: 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.68; }
+.ask-answer b { display: block; font-size: 11.5px; margin-bottom: 4px; }
+.ask-answer p { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.7; }

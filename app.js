@@ -13,6 +13,7 @@
   /* ── state ── */
   const S = {
     view: "home",          // home | quiz | result
+    homeTab: "test",       // test (레벨테스트) | study (개념·연습 공부)
     subject: null,         // science | korean
     index: 0,
     answers: {},           // qid -> choice index | essay text
@@ -310,6 +311,7 @@
     const sci = TESTS.science, kor = TESTS.korean;
     const sciSteps = sci.levels.map((l) => `<span class="sc-step">${esc(l.name)}</span>`).join("");
     const korSteps = kor.levels.map((l) => `<span class="sc-step">${esc(l.shortName)}</span>`).join("");
+    const tab = S.homeTab === "study" ? "study" : "test";
 
     const lastCards = [];
     ["science", "korean"].forEach((sub) => {
@@ -325,12 +327,7 @@
     });
     const lastHtml = lastCards.length ? `<div class="home-section-title">최근 결과</div><div class="last-list">${lastCards.join("")}</div>` : "";
 
-    app.innerHTML = `
-      <header class="hero">
-        <div class="hero-kicker">STUDY-LAB · 계단식 진단 테스트</div>
-        <h1>🧪 국어·과학<br>계단식 레테</h1>
-        <p class="hero-sub">쉬운 문항에서 어려운 문항으로 한 칸씩 올라가며<br>어디서부터 빈틈이 생기는지 찾아내는 진단 테스트</p>
-      </header>
+    const testHtml = `
       <section class="subject-cards" aria-label="과목 선택">
         <button type="button" class="subject-card sci" data-action="start" data-subject="science">
           <div class="sc-top"><span class="sc-emoji">🔬</span><span class="sc-badge">15문항 · 5단계 × 3</span></div>
@@ -348,9 +345,27 @@
           <span class="sc-cta">📖 국어 테스트 시작하기 →</span>
         </button>
       </section>
-      ${lastHtml}
+      ${lastHtml}`;
+
+    const studyHtml = (window.StudyMode && typeof window.StudyMode.renderHomeHTML === "function")
+      ? window.StudyMode.renderHomeHTML()
+      : `<section class="card"><p>개념·연습 공부 데이터를 불러오지 못했어. 페이지를 새로고침해 줘.</p></section>`;
+
+    app.innerHTML = `
+      <header class="hero">
+        <div class="hero-kicker">STUDY-LAB · 계단식 레테 + 개념·연습 공부</div>
+        <h1>🧪 국어·과학<br>학습실</h1>
+        <p class="hero-sub">계단식 레테로 빈틈을 찾고,<br>개념 카드·확인 퀴즈·비문학 서술형으로 바로 채워</p>
+      </header>
+      <div class="home-tabs" role="tablist" aria-label="학습 모드">
+        <button type="button" role="tab" class="home-tab ${tab === "test" ? "active" : ""}" data-action="home-tab" data-tab="test" aria-selected="${tab === "test"}">📝 레벨테스트</button>
+        <button type="button" role="tab" class="home-tab ${tab === "study" ? "active" : ""}" data-action="home-tab" data-tab="study" aria-selected="${tab === "study"}">📖 개념·연습 공부</button>
+      </div>
+      ${tab === "study" ? studyHtml : testHtml}
       ${renderKeyPanelHTML()}
-      <p class="home-foot">📎 결과 화면의 <b>진단 결과 복사</b>를 누르면 채팅에 붙여넣어 닝닝이에게 바로 보낼 수 있어.<br>푼 답안과 최근 결과는 이 브라우저(localStorage)에만 저장돼.</p>`;
+      <p class="home-foot">${tab === "study"
+        ? "📌 공부 모드 진행 상황은 이 브라우저(localStorage)에 자동 저장돼.<br>국어 서술형 AI 첨삭과 ‘AI에게 더 물어보기’는 위의 Gemini 키를 써."
+        : "📎 결과 화면의 <b>진단 결과 복사</b>를 누르면 채팅에 붙여넣어 닝닝이에게 바로 보낼 수 있어.<br>푼 답안과 최근 결과는 이 브라우저(localStorage)에만 저장돼."}</p>`;
 
     const kp = document.getElementById("key-panel");
     if (kp) kp.addEventListener("toggle", () => { keyPanelOpen = kp.open; });
@@ -954,6 +969,12 @@
     const action = el.dataset.action;
     switch (action) {
       case "start": startTest(el.dataset.subject); break;
+      case "home-tab":
+        S.homeTab = el.dataset.tab === "study" ? "study" : "test";
+        savePref("study_lab_home_tab", S.homeTab);
+        renderHome();
+        window.scrollTo(0, 0);
+        break;
       case "open-last": openLastResult(el.dataset.subject); break;
       case "key-save": handleKeySave(); break;
       case "key-delete": handleKeyDelete(); break;
@@ -1015,10 +1036,28 @@
     if (t && t.matches && t.matches('[data-action="essay-check"]')) handleEssayCheck(t);
   }
 
+  window.StudyLab = {
+    goHome: function () {
+      S.view = "home"; S.subject = null; S.index = 0;
+      render(); window.scrollTo(0, 0);
+    },
+    renderHome: renderHome,
+    toast: toast,
+    esc: esc,
+    geminiKey: geminiKey,
+    geminiModel: geminiModel,
+    savePref: savePref,
+    loadPref: loadPref
+  };
+
   function boot() {
+    let p = null;
     try {
-      const p = new URLSearchParams(location.search);
+      p = new URLSearchParams(location.search);
       if (p.get("keys") === "1" || (p.has("keys") && p.get("keys") !== "0")) keyPanelOpen = true;
+      if (p.get("mode") === "study") S.homeTab = "study";
+      else if (p.get("mode") === "test") S.homeTab = "test";
+      else S.homeTab = loadPref("study_lab_home_tab", "test") === "study" ? "study" : "test";
     } catch { /* */ }
     if ("scrollRestoration" in history) { try { history.scrollRestoration = "manual"; } catch { /* */ } }
     const app = document.getElementById("app");
@@ -1026,6 +1065,19 @@
     app.addEventListener("input", onAppInput);
     app.addEventListener("change", onAppChange);
     render();
+    // 딥링크: ?study=science|korean · ?code=SC106 · ?code=KR101 · #SC106
+    try {
+      let code = p ? String(p.get("code") || "") : "";
+      if (!code && location.hash) code = decodeURIComponent(location.hash.replace(/^#/, ""));
+      code = code.trim().toUpperCase();
+      let subject = p ? String(p.get("study") || p.get("subject") || "").toLowerCase() : "";
+      if (/^SC\d{3}$/.test(code)) subject = "science";
+      else if (/^KR\d{3}$/.test(code)) subject = "korean";
+      if ((subject === "science" || subject === "korean") && window.StudyMode && typeof window.StudyMode.open === "function") {
+        S.homeTab = "study"; savePref("study_lab_home_tab", "study");
+        window.StudyMode.open(subject, code ? { code: code } : null);
+      }
+    } catch { /* */ }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
