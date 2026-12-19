@@ -1,6 +1,6 @@
 /*! study-lab · 🃏 투바투 포카 조각 뽑기 + 포카 바인더(도감) — 시즌 2(7TH YEAR) + 스페셜 홀로그램
  *  의존: 없음(자체 완결) — app.js(홈 진입 카드), study.js(정답 지급)가 window.Poca를 호출한다.
- *  - 저장: localStorage "study_lab_poca_v1" — omr/vocab.html(함보카)과 정확히 같은 스키마를 공유한다.
+ *  - 저장: localStorage "study_lab_poca_v1" — english/vocab.html(함보카)과 정확히 같은 스키마를 공유한다.
  *      v2 = { v:2, pieces:{cardId:0..4}, dup:{cardId:n}, special:{cardId:true},
  *             awardedQuestions:{CODE:{member,card,season,at}}, completedCount, history }
  *      · v1({v:1, pieces:{beomgyu:n,...}})은 normalize()에서 자동 마이그레이션:
@@ -159,7 +159,7 @@
     CARDS.forEach((c) => { if (season === "all" || c.season === season) n += dupCountOf(st, c); });
     return n;
   }
-  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어 보너스(ENG_STREAK_n, omr 함보카)를 분리해서 센다 */
+  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어 보너스(ENG_STREAK_n, english 함보카)를 분리해서 센다 */
   function rewardCounts(st) {
     const keys = Object.keys((st && st.awardedQuestions) || {});
     let main = 0, bonus = 0;
@@ -802,7 +802,7 @@
     homeEntryHTML: homeEntryHTML,
     studyBadgeHTML: studyBadgeHTML,
     getState: function () { return JSON.parse(JSON.stringify(state())); },
-    reload: function () { mem = null; },
+    reload: function () { mem = null; if (layer) renderLayer(); },
     rewardCounts: function (st) { return rewardCounts(st || state()); },
     summarize: function (st) {
       const s = st || state();

@@ -870,6 +870,10 @@
     renderHomeHTML: renderHomeHTML,
     open: open,
     progressOf: progressOf,
-    reload: loadAll
+    reload: function () {
+      loadAll();
+      if (ST.view === "science") renderScienceView();
+      else if (ST.view === "korean") renderKoreanView();
+    }
   };
 })();

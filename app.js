@@ -303,6 +303,15 @@
     }
   }
 
+  /* ── ☁ GitHub 진척도 동기화 반영 (sync.js → progresssync:applied) ── */
+  window.addEventListener("progresssync:applied", function () {
+    try { if (window.StudyReward && typeof window.StudyReward.reload === "function") window.StudyReward.reload(); } catch (e) { /* */ }
+    try { if (window.Poca && typeof window.Poca.reload === "function") window.Poca.reload(); } catch (e) { /* */ }
+    try { if (window.StudyMode && typeof window.StudyMode.reload === "function") window.StudyMode.reload(); } catch (e) { /* */ }
+    var app = document.getElementById("app");
+    if (app && /\bhome\b/.test(app.className || "")) renderHome();
+  });
+
   window.StudyLab = {
     goHome: function () {
       renderHome();

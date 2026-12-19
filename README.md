@@ -100,7 +100,7 @@
 
 | 파일 | 설명 |
 |---|---|
-| `index.html` | 앱 껍데기 — 스크립트 7개(keys → 공부 데이터 → gemini → poca → app → study) + 테마 초기화 스니펫 · `#poca-root` |
+| `index.html` | 앱 껍데기 — 스크립트 8개(keys → 공부 데이터 → gemini → poca → app → study → sync) + 테마 초기화 스니펫 · `#poca-root` |
 | `style.css` | 모바일 퍼스트 스타일(360px 기준, 라이트/다크·테마 토글) + 공부 모드 스타일. 맨 위 `@font-face`로 셀프 호스팅 `Noto Sans KR`(가변 wght 100–900)을 선언하고 `body` font-family 최상단에 둔다 |
 | `fonts/` | `NotoSansKR-Variable.woff2`(약 1.09MB, 한글 음절 전체 U+AC00–D7A3·로마자·문장부호 서브셋 가변 폰트) + `OFL.txt`(SIL Open Font License 1.1). 외부 CDN이 막힌 공신폰에서도 저장소 내부에서 로드 |
 | `app.js` | 홈(공부 카드·AI 키 패널·테마 토글), `keys.enc.json` 감지·복호화, 딥링크 진입, `window.StudyLab` 노출 |
@@ -118,6 +118,18 @@
 | `qa/test_poca_v2_logic.py` | 포카 v2 단위 로직(quickjs) — 시즌 1·2 추첨·확률 경계·시즌 70/30·50/50, v1 마이그레이션, 중복→스페셜 업그레이드/교환, 보상 카운터 분리, omr `VocabCore.Poca` 교차 호환 |
 | `qa/test_poca_v2_study_hooks.py` | study.js ↔ Poca 통합 — 과학·국어 정답 지급, S2 조각·완성·여분 중복·재지급 차단 |
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
+| `sync.js` | ☁ GitHub 실시간 진척도 동기화 — 공개 읽기 `data/progress.json` + Contents API PUT(토큰 `omr.v1.pat`, OMR·english 공통) · 포카·시간·국어/과학·함보카 FSRS 병합 · 상태 칩/토큰 모달 · `english/sync.js` 와 동일 사본 |
+| `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab }` (HTTPS 공개 읽기, 토큰 있으면 자동 PUT) |
+| `qa/sync.test.js` | `sync.js` 병합 로직 Node 단위 테스트 |
+| `qa/qa_sync.py` | 360px + 동기화 QA (로컬 서버 + GitHub API 모의: 공개 pull · 토큰 auto-push · 409 재시도 · OMR 리다이렉트) |
+
+## ☁ 진척도 동기화 — `sync.js` · `data/progress.json`
+
+- 읽기(토큰 불필요): <https://junhojay0102.github.io/study-lab/data/progress.json> — 페이지 로드·탭 복귀(`visibilitychange`) 때 `cache:'no-store'` 로 읽어·병합한다.
+- 쓰기(토큰 있을 때): GitHub Contents API `PUT /repos/junhojay0102/study-lab/contents/data/progress.json` — 로컬 변경을 1초 폴링으로 감지 → 1.5초 디바운스 → 원격 `sha` 로 PUT. `409 Conflict` 면 원격을 다시 읽고 재병합해 1회 재시도.
+- 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
+- 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선. 진행도는 유실되지 않는다.
+- 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py`
 
 ### 문항 추가·수정
 

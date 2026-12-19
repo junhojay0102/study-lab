@@ -1,5 +1,5 @@
 /*! study-lab · ⏱ 공부 시간 트래킹 + 🎬 시크릿 자컨 상영관(공부 보상 시청권) 연결
- *  - 저장: localStorage "study_lab_time_v1" — omr/vocab.html(함보카)과 같은 스키마를 공유한다.
+ *  - 저장: localStorage "study_lab_time_v1" — english/vocab.html(함보카)과 같은 스키마를 공유한다.
  *      v1 = { v:1, total_seconds, bucket_seconds, reset_seq, spent_seq, last_active, updated_at }
  *      · total_seconds  : 평생 누적 공부 시간(초)
  *      · bucket_seconds : 마지막 시청권 교환 이후 공부 시간(저금통). 서버가 새 시청권을 교환하면
@@ -172,6 +172,7 @@
     KEY: TIME_KEY,
     REWARD_URL: REWARD_URL,
     getState: function () { return JSON.parse(JSON.stringify(st)); },
+    reload: function () { st = load(); },
     ticketInfo: ticketInfo,
     rewardLinkURL: rewardLinkURL,
     binderBlockHTML: binderBlockHTML,
