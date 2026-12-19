@@ -686,6 +686,168 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-award-actions { display: flex; gap: 7px; }
 .poca-award-actions .btn { flex: 1 1 0; }
 
+/* ══════════════════════════════════════════════════════════════
+ * 🃏 시즌 2(7TH YEAR) · ✨ 스페셜 홀로그램 · 🔁 중복 조각 교환 (poca.js v2)
+ * ══════════════════════════════════════════════════════════════ */
+.poca-entry-tag.s2 { background: linear-gradient(120deg, #7c3aed, #f43f5e 55%, #f59e0b); }
+.phb-star { margin-left: 2px; font-size: 10px; font-weight: 900; color: var(--warn); }
+
+.poca-season-chip {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  font-size: 9px; font-weight: 900; letter-spacing: 0.04em; line-height: 1.5;
+  padding: 1px 5px; border-radius: 999px; color: #fff; white-space: nowrap;
+  background: linear-gradient(135deg, #475569, #0f172a);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+.poca-season-chip.s1 { background: linear-gradient(135deg, #38bdf8, #1d4ed8); }
+.poca-season-chip.s2 { background: linear-gradient(135deg, #f43f5e, #a855f7 55%, #f59e0b); }
+.poca-season-chip.mini { font-size: 8px; padding: 0 4px; }
+.poca-art .poca-season-chip { position: absolute; left: 6px; bottom: 6px; z-index: 4; }
+
+.poca-reward {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  background: var(--paper2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 5px 8px; margin: 0 0 8px; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.4;
+}
+.poca-reward b { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+.poca-reward .pr-sep { opacity: 0.6; }
+.poca-reward .pr-dup { margin-left: auto; color: var(--warn); }
+.poca-reward .pr-dup b { color: var(--warn); }
+
+.poca-flash {
+  background: linear-gradient(120deg, rgba(255, 95, 162, 0.14), rgba(255, 179, 71, 0.16));
+  border: 1px solid rgba(245, 158, 11, 0.45); color: var(--ink);
+  border-radius: 10px; padding: 7px 9px; margin: 0 0 8px;
+  font-size: 11px; font-weight: 800; line-height: 1.45;
+}
+
+.poca-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 8px; }
+.poca-tab {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0;
+  padding: 5px 6px; border-radius: 11px; border: 1.5px solid var(--line);
+  background: var(--paper2); color: var(--muted); text-align: left; cursor: pointer; line-height: 1.3;
+}
+.poca-tab b { font-size: 10px; font-weight: 900; color: var(--ink); word-break: keep-all; }
+.poca-tab i { font-style: normal; font-size: 9px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.poca-tab.active { border-color: transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(120deg, #ff5fa2, #ffb347) border-box; box-shadow: 0 2px 10px rgba(255, 120, 160, 0.22); color: var(--ink); }
+.poca-tab.active i { color: var(--ink); }
+.poca-tab:active { transform: scale(0.97); }
+
+.poca-dup-line { font-size: 10px; font-weight: 800; color: var(--muted); margin-top: 3px; }
+.poca-dup-line.ready { color: var(--warn); }
+.poca-dup-line.special { color: var(--warn); }
+
+/* ── ✨ 스페셜 홀로그램 테두리 (무지개·골드 conic ring + 광택 스윕 + 반짝이) ── */
+.poca-special-ring {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; padding: 2.5px;
+  background: conic-gradient(from 0deg, #ff5fa2, #ffd166, #7cffcb, #38bdf8, #c084fc, #ffd166, #ff5fa2);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: pocaSpecialHue 3.4s linear infinite;
+}
+.poca-special-gloss {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 246, 200, 0.75) 52%, rgba(255, 255, 255, 0) 62%, transparent 72%);
+  background-size: 260% 100%; background-repeat: no-repeat;
+  animation: pocaSpecialSweep 2.4s linear infinite;
+}
+.poca-special-badge {
+  position: absolute; left: 50%; top: 7px; transform: translateX(-50%); z-index: 5;
+  font-size: 9px; font-weight: 900; letter-spacing: 0.06em; line-height: 1.5; white-space: nowrap;
+  padding: 1px 7px; border-radius: 999px; color: #3d1228;
+  background: linear-gradient(120deg, #fff3b0, #ffd166 30%, #ff9ec4 55%, #c4b5fd 75%, #fff3b0);
+  background-size: 200% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 10px rgba(255, 209, 102, 0.85), 0 1px 6px rgba(255, 95, 162, 0.5);
+  animation: pocaSpecialBadge 2.2s linear infinite;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.poca-spark.sp1 { top: 24%; left: 10%; font-size: 13px; color: #fff7cc; }
+.poca-spark.sp2 { top: 36%; right: 12%; font-size: 11px; color: #ffd166; animation-delay: 0.45s; }
+.poca-spark.sp3 { bottom: 28%; left: 16%; font-size: 11px; color: #ff9ec4; animation-delay: 0.9s; }
+.poca-spark.sp4 { bottom: 18%; right: 14%; font-size: 9px; color: #c4b5fd; animation-delay: 1.3s; }
+@keyframes pocaSpecialHue { 0% { filter: hue-rotate(0deg) saturate(1.2); } 100% { filter: hue-rotate(360deg) saturate(1.2); } }
+@keyframes pocaSpecialSweep { 0% { background-position: 150% 0; } 100% { background-position: -60% 0; } }
+@keyframes pocaSpecialBadge { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes pocaSpecialGlow {
+  0%, 100% { box-shadow: 0 6px 22px rgba(255, 120, 170, 0.35), 0 0 14px rgba(255, 209, 102, 0.45); }
+  50% { box-shadow: 0 8px 28px rgba(168, 85, 247, 0.45), 0 0 22px rgba(255, 209, 102, 0.8); }
+}
+.poca-card.special, .poca-zoom-card.special {
+  border: 2.5px solid transparent;
+  background: linear-gradient(var(--paper), var(--paper)) padding-box,
+    conic-gradient(from 0deg, #ff5fa2, #ffd166, #7cffcb, #38bdf8, #c084fc, #ffd166, #ff5fa2) border-box;
+  animation: pocaSpecialGlow 2.8s ease-in-out infinite;
+}
+.poca-card.special .poca-holo, .poca-zoom-card.special .poca-holo { opacity: 0.68; animation-duration: 2.6s; }
+.poca-card.special .poca-done-tag, .poca-zoom-card.special .poca-done-tag {
+  background: linear-gradient(120deg, #ff5fa2, #ffb347 50%, #ffe066); border-color: transparent; color: #3d1228; text-shadow: none;
+}
+.poca-zoom-card.special { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 34px rgba(255, 190, 110, 0.65), 0 0 20px rgba(168, 85, 247, 0.5); }
+.poca-award-art.special {
+  border: 2.5px solid transparent;
+  background: linear-gradient(var(--paper), var(--paper)) padding-box,
+    conic-gradient(from 0deg, #ff5fa2, #ffd166, #7cffcb, #38bdf8, #c084fc, #ffd166, #ff5fa2) border-box;
+  box-shadow: 0 0 18px rgba(255, 190, 110, 0.65);
+}
+
+/* ── 확대 모달: 스페셜 업그레이드 ── */
+.poca-zoom-season { margin-top: 4px; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.poca-zoom-hint { margin-top: 6px; font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.poca-zoom-hint.ready { color: var(--warn); font-weight: 900; }
+.poca-special-line { margin: 2px 0 8px; padding: 7px 8px; border-radius: 10px; font-size: 11px; font-weight: 900; color: #3d1228; background: linear-gradient(120deg, #fff3b0, #ffd166 30%, #ff9ec4 60%, #c4b5fd); line-height: 1.45; }
+.poca-zoom .poca-upgrade-btn { margin-top: 8px; width: 100%; }
+.poca-zoom .poca-upgrade-btn[disabled] { opacity: 0.62; cursor: not-allowed; }
+.poca-zoom .poca-flash { text-align: left; }
+
+/* ── 🔁 중복 조각 교환 ── */
+.poca-exchange-panel {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left;
+  margin-top: 10px; padding: 9px 11px; border-radius: 14px; border: 1.5px dashed var(--line);
+  background: var(--paper2); color: var(--muted); line-height: 1.4;
+}
+.poca-exchange-panel.ready { border-style: solid; border-color: transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(120deg, #38bdf8, #a855f7, #f59e0b) border-box; cursor: pointer; box-shadow: 0 3px 14px rgba(168, 85, 247, 0.22); color: var(--ink); }
+.poca-exchange-panel.ready:active { transform: scale(0.985); }
+.poca-exchange-panel.locked { opacity: 0.92; }
+.pxp-title { font-size: 12px; font-weight: 900; color: var(--ink); }
+.poca-exchange-panel.locked .pxp-title { color: var(--muted); }
+.pxp-sub { font-size: 10.5px; font-weight: 700; }
+
+.modal.poca-exchange { max-width: 440px; max-height: 93vh; overflow-y: auto; padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px; position: relative; }
+.poca-exchange h3 { margin: 1px 0 6px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; padding-right: 30px; }
+.poca-ex-lead { margin: 0 0 9px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.poca-ex-lead b { color: var(--ink); }
+.poca-ex-group { margin-bottom: 9px; }
+.poca-ex-group-title { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900; color: var(--muted); margin-bottom: 4px; }
+.poca-ex-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin-bottom: 5px;
+  padding: 6px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--paper);
+  color: var(--ink); cursor: pointer;
+}
+.poca-ex-row:active { transform: scale(0.985); }
+.poca-ex-row.is-done { background: var(--paper2); }
+.poca-ex-thumb { flex: 0 0 auto; width: 30px; height: 44px; border-radius: 6px; background-size: cover; background-position: 50% 22%; border: 1px solid var(--line); }
+.poca-ex-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.poca-ex-name { display: flex; align-items: center; gap: 4px; font-size: 12.5px; }
+.poca-ex-name b { font-weight: 900; }
+.poca-ex-star { color: var(--warn); font-size: 11px; }
+.poca-ex-eff { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.35; }
+.poca-ex-eff b { color: var(--ink); }
+.poca-ex-go { flex: 0 0 auto; font-size: 10.5px; font-weight: 900; color: #fff; background: linear-gradient(120deg, #38bdf8, #a855f7); padding: 5px 9px; border-radius: 999px; white-space: nowrap; }
+
+/* ── 획득 팝업: 시즌 배지 · 중복/스페셜 안내 ── */
+.poca-award-season { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--muted); margin: 2px 0 0; padding-right: 34px; }
+.poca-award-art { padding: 0; }
+.poca-award-art > .poca-art { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.poca-award-art .poca-done-tag { font-size: 8px; padding: 1px 5px; bottom: 4px; }
+.poca-award-art .poca-season-chip { left: 4px; bottom: 4px; font-size: 8px; padding: 0 4px; }
+.poca-award-art .poca-special-badge { top: 24px; font-size: 7.5px; padding: 0 5px; }
+.poca-award-art .poca-spark { font-size: 10px; }
+.poca-award.is-duplicate .poca-award-kicker { color: var(--warn); }
+
 @media (prefers-reduced-motion: reduce) {
-  .poca-holo, .poca-q.fresh, .poca-spark, .modal.poca-award { animation: none !important; }
+  .poca-holo, .poca-q.fresh, .poca-spark, .modal.poca-award,
+  .poca-special-ring, .poca-special-gloss, .poca-special-badge, .poca-card.special, .poca-zoom-card.special { animation: none !important; }
 }
