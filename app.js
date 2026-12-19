@@ -168,7 +168,7 @@
           <button type="button" class="theme-toggle" id="theme-toggle" data-action="theme-toggle" aria-label="테마 전환">🌓 자동</button>
         </div>
         <h1>🧪 국어·과학 학습실</h1>
-        <p class="hero-sub">개념 카드·확인 퀴즈·비문학 서술형으로<br>빈틈을 바로 채워</p>
+        <p class="hero-sub">개념 카드·확인 퀴즈·비문학 서술형으로 빈틈을 바로 채워</p>
       </header>
       ${pocaHtml}
       ${studyHtml}
