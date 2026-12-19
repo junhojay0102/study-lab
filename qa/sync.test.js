@@ -348,4 +348,113 @@ test("🔐 reward 미러: seq 높은 영수증 우선 · verified 우선 · prog
   assert.strictEqual(Core.normalizeReward({ garbage: 1 }), null);
 });
 
+/* ── 6. 📖 별표(listStars · hamboka.list.stars) 동기화 ── */
+test("stars: normalizeStars — 이전 형식 ids 호환 · marks 정규화 · starsActiveIds", () => {
+  const legacy = Core.normalizeStars({ v: 1, ids: { "d23-01": 1, "d23-02": 0 }, updatedAt: 111 });
+  assert.deepStrictEqual(legacy.marks, { "d23-01": { v: 1, t: 111 } });
+  assert.deepStrictEqual(Core.starsActiveIds(legacy), { "d23-01": 1 });
+  const cur = Core.normalizeStars({ v: 1, marks: { a: { v: 1, t: 10 }, b: { v: 0, t: 20 }, junk: "x" }, resetAt: 5, updatedAt: 30 });
+  assert.deepStrictEqual(cur.marks, { a: { v: 1, t: 10 }, b: { v: 0, t: 20 } });
+  assert.deepStrictEqual(Core.starsActiveIds(cur), { a: 1 }, "resetAt 이하(t<=5) a 는 비활성");
+  assert.deepStrictEqual(Core.normalizeStars(null), { v: 1, marks: {}, resetAt: 0, updatedAt: 0 });
+  assert.strictEqual(Core.CFG.keys.stars, "hamboka.list.stars");
+});
+
+test("stars: 단어별 최신 t 우선 — 기기 A 추가 · 기기 B 추가 → 합집합 · 교환법칙 · 멱등", () => {
+  const a = { marks: { w1: { v: 1, t: 100 } } };
+  const b = { marks: { w2: { v: 1, t: 150 } } };
+  const m = Core.mergeStars(a, b, 0);
+  assert.deepStrictEqual(Core.starsActiveIds(m), { w1: 1, w2: 1 });
+  assert.strictEqual(m.updatedAt, 150);
+  const m2 = Core.mergeStars(b, a, 0);
+  assert.strictEqual(Core.stableStringify(m), Core.stableStringify(m2), "commutative");
+  assert.strictEqual(Core.stableStringify(Core.mergeStars(m, m, 0)), Core.stableStringify(m), "idempotent");
+});
+
+test("stars: 해제(v:0) tombstone — 오래된 기기의 옛 별표가 되살리지 않음 · 재별표는 최신 t 로 유지", () => {
+  const removed = { marks: { w1: { v: 0, t: 200 } } };
+  const stale = { marks: { w1: { v: 1, t: 100 } } };
+  const m = Core.mergeStars(removed, stale, 0);
+  assert.deepStrictEqual(Core.starsActiveIds(m), {});
+  assert.deepStrictEqual(m.marks.w1, { v: 0, t: 200 });
+  assert.deepStrictEqual(Core.starsActiveIds(Core.mergeStars(stale, removed, 0)), {});
+  const reAdd = { marks: { w1: { v: 1, t: 300 } } };
+  assert.deepStrictEqual(Core.starsActiveIds(Core.mergeStars(removed, reAdd, 0)), { w1: 1 });
+  // 같은 t 충돌은 결정적(v=1 우선)
+  assert.strictEqual(Core.mergeStars({ marks: { w1: { v: 1, t: 50 } } }, { marks: { w1: { v: 0, t: 50 } } }, 0).marks.w1.v, 1);
+  assert.strictEqual(Core.mergeStars({ marks: { w1: { v: 0, t: 50 } } }, { marks: { w1: { v: 1, t: 50 } } }, 0).marks.w1.v, 1);
+});
+
+test("stars resetAt: 로컬 초기화(resetAt=T2, marks={}) + 원격 옛 별표(T1<T2) → 부활 없음", () => {
+  const T1 = 1000, T2 = 2000;
+  const local = {
+    poca: null, time: null, sci: null, kor: null,
+    vocab: Object.assign(Core.defaultVocab(), { resetAt: T2, updatedAt: T2 }),
+    stars: { v: 1, marks: {}, resetAt: T2, updatedAt: T2 },
+    ts: { science: 0, korean: 0, vocab: T2 }
+  };
+  const remote = {
+    v: 1, updated_at: "2026-12-19T08:00:00.000Z",
+    vocab: { v: 1, updatedAt: T1, examDate: "2026-12-21", selected: ["day23"], cards: { w1: { last: T1, reps: 1 } } },
+    listStars: { v: 1, marks: { w1: { v: 1, t: T1 }, w2: { v: 1, t: T1 + 50 } }, updatedAt: T1 + 50 }
+  };
+  const merged = Core.mergeDocs(local, remote, "2026-12-19T08:01:00.000Z");
+  assert.deepStrictEqual(Core.starsActiveIds(merged.listStars), {}, "리셋 이전 별표 부활 없음");
+  assert.deepStrictEqual(merged.listStars.marks, {});
+  assert.strictEqual(merged.listStars.resetAt, T2);
+  assert.strictEqual(merged.vocab.resetAt, T2);
+  assert.strictEqual(Core.dataOfDoc(merged).listStars.resetAt, T2, "resetAt survives storage normalization");
+  assert.strictEqual(Core.normalizeDoc(Core.dataOfDoc(merged)).listStars.resetAt, T2);
+});
+
+test("stars resetAt: 원격 초기화(vocab.resetAt=T2) pull → 로컬 옛 별표 삭제 · 초기화 이후 새 별표(T3)는 유지", () => {
+  const T1 = 1000, T2 = 2000, T3 = 3000;
+  const remoteReset = {
+    v: 1, updated_at: "2026-12-19T08:00:00.000Z",
+    vocab: { v: 1, updatedAt: T2, resetAt: T2, cards: {} },
+    listStars: { v: 1, marks: {}, resetAt: T2, updatedAt: T2 }
+  };
+  const localOld = {
+    poca: null, time: null, sci: null, kor: null,
+    vocab: { v: 1, updatedAt: T1, cards: { w1: { last: T1, reps: 1 } } },
+    stars: { v: 1, marks: { w1: { v: 1, t: T1 }, w2: { v: 1, t: T1 } }, updatedAt: T1 },
+    ts: { science: 0, korean: 0, vocab: T1 }
+  };
+  const m1 = Core.mergeDocs(localOld, remoteReset, "2026-12-19T08:01:00.000Z");
+  assert.deepStrictEqual(Core.starsActiveIds(m1.listStars), {}, "원격 리셋이 로컬 옛 별표를 지움");
+  const localAfter = Object.assign({}, localOld, {
+    stars: { v: 1, marks: { w1: { v: 1, t: T1 }, w3: { v: 1, t: T3 } }, updatedAt: T3 }
+  });
+  const m2 = Core.mergeDocs(localAfter, remoteReset, "2026-12-19T08:02:00.000Z");
+  assert.deepStrictEqual(Core.starsActiveIds(m2.listStars), { w3: 1 });
+  assert.strictEqual(m2.listStars.resetAt, T2);
+  const localTomb = { v: 1, marks: { w1: { v: 0, t: T1 } }, updatedAt: T1 };
+  assert.deepStrictEqual(Core.mergeDocs(Object.assign({}, localOld, { stars: localTomb }), remoteReset).listStars.marks, {});
+});
+
+test("stars: mergeDocs 왕복 · dataOfDoc 에 listStars 포함 · 다른 필드(poca/time/reward/vocab) 무손상", () => {
+  const rc = { payload: { v: 1, typ: "reward-receipt", seq: 2, receipt_id: "rcpt_x", total_study_seconds: 100 }, signature: "sig" };
+  const remote = Core.emptyDoc();
+  remote.poca.pieces.beomgyu = 2;
+  remote.poca.awardedQuestions.SC101 = { member: "beomgyu", at: 100 };
+  remote.time = { v: 1, total_seconds: 600, bucket_seconds: 300, reset_seq: 0, spent_seq: 0, last_active: 1, updated_at: 5 };
+  remote.study_lab.science.answers.SC101 = 2;
+  remote.study_lab.updated_at.science = 100;
+  remote.vocab.cards.w1 = { state: 2, S: 5, D: 5, reps: 2, lapses: 0, last: 100, due: 500 };
+  remote.vocab.updatedAt = 100;
+  remote.reward = Core.normalizeReward({ v: 1, seq: 2, receipt: rc, verified: true, verified_at: 10, fingerprint: "fp" });
+  const stripStars = (data) => { const o = Object.assign({}, data); delete o.listStars; return Core.stableStringify(o); };
+  const before = stripStars(Core.dataOfDoc(remote));
+  const local = { stars: { v: 1, marks: { w901: { v: 1, t: 500 } }, updatedAt: 500 }, ts: { science: 0, korean: 0, vocab: 0 } };
+  const merged = Core.mergeDocs(local, remote, "2026-12-19T08:00:00.000Z");
+  assert.deepStrictEqual(Core.starsActiveIds(merged.listStars), { w901: 1 });
+  assert.strictEqual(stripStars(Core.dataOfDoc(merged)), before, "별표 추가는 poca/time/reward/vocab 를 건드리지 않음");
+  assert.ok("listStars" in Core.dataOfDoc(merged), "dataOfDoc includes listStars");
+  assert.strictEqual(Core.dataOfDoc(merged).reward.seq, 2, "reward mirror kept");
+  const round = Core.normalizeDoc(Core.dataOfDoc(merged));
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(round)), Core.stableStringify(Core.dataOfDoc(merged)), "listStars round-trip");
+  // dataOfLocal 도 listStars 포함
+  assert.deepStrictEqual(Core.starsActiveIds(Core.dataOfLocal(local).listStars), { w901: 1 });
+});
+
 console.log(passed + " tests passed");
