@@ -38,6 +38,12 @@ def clear_toast(page):
     page.evaluate("const t=document.getElementById('toast'); if(t) t.classList.remove('show');")
     page.wait_for_timeout(260)
 
+def dismiss_poca(page):
+    """정답을 처음 맞히면 뜨는 포카 조각 팝업(#poca-root)을 닫는다."""
+    if page.locator("#poca-root [data-poca-action]").count() > 0:
+        page.locator('#poca-root [data-poca-action="close"]').first.click()
+        page.wait_for_timeout(130)
+
 def make_ctx(b, init_script=None, width=360, height=780, mobile=True):
     ctx = b.new_context(viewport={"width": width, "height": height},
                         device_scale_factor=2 if mobile else 1,
@@ -175,9 +181,13 @@ with sync_playwright() as p:
     page.locator('.q-item[data-code="SC101"] .opt[data-i="3"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="SC101"] .qi-result').inner_text(), "SC101: 정답 선택 → 즉시 정답 표시")
+    check(page.locator("#poca-root .poca-award").count() == 1, "SC101: 첫 정답 → 포카 조각 획득 팝업 표시")
+    check(page.evaluate("Object.keys(JSON.parse(localStorage.getItem('study_lab_poca_v1')||'{}').awardedQuestions||{}).indexOf('SC101') >= 0"), "SC101: awardedQuestions에 1회 지급 기록")
+    dismiss_poca(page)
     page.locator('.q-item[data-code="SC103"] .opt[data-i="2"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="SC103"] .qi-result').inner_text(), "SC103: 5계 분류 정답(균계) 즉시 채점")
+    dismiss_poca(page)
     q2 = page.locator('.q-item[data-code="SC102"]')
     q2.locator('[data-st-action="sci-hint"]').click()
     page.wait_for_timeout(150)
@@ -269,6 +279,7 @@ with sync_playwright() as p:
     check("정답!" in page.locator('.q-item[data-code="KR101"] .qi-result').inner_text(), "KR101: 정답 즉시 채점")
     check(page.evaluate("document.querySelector('.study-passage .para .para-memo-input').value").startswith("롤스:"), "국어: 채점 후 재렌더에도 메모 유지")
     check("hl" in (page.locator(".study-passage .para").nth(1).get_attribute("class") or ""), "국어: 재렌더 후 문단 하이라이트 유지")
+    dismiss_poca(page)
 
     q102 = page.locator('.q-item[data-code="KR102"]')
     q102.locator('[data-st-action="kor-explain"]').click()
@@ -280,10 +291,12 @@ with sync_playwright() as p:
     q102.locator('.opt[data-i="0"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="KR102"] .qi-result').inner_text(), "KR102: 명제 O/X 정답 즉시 채점")
+    dismiss_poca(page)
 
     page.locator('.q-item[data-code="KR103"] .opt[data-i="0"]').click()
     page.wait_for_timeout(150)
     check("정답!" in page.locator('.q-item[data-code="KR103"] .qi-result').inner_text(), "KR103: 논리 적용 정답 즉시 채점")
+    dismiss_poca(page)
 
     essay_ans = "무지의 베일 뒤에서는 사람들이 자신이 부자인지 가난한지, 재능이 많은지 없는지 모른다. 그래서 자기 처지를 모르는 합리적인 사람은 가장 형편이 나쁜 사람에게도 이득이 되는 차등의 원칙과 평등한 자유의 원칙을 고르게 된다."
     page.locator("#essay-KR104").fill(essay_ans)
@@ -298,6 +311,8 @@ with sync_playwright() as p:
         page.locator(f'.q-item[data-code="KR104"] input[data-st-change="kor-self"][data-ci="{ci}"]').check()
         page.wait_for_timeout(120)
     check("중 · 0.5점" in page.locator('.q-item[data-code="KR104"] .grade-badge').inner_text(), "KR104: 자가 체크 2개 → 중 · 0.5점")
+    check(page.locator("#poca-root .poca-award").count() == 1, "KR104: 자가 채점 통과(0.5점) → 포카 조각 팝업 1회")
+    dismiss_poca(page)
     no_overflow(page, "국어 1세트 서술형 자가채점")
     clear_toast(page)
     shot(page, "40-study-kor-essay-selfcheck-360.png")
@@ -366,6 +381,8 @@ with sync_playwright() as p:
     check(page2.locator('.q-item[data-code="KR104"] .crit-mark.ok').count() == 3, "국어 서술형 AI 첨삭: 채점 기준 3개 ✓")
     check("상 · 1점" in page2.locator('.q-item[data-code="KR104"] .grade-badge').inner_text(), "국어 서술형 AI 첨삭: 상 · 1점 뱃지")
     check(calls["grade"] == 1, f"국어 서술형 AI 첨삭: Gemini 요청 1회 — {calls}")
+    check(page2.locator("#poca-root .poca-award").count() == 1, "KR104: AI 첨삭 통과(상·1점) → 포카 조각 팝업 1회")
+    dismiss_poca(page2)
     gb = page2.locator('.q-item[data-code="KR104"]')
     gb.scroll_into_view_if_needed(); page2.wait_for_timeout(200)
     shot(page2, "42-study-kor-ai-grade-360.png", full=False)

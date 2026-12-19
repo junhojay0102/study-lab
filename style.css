@@ -103,7 +103,7 @@ hr { border: none; border-top: 1px dashed var(--line); margin: 12px 0; }
 .hero-kicker { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
 .theme-toggle { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--paper); color: var(--muted); border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .theme-toggle:active { transform: scale(0.97); }
-.hero h1 { margin: 6px 0 8px; font-size: 28px; line-height: 1.22; letter-spacing: -0.03em; font-weight: 900; }
+.hero h1 { margin: 6px 0 8px; font-size: clamp(22px, 7.6vw, 28px); line-height: 1.22; letter-spacing: -0.03em; font-weight: 900; white-space: nowrap; }
 .hero-sub { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
 .subject-cards { display: flex; flex-direction: column; gap: 12px; }
 .subject-card {
@@ -466,3 +466,226 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .ask-answer { margin-top: 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.68; }
 .ask-answer b { display: block; font-size: 11.5px; margin-bottom: 4px; }
 .ask-answer p { margin: 0; color: var(--ink); font-size: 13px; line-height: 1.7; }
+
+/* ══════════════════════════════════════════════════════════════
+ * 🃏 포카 조각 뽑기 + 포카 바인더(도감) — poca.js
+ *  · 등급: N(범규 40%) N+(태현 25%) R(수빈 20%) SR(연준 10%) SSR(휴닝카이 5%)
+ *  · 이미지: images/poca/*.webp (7:11, 저장소 내부) · 2×2 조각 마스크 + 완성 홀로그램
+ * ══════════════════════════════════════════════════════════════ */
+:root {
+  --k-n: #64748b; --k-np: #0f766e; --k-r: #2563eb; --k-sr: #7c3aed; --k-ssr: #d6336c;
+}
+:root[data-theme="dark"] {
+  --k-n: #a8b3c7; --k-np: #5eead4; --k-r: #7bb8ff; --k-sr: #c4b5fd; --k-ssr: #ff8fb8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --k-n: #a8b3c7; --k-np: #5eead4; --k-r: #7bb8ff; --k-sr: #c4b5fd; --k-ssr: #ff8fb8;
+  }
+}
+.g-n { --poca-c1: #94a3b8; --poca-c2: #5b6475; --grade: var(--k-n); --holo-a: #cbd5e1; --holo-b: #94a3b8; --holo-c: #e2e8f0; }
+.g-np { --poca-c1: #2dd4bf; --poca-c2: #0f766e; --grade: var(--k-np); --holo-a: #5eead4; --holo-b: #22d3ee; --holo-c: #a7f3d0; }
+.g-r { --poca-c1: #60a5fa; --poca-c2: #2563eb; --grade: var(--k-r); --holo-a: #93c5fd; --holo-b: #38bdf8; --holo-c: #c7d2fe; }
+.g-sr { --poca-c1: #d8b4fe; --poca-c2: #7c3aed; --grade: var(--k-sr); --holo-a: #c084fc; --holo-b: #38bdf8; --holo-c: #f0abfc; }
+.g-ssr { --poca-c1: #ff8fc7; --poca-c2: #f59e0b; --grade: var(--k-ssr); --holo-a: #ff7eb3; --holo-b: #ffd166; --holo-c: #fff3b0; }
+
+.poca-grade-badge {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  font-size: 10px; font-weight: 900; letter-spacing: 0.02em; line-height: 1.5;
+  padding: 2px 7px; border-radius: 999px; color: #fff; white-space: nowrap;
+  background: linear-gradient(135deg, var(--poca-c1), var(--poca-c2));
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+.poca-grade-badge.g-ssr { background: linear-gradient(120deg, #ff5fa2, #ffb347 52%, #ffe066); color: #4a1230; }
+.poca-grade-badge.mini { font-size: 9px; padding: 1px 5px; }
+
+/* ── 홈 진입 카드 ── */
+.poca-entry {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px;
+  padding: 11px 12px; margin: 0 0 12px; box-shadow: var(--shadow); color: var(--ink);
+  cursor: pointer; transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.poca-entry:active { transform: scale(0.985); }
+.poca-entry-ico { flex: 0 0 auto; font-size: 24px; line-height: 1; }
+.poca-entry-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.poca-entry-main b { font-size: 14px; font-weight: 900; display: flex; align-items: center; gap: 5px; }
+.poca-entry-tag { font-size: 9px; font-weight: 900; letter-spacing: 0.06em; color: #fff; background: linear-gradient(120deg, #ff5fa2, #ffb347); padding: 1px 5px; border-radius: 6px; }
+.poca-entry-sub { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.poca-entry-go { flex: 0 0 auto; font-size: 11.5px; font-weight: 900; color: #fff; background: linear-gradient(120deg, #ff5fa2, #ffb347); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+
+/* ── 공부 화면 상단(진행률 줄) 도감 버튼 ── */
+.poca-head-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 8px;
+  border-radius: 999px; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink);
+  font-size: 11.5px; font-weight: 900; cursor: pointer; white-space: nowrap;
+}
+.poca-head-btn .phb-ico { font-size: 13px; line-height: 1; }
+.poca-head-btn .phb-count { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.poca-head-btn:active { transform: scale(0.96); }
+.study-progress-row .sp-bar { min-width: 28px; }
+
+/* ── 공통 레이어 ── */
+.modal-overlay.poca-overlay { z-index: 95; padding: 10px; }
+.poca-overlay .poca-x { position: absolute; right: 10px; top: 10px; z-index: 5; background: var(--paper); }
+.modal.poca-binder, .modal.poca-award, .modal.poca-zoom { position: relative; }
+
+/* ── 바인더 ── */
+.modal.poca-binder {
+  max-width: 480px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px;
+}
+.poca-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-right: 34px; }
+.poca-head-main { min-width: 0; }
+.poca-kicker { font-size: 10px; font-weight: 900; letter-spacing: 0.09em; color: var(--muted); }
+.modal.poca-binder h3 { margin: 1px 0 0; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; }
+.poca-stats { display: flex; gap: 6px; margin-bottom: 9px; }
+.poca-stat { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; background: var(--paper2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 4px; line-height: 1.25; }
+.poca-stat b { font-size: 16px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+.poca-stat i { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); }
+.poca-rule { margin: 0 0 10px; font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+.poca-rule b { color: var(--ink); }
+
+.poca-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.poca-card {
+  position: relative; display: flex; flex-direction: column; width: 100%; min-width: 0; text-align: left;
+  padding: 0; border: 1.5px solid var(--line); border-radius: 16px; background: var(--paper);
+  color: var(--ink); box-shadow: var(--shadow); cursor: pointer; overflow: hidden;
+  transition: transform 0.08s ease;
+}
+.poca-card:active { transform: scale(0.98); }
+
+/* 카드 아트(7:11) + 2×2 조각 */
+.poca-art { position: relative; display: block; width: 100%; aspect-ratio: 7 / 11; overflow: hidden; background: #0d1119; }
+.poca-q { position: absolute; display: block; width: 50%; height: 50%; overflow: hidden; }
+.poca-q.q0 { left: 0; top: 0; }
+.poca-q.q1 { left: 50%; top: 0; }
+.poca-q.q2 { left: 0; top: 50%; }
+.poca-q.q3 { left: 50%; top: 50%; }
+.poca-q-img { position: absolute; inset: 0; display: block; background-repeat: no-repeat; background-size: 200% 200%; }
+.poca-q.q0 .poca-q-img { background-position: 0% 0%; }
+.poca-q.q1 .poca-q-img { background-position: 100% 0%; }
+.poca-q.q2 .poca-q-img { background-position: 0% 100%; }
+.poca-q.q3 .poca-q-img { background-position: 100% 100%; }
+.poca-q.locked { background: linear-gradient(135deg, #1c2230, #0c1018); }
+.poca-q.locked .poca-q-img { filter: blur(6px) brightness(0.4) saturate(0.45); transform: scale(1.12); opacity: 0.9; }
+.poca-q-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 15px; opacity: 0.82; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)); }
+.poca-q.open { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
+.poca-q.fresh { z-index: 3; animation: pocaFresh 1.05s ease-in-out infinite alternate; }
+@keyframes pocaFresh {
+  from { box-shadow: inset 0 0 0 2px rgba(255, 209, 102, 0.6), 0 0 8px rgba(255, 209, 102, 0.55); }
+  to { box-shadow: inset 0 0 0 2.5px #ffd166, 0 0 18px rgba(255, 209, 102, 0.95); }
+}
+/* 미완성 카드: 2×2 조각 사이 십자 구분선 */
+.poca-art.mosaic::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(50% - 1px), var(--paper) calc(50% - 1px), var(--paper) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to bottom, transparent calc(50% - 1px), var(--paper) calc(50% - 1px), var(--paper) calc(50% + 1px), transparent calc(50% + 1px));
+  opacity: 0.92;
+}
+.poca-art .poca-grade-badge { position: absolute; left: 6px; top: 6px; z-index: 4; }
+.poca-prob { position: absolute; right: 6px; top: 6px; z-index: 4; font-size: 10px; font-weight: 900; color: #fff; background: rgba(8, 10, 16, 0.62); padding: 2px 6px; border-radius: 999px; line-height: 1.5; }
+.poca-done-tag { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); z-index: 4; font-size: 10px; font-weight: 900; letter-spacing: 0.06em; color: #fff; background: rgba(8, 10, 16, 0.55); border: 1px solid rgba(255, 255, 255, 0.35); padding: 2px 8px; border-radius: 999px; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5); }
+
+/* 완성 카드 홀로그램 + shimmer */
+.poca-holo {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: screen; opacity: 0.42;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.62) 44%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(45deg, var(--holo-a) 0%, transparent 32%, var(--holo-b) 50%, transparent 68%, var(--holo-c) 100%);
+  background-size: 240% 240%, 320% 320%;
+  background-position: 130% 0%, 0% 50%;
+  animation: pocaShine 4s linear infinite;
+}
+@keyframes pocaShine {
+  0% { background-position: 130% 0%, 0% 50%; }
+  100% { background-position: -30% 115%, 100% 50%; }
+}
+.poca-card.complete, .poca-zoom-card.complete {
+  border: 2px solid transparent;
+  background: linear-gradient(var(--paper), var(--paper)) padding-box,
+    linear-gradient(135deg, var(--holo-a), var(--holo-b) 50%, var(--holo-c)) border-box;
+}
+.poca-card.complete { box-shadow: 0 6px 18px rgba(30, 36, 48, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.04); }
+.poca-card.complete.g-sr { box-shadow: 0 6px 20px rgba(124, 58, 237, 0.28); }
+.poca-card.complete.g-ssr { box-shadow: 0 6px 22px rgba(236, 72, 153, 0.3), 0 0 14px rgba(255, 190, 110, 0.35); }
+.poca-card.complete.g-sr .poca-holo { opacity: 0.5; }
+.poca-card.complete.g-ssr .poca-holo { opacity: 0.58; animation-duration: 3.1s; }
+.poca-card.complete.g-sr .poca-art { box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.35); }
+.poca-card.complete.g-sr .poca-done-tag { background: linear-gradient(120deg, #8b5cf6, #38bdf8); border-color: transparent; color: #fff; }
+.poca-card.complete.g-ssr .poca-done-tag { background: linear-gradient(120deg, #ff5fa2, #ffb347 60%, #ffe066); border-color: transparent; color: #3d1228; text-shadow: none; font-weight: 900; }
+.poca-card.complete.g-ssr .poca-art { box-shadow: inset 0 0 22px rgba(255, 190, 110, 0.45); }
+.poca-spark { position: absolute; z-index: 4; font-style: normal; color: #fff; font-size: 12px; line-height: 1; text-shadow: 0 0 6px #fff, 0 0 12px var(--holo-b); animation: pocaSpark 1.9s ease-in-out infinite; pointer-events: none; }
+.poca-spark.s1 { top: 16%; right: 12%; }
+.poca-spark.s2 { bottom: 20%; left: 13%; font-size: 10px; animation-delay: 0.6s; }
+.poca-spark.s3 { top: 42%; right: 22%; font-size: 9px; animation-delay: 1.1s; }
+@keyframes pocaSpark { 0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(20deg); } }
+
+/* 카드 정보 */
+.poca-meta { display: flex; flex-direction: column; padding: 7px 9px 9px; width: 100%; }
+.poca-name-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.poca-name { font-size: 13px; font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poca-pct { flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.poca-prog { font-size: 11.5px; font-weight: 800; color: var(--muted); margin-top: 1px; }
+.poca-prog.done { color: var(--grade); }
+.poca-dots { display: flex; gap: 3px; margin-top: 6px; }
+.poca-dots i { flex: 1 1 0; height: 4px; border-radius: 999px; background: var(--line); }
+.poca-dots i.on { background: var(--grade); }
+
+/* 최근 뽑은 조각 */
+.poca-history { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.poca-history-title { font-size: 11.5px; font-weight: 900; color: var(--muted); margin-bottom: 5px; }
+.poca-history-empty { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+.poca-hist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.poca-hist-list li { display: inline-flex; align-items: center; gap: 4px; background: var(--paper2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px; font-size: 10.5px; font-weight: 800; }
+.poca-hist-code { font-family: ui-monospace, 'D2Coding', monospace; font-size: 9.5px; color: var(--muted); }
+.poca-hist-done { color: var(--grade); font-size: 10px; font-weight: 900; }
+.poca-close-btn { margin-top: 12px; }
+
+/* ── 완성 카드 크게 보기(확대 모달) ── */
+.poca-overlay.poca-zoom-overlay { align-items: center; }
+.modal.poca-zoom { max-width: 330px; padding: 18px 15px calc(14px + env(safe-area-inset-bottom)); text-align: center; border-radius: 22px; }
+.poca-zoom-card { width: 74%; max-width: 212px; margin: 16px auto 10px; border-radius: 18px; overflow: hidden; border: 1.5px solid var(--line); background: var(--paper); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); }
+.poca-zoom-card.complete { border: 2.5px solid transparent; }
+.poca-zoom-card.complete.g-sr { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 28px rgba(139, 92, 246, 0.55); }
+.poca-zoom-card.complete.g-ssr { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 34px rgba(255, 120, 170, 0.6), 0 0 16px rgba(255, 209, 102, 0.6); }
+.poca-zoom-card.complete .poca-holo { opacity: 0.6; animation-duration: 3.2s; }
+.poca-zoom-card.complete.g-ssr .poca-holo { opacity: 0.7; animation-duration: 2.6s; }
+.poca-zoom-card .poca-spark { font-size: 16px; }
+.poca-zoom-card .poca-grade-badge { font-size: 11px; padding: 3px 8px; left: 8px; top: 8px; }
+.poca-zoom-card .poca-prob { font-size: 11px; right: 8px; top: 8px; }
+.poca-zoom-info { margin: 0 0 10px; }
+.poca-zoom-name { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
+.poca-zoom-sub { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 3px; }
+.poca-zoom-prob { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.poca-zoom-prog { margin-top: 4px; font-size: 13px; font-weight: 900; color: var(--muted); }
+.poca-zoom-prog.done { color: var(--grade); }
+.poca-zoom-quote { margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.poca-zoom .btn { width: 100%; }
+
+/* ── 조각 획득 팝업 ── */
+.modal.poca-award { max-width: 336px; padding: 14px 14px calc(13px + env(safe-area-inset-bottom)); border-radius: 22px; animation: pocaPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+@keyframes pocaPop { from { transform: translateY(14px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
+.poca-award-kicker { font-size: 16px; font-weight: 900; letter-spacing: -0.01em; padding-right: 36px; }
+.poca-award-main { display: flex; align-items: center; gap: 11px; margin: 9px 0 9px; }
+.poca-award-art { position: relative; display: block; flex: 0 0 auto; width: 98px; aspect-ratio: 7 / 11; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--line); background: #0d1119; }
+.poca-award-art.complete { border: 2px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(135deg, var(--holo-a), var(--holo-b) 50%, var(--holo-c)) border-box; }
+.poca-award-art.complete .poca-holo { opacity: 0.6; }
+.poca-award-art.g-ssr.complete { box-shadow: 0 0 18px rgba(255, 120, 170, 0.55); }
+.poca-award-art.g-sr.complete { box-shadow: 0 0 16px rgba(139, 92, 246, 0.5); }
+.poca-award-art .poca-q-lock { font-size: 12px; }
+.poca-award-info { flex: 1 1 auto; min-width: 0; }
+.poca-award-name { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.3; }
+.poca-award-meta { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+.poca-award-prog { font-size: 15px; font-weight: 900; margin-top: 4px; }
+.poca-award-prog.done { color: var(--grade); }
+.poca-award-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+.poca-award-hint { font-size: 11.5px; font-weight: 800; color: var(--muted); background: var(--paper2); border: 1px dashed var(--line); border-radius: 10px; padding: 6px 9px; margin-bottom: 9px; line-height: 1.5; }
+.poca-award-banner { display: block; font-size: 12.5px; font-weight: 900; color: #4a1230; background: linear-gradient(120deg, #ffd166, #ff9ec4 60%, #ffe066); border-radius: 11px; padding: 8px 9px; text-align: center; margin-bottom: 9px; line-height: 1.45; box-shadow: 0 2px 10px rgba(255, 150, 180, 0.35); }
+.poca-award-actions { display: flex; gap: 7px; }
+.poca-award-actions .btn { flex: 1 1 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .poca-holo, .poca-q.fresh, .poca-spark, .modal.poca-award { animation: none !important; }
+}

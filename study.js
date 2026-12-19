@@ -32,6 +32,22 @@
   function flash(msg) { toast(msg); }
   function fmtPts(n) { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 
+  /* ── 🃏 포카 조각(poca.js · 없으면 조용히 통과) ── */
+  function pocaAward(code) {
+    try {
+      if (window.Poca && typeof window.Poca.award === "function") return window.Poca.award(code);
+    } catch { /* 포카 모듈 오류가 학습을 막지 않게 */ }
+    return null;
+  }
+  function pocaShow(res) {
+    if (!res) return;
+    try { if (window.Poca && typeof window.Poca.showAward === "function") window.Poca.showAward(res); } catch { /* */ }
+  }
+  function pocaBadgeHTML() {
+    try { if (window.Poca && typeof window.Poca.studyBadgeHTML === "function") return window.Poca.studyBadgeHTML(); } catch { /* */ }
+    return "";
+  }
+
   /* ── state ── */
   const ST = {
     view: null,                 // null | "science" | "korean"
@@ -211,6 +227,7 @@
       <div class="study-progress-row">
         <div class="sp-bar"><div class="sp-fill" style="width:${Math.round((allCorrect / data.questions.length) * 100)}%"></div></div>
         <span class="spr-text">전체 ${allAnswered}/${data.questions.length} 풀이 · ${allCorrect} 맞힘</span>
+        ${pocaBadgeHTML()}
       </div>
       <nav class="unit-tabs" aria-label="단원 선택">${tabs}</nav>
 
@@ -427,6 +444,7 @@
       <div class="study-progress-row">
         <div class="sp-bar"><div class="sp-fill" style="width:${Math.round(((choiceOkAll + essaysAll) / 16) * 100)}%"></div></div>
         <span class="spr-text">객관식 ${choiceOkAll}/12 정답 · 서술형 첨삭 ${essaysAll}/4</span>
+        ${pocaBadgeHTML()}
       </div>
       <nav class="unit-tabs" aria-label="지문 선택">${tabs}</nav>
 
@@ -608,6 +626,7 @@
     ST.korLoading[code] = true;
     delete ST.korError[code];
     renderKoreanPreserve();
+    let passed = false;
     try {
       const passageText = set.passage.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join("\n");
       const r = await window.StudyGemini.gradeEssay({
@@ -623,12 +642,15 @@
         model: r.model, fallback: !!r.fallback, ts: Date.now()
       };
       delete ST.korError[code];
+      passed = Number(r.score) >= 0.5;   // 상(1)·중(0.5) = 통과 → 포카 조각 1회 지급
     } catch (e) {
       ST.korError[code] = (e && e.message) ? e.message : String(e);
     }
+    const pocaRes = passed ? pocaAward(code) : null;
     delete ST.korLoading[code];
     saveKor();
     if (ST.view === "korean") renderKoreanPreserve();
+    pocaShow(pocaRes);
   }
 
   function renderKoreanPreserve() {
@@ -691,9 +713,13 @@
         toast("이미 채점한 문항이야. 다시 풀려면 ‘🔄 다시 풀기’를 눌러 줘.");
         return;
       }
-      ST.sci.answers[code] = Number(el.dataset.i);
+      const pick = Number(el.dataset.i);
+      ST.sci.answers[code] = pick;
       saveSci();
+      const hit = findSciQuestion(code);
+      const pocaRes = (hit && pick === hit.q.answer) ? pocaAward(code) : null;   // 처음 맞힌 문제만 1회 지급
       rerender(true);
+      pocaShow(pocaRes);
       return;
     }
     if (action === "sci-hint") {
@@ -733,8 +759,14 @@
         toast("이미 채점한 문항이야. 다시 풀려면 ‘🔄 다시 풀기’를 눌러 줘.");
         return;
       }
-      ST.kor.choice[code] = Number(el.dataset.i);
-      saveKor(); renderKoreanPreserve(); return;
+      const pick = Number(el.dataset.i);
+      ST.kor.choice[code] = pick;
+      saveKor();
+      const hitK = findKorQuestion(code);
+      const pocaRes = (hitK && pick === hitK.q.answer) ? pocaAward(code) : null;   // 처음 맞힌 문제만 1회 지급
+      renderKoreanPreserve();
+      pocaShow(pocaRes);
+      return;
     }
     if (action === "kor-hint") {
       const code = el.dataset.code;
@@ -809,7 +841,9 @@
       ST.kor.grades[code] = computeSelfGrade(met);
       delete ST.korError[code];
       saveKor();
+      const pocaRes = (Number(ST.kor.grades[code].score) >= 0.5) ? pocaAward(code) : null;   // 자가 채점 통과(2~3개) → 1회 지급
       renderKoreanPreserve();
+      pocaShow(pocaRes);
     }
   }
 

@@ -145,6 +145,13 @@
     </details>`;
   }
 
+  function pocaHomeHTML() {
+    try {
+      if (window.Poca && typeof window.Poca.homeEntryHTML === "function") return window.Poca.homeEntryHTML();
+    } catch { /* 포카 모듈 없음/오류 → 홈은 그대로 */ }
+    return "";
+  }
+
   function renderHome() {
     const app = document.getElementById("app");
     app.className = "wrap home";
@@ -152,6 +159,7 @@
     const studyHtml = (window.StudyMode && typeof window.StudyMode.renderHomeHTML === "function")
       ? window.StudyMode.renderHomeHTML()
       : `<section class="card"><p>개념·연습 공부 데이터를 불러오지 못했어. 페이지를 새로고침해 줘.</p></section>`;
+    const pocaHtml = pocaHomeHTML();
 
     app.innerHTML = `
       <header class="hero">
@@ -159,9 +167,10 @@
           <div class="hero-kicker">STUDY-LAB · 개념·연습 공부</div>
           <button type="button" class="theme-toggle" id="theme-toggle" data-action="theme-toggle" aria-label="테마 전환">🌓 자동</button>
         </div>
-        <h1>🧪 국어·과학<br>학습실</h1>
+        <h1>🧪 국어·과학 학습실</h1>
         <p class="hero-sub">개념 카드·확인 퀴즈·비문학 서술형으로<br>빈틈을 바로 채워</p>
       </header>
+      ${pocaHtml}
       ${studyHtml}
       ${renderKeyPanelHTML()}
       <p class="home-foot">📌 국어 서술형 AI 첨삭과 ‘AI에게 더 물어보기’는 위의 Gemini 키를 써.<br>진행 상황은 이 브라우저(localStorage)에 자동 저장돼.</p>`;
