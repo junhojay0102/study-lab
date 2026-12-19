@@ -330,4 +330,22 @@ test("비밀값 없음: sync.js 에 토큰/hardcoded secret 없음", () => {
   assert.ok(a.indexOf("omr.v1.pat") >= 0, "uses shared omr token key");
 });
 
+test("🔐 reward 미러: seq 높은 영수증 우선 · verified 우선 · progress.json 왕복 보존", () => {
+  const rc0 = { payload: { v: 1, typ: "reward-receipt", seq: 0, receipt_id: "rcpt_a", total_study_seconds: 674 }, signature: "sig0" };
+  const rc1 = { payload: { v: 1, typ: "reward-receipt", seq: 1, receipt_id: "rcpt_b", total_study_seconds: 724 }, signature: "sig1" };
+  const low = { v: 1, seq: 0, receipt: rc0, verified: true, verified_at: 10, fingerprint: "fp" };
+  const high = { v: 1, seq: 1, receipt: rc1, verified: false, verified_at: 20, fingerprint: "fp" };
+  assert.strictEqual(Core.mergeReward(low, high).seq, 1, "higher seq wins");
+  assert.strictEqual(Core.mergeReward(high, low).seq, 1, "higher seq wins (commutative)");
+  assert.strictEqual(Core.mergeReward(high, Object.assign({}, high, { verified: true, verified_at: 21 })).verified, true, "verified wins on same seq");
+  assert.strictEqual(Core.mergeReward(null, low).seq, 0);
+  const doc = Core.mergeDocs({ reward: high }, Core.emptyDoc(), "2026-12-19T14:00:00.000Z");
+  assert.strictEqual(doc.reward.seq, 1, "mergeDocs keeps reward mirror");
+  assert.strictEqual(Core.dataOfDoc(doc).reward.seq, 1, "dataOfDoc keeps reward");
+  const round = Core.normalizeDoc(Core.dataOfDoc(doc));
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(round)), Core.stableStringify(Core.dataOfDoc(doc)), "reward round-trip");
+  assert.strictEqual(Core.normalizeReward({ seq: 3, receipt: rc1, verified: true }).seq, 1, "raw {payload,signature} also accepted (seq from payload)");
+  assert.strictEqual(Core.normalizeReward({ garbage: 1 }), null);
+});
+
 console.log(passed + " tests passed");

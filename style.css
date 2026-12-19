@@ -869,3 +869,14 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
   font-size: 12.5px; font-weight: 900; text-decoration: none; letter-spacing: -0.01em;
 }
 .poca-ticket .pt-go:active { filter: brightness(0.95); }
+.poca-ticket .pt-signed { font-size: 10px; font-weight: 800; color: var(--muted); line-height: 1.35; letter-spacing: -0.01em; }
+.poca-ticket .pt-signed.ok { color: #15803d; }
+.poca-ticket .pt-signed.bad { color: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+  .poca-ticket .pt-signed.ok { color: #4ade80; }
+  .poca-ticket .pt-signed.bad { color: #fca5a5; }
+}
+:root[data-theme="dark"] .poca-ticket .pt-signed.ok { color: #4ade80; }
+:root[data-theme="dark"] .poca-ticket .pt-signed.bad { color: #fca5a5; }
+:root[data-theme="light"] .poca-ticket .pt-signed.ok { color: #15803d; }
+:root[data-theme="light"] .poca-ticket .pt-signed.bad { color: #b91c1c; }
