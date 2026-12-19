@@ -851,3 +851,21 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
   .poca-holo, .poca-q.fresh, .poca-spark, .modal.poca-award,
   .poca-special-ring, .poca-special-gloss, .poca-special-badge, .poca-card.special, .poca-zoom-card.special { animation: none !important; }
 }
+
+/* ── 🎬 자컨 상영관 블록 (포카 바인더 안) ── */
+.poca-ticket {
+  display: flex; flex-direction: column; gap: 4px;
+  background: linear-gradient(135deg, rgba(255, 95, 162, 0.14), rgba(255, 179, 71, 0.16));
+  border: 1.5px solid rgba(255, 95, 162, 0.5); border-radius: 12px;
+  padding: 8px 10px; margin: 0 0 8px;
+}
+.poca-ticket .pt-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.poca-ticket .pt-kicker { font-size: 10.5px; font-weight: 900; color: var(--muted); letter-spacing: -0.01em; }
+.poca-ticket .pt-count { font-size: 14.5px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.poca-ticket .pt-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+.poca-ticket .pt-go {
+  display: flex; align-items: center; justify-content: center; min-height: 38px; margin-top: 2px;
+  border-radius: 10px; background: linear-gradient(120deg, #ff5fa2, #ff8b6b); color: #150c18;
+  font-size: 12.5px; font-weight: 900; text-decoration: none; letter-spacing: -0.01em;
+}
+.poca-ticket .pt-go:active { filter: brightness(0.95); }

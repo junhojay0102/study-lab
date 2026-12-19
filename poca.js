@@ -371,6 +371,14 @@
     };
   }
 
+  /* ── 🎬 자컨 상영관 블록 (reward.js 가 있으면 넣는다 · 없으면 조용히 통과) ── */
+  function ticketBlockHTML() {
+    try {
+      if (window.StudyReward && typeof window.StudyReward.binderBlockHTML === "function") return window.StudyReward.binderBlockHTML();
+    } catch (e) { /* 리워드 모듈 오류가 바인더를 막지 않게 */ }
+    return "";
+  }
+
   /* ── HTML 조각 ── */
   function quadHTML(card, litCount, freshIdx) {
     let out = "";
@@ -508,6 +516,7 @@
           <span class="pr-bonus">영어 보너스 <b>${earned.bonus}개</b></span>
           <span class="pr-dup">여분 중복 <b>${dup}개</b></span>
         </div>
+        ${ticketBlockHTML()}
         ${flashHtml}
         ${tabsHTML(st)}
         <p class="poca-rule">문제를 처음 맞히면 확률에 따라 <b>조각 1개</b>! 멤버를 먼저 뽑고(<b>범규 40%</b>·태현 25%·수빈 20%·연준 10%·휴닝카이 5%) 그 멤버의 <b>시즌 1 / 시즌 2</b>를 고른다 — 한쪽만 미완성이면 그 시즌 <b>70%</b>, 둘 다 같으면 <b>50/50</b>. 같은 카드 <b>4조각</b>을 모으면 완성! 완성 카드에 조각이 더 나오면 <b>여분 중복</b>으로 쌓여(4개 → ✨ 스페셜 업그레이드 or 🔁 교환).</p>
