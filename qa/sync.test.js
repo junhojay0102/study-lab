@@ -136,6 +136,92 @@ test("vocab: 한쪽에만 데이터가 있으면 빈 쪽이 덮지 않음", () =
   assert.strictEqual(m.stats.answered, 3);
 });
 
+/* ── 3.5 resetAt: 학습 기록 초기화 후 좀비 카드 부활 방지 ── */
+test("vocab resetAt: 로컬 초기화(resetAt=T2, cards={}) + 원격 옛 카드(last=T1<T2) → {} 유지 (부활 없음)", () => {
+  const T1 = 1000, T2 = 2000;
+  const localReset = {
+    v: 1, resetAt: T2, updatedAt: T2, examDate: "", selected: [], cards: {}, customSets: [],
+    poca: { streak: 0 }, stats: { answered: 0, correct: 0 }
+  };
+  const remoteOld = {
+    v: 1, updatedAt: T1, examDate: "2026-12-21", selected: ["day23", "day24"],
+    poca: { streak: 2 }, stats: { answered: 12, correct: 9 },
+    cards: {
+      w1: { state: 2, S: 2, D: 5, reps: 1, lapses: 0, last: T1, due: 3000 },
+      w2: { state: 1, S: 1, D: 5, reps: 1, lapses: 0, last: T1 - 100, due: 3000 }
+    }
+  };
+  const m = Core.mergeVocab(localReset, remoteOld);
+  assert.deepStrictEqual(m.cards, {}, "no zombie cards");
+  assert.strictEqual(m.resetAt, T2, "resetAt kept");
+  assert.deepStrictEqual(m.selected, [], "old selected dropped");
+  assert.strictEqual(m.examDate, "", "old examDate dropped");
+  assert.deepStrictEqual(m.stats, { answered: 0, correct: 0 }, "old stats dropped");
+  assert.strictEqual(m.poca.streak, 0, "old streak dropped");
+  // 경계: last === resetAt 도 리셋 이전 카드로 버림
+  const edge = Core.mergeVocab(localReset, { updatedAt: T1, cards: { e1: { last: T2, reps: 1 } } });
+  assert.deepStrictEqual(edge.cards, {}, "last == resetAt dropped");
+  // 반대 순서(원격이 리셋 쪽)도 동일
+  const rev = Core.mergeVocab(remoteOld, localReset);
+  assert.deepStrictEqual(rev.cards, {}, "reverse order: no zombie cards");
+  assert.strictEqual(rev.resetAt, T2);
+});
+
+test("vocab resetAt: 초기화 후 새로 복습한 카드(last=T3>T2)는 유지됨", () => {
+  const T1 = 1000, T2 = 2000, T3 = 3000;
+  const local = {
+    v: 1, resetAt: T2, updatedAt: T3,
+    cards: { w1: { state: 2, S: 3, D: 5, reps: 1, lapses: 0, last: T3, due: 9000 } },
+    selected: [], examDate: "", stats: { answered: 1, correct: 1 }, poca: { streak: 0 }
+  };
+  const remote = {
+    v: 1, updatedAt: T1,
+    cards: {
+      w1: { state: 1, S: 1, D: 5, reps: 1, lapses: 0, last: T1, due: 5000 },
+      w2: { state: 1, S: 1, D: 5, reps: 1, lapses: 0, last: T1, due: 5000 }
+    },
+    selected: ["day23"], examDate: "2026-12-21", stats: { answered: 12, correct: 9 }, poca: { streak: 2 }
+  };
+  const m = Core.mergeVocab(local, remote);
+  assert.deepStrictEqual(Object.keys(m.cards), ["w1"], "new card kept, old w2 dropped");
+  assert.strictEqual(m.cards.w1.last, T3, "post-reset review wins");
+  assert.strictEqual(m.resetAt, T2);
+  // 반대 순서도 동일
+  const rev = Core.mergeVocab(remote, local);
+  assert.deepStrictEqual(Object.keys(rev.cards), ["w1"]);
+  assert.strictEqual(rev.cards.w1.last, T3);
+});
+
+test("vocab resetAt: 원격 초기화(resetAt=T2) pull → 로컬 옛 카드(last=T1<T2) 삭제 · mergeDocs/dataOfDoc 에 resetAt 유지", () => {
+  const T1 = 1000, T2 = 2000;
+  const remoteReset = { v: 1, resetAt: T2, updatedAt: T2, examDate: "", selected: [], cards: {}, customSets: [], poca: { streak: 0 }, stats: { answered: 0, correct: 0 } };
+  const localOld = {
+    v: 1, examDate: "2026-12-21", selected: ["day23"],
+    cards: { w1: { last: T1, reps: 1 }, w2: { last: T1 - 50, reps: 1 } },
+    stats: { answered: 5, correct: 3 }, poca: { streak: 1 }
+  };
+  const merged = Core.mergeDocs({
+    poca: null, time: null, sci: null, kor: null, vocab: localOld,
+    ts: { science: 0, korean: 0, vocab: T1 }
+  }, { v: 1, updated_at: "2026-12-19T08:00:00.000Z", vocab: remoteReset }, "2026-12-19T08:01:00.000Z");
+  assert.deepStrictEqual(merged.vocab.cards, {}, "remote reset clears stale local cards");
+  assert.strictEqual(merged.vocab.resetAt, T2);
+  assert.deepStrictEqual(merged.vocab.selected, []);
+  assert.strictEqual(merged.vocab.examDate, "");
+  assert.deepStrictEqual(merged.vocab.stats, { answered: 0, correct: 0 });
+  assert.strictEqual(merged.vocab.poca.streak, 0);
+  assert.strictEqual(Core.dataOfDoc(merged).vocab.resetAt, T2, "resetAt survives storage normalization");
+  assert.strictEqual(Core.normalizeVocab(merged.vocab).resetAt, T2);
+  // 반대 방향(로컬이 리셋, 원격이 옛 카드)도 동일
+  const merged2 = Core.mergeDocs({
+    poca: null, time: null, sci: null, kor: null, vocab: remoteReset,
+    ts: { science: 0, korean: 0, vocab: T2 }
+  }, { v: 1, updated_at: "2026-12-19T07:00:00.000Z", vocab: { v: 1, updatedAt: T1, examDate: "2026-12-21", selected: ["day23"], cards: { w1: { last: T1, reps: 1 } } } }, "2026-12-19T08:02:00.000Z");
+  assert.deepStrictEqual(merged2.vocab.cards, {}, "local reset beats stale remote cards");
+  assert.strictEqual(merged2.vocab.resetAt, T2);
+  assert.deepStrictEqual(merged2.vocab.selected, []);
+});
+
 /* ── 4. study_lab ── */
 test("study_lab: 문항 합집합 · 충돌은 updatedAt 최신 쪽 · 힌트/해설 OR", () => {
   const local = { answers: { SC101: 2, SC102: 1 }, hints: { SC101: true }, explains: {} };
@@ -218,6 +304,7 @@ test("progress.json 이 유효한 스키마(v:1, updated_at, poca, time, study_l
   ["v", "updated_at", "poca", "time", "study_lab", "vocab"].forEach((k) => assert.ok(k in doc, "missing " + k));
   assert.strictEqual(doc.v, 1);
   assert.deepStrictEqual(doc.vocab.cards, {}, "보카 카드 리셋 상태");
+  assert.ok(typeof doc.vocab.resetAt === "number" && doc.vocab.resetAt > 0, "보카 초기화 tombstone(resetAt)");
   assert.ok(doc.time && typeof doc.time.total_seconds === "number" && doc.time.total_seconds >= 0, "공부 시간 보존");
   assert.strictEqual(Core.stableStringify(Core.dataOfDoc(Core.normalizeDoc(doc))), Core.stableStringify(Core.dataOfDoc(doc)), "normalizeDoc 라운드트립");
 });
