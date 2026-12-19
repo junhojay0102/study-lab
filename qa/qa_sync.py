@@ -199,7 +199,7 @@ def run_checks(browser):
             ctx.close()
 
             # ── 4. token + auto-push + 409 conflict retry (study-lab) ──
-            state = {"doc": mock_remote_doc(), "sha": "sha1", "puts": [], "gets": 0, "put_count": 0, "conflict_once": True, "auth_headers": []}
+            state = {"doc": mock_remote_doc(), "sha": "sha1", "puts": [], "gets": 0, "put_count": 0, "conflict_once": True, "auth_headers": [], "get_urls": [], "put_branches": [], "pull_urls": []}
 
             def api_handler(route, request):
                 url = request.url
@@ -208,12 +208,14 @@ def run_checks(browser):
                 state["auth_headers"].append(hdr.get("authorization", ""))
                 if "/contents/data/progress.json" in url and method == "GET":
                     state["gets"] += 1
+                    state["get_urls"].append(url)
                     body = {"sha": state["sha"], "content": b64(json.dumps(state["doc"]))}
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(body))
                     return
                 if "/contents/data/progress.json" in url and method == "PUT":
                     state["put_count"] += 1
                     data = json.loads(request.post_data or "{}")
+                    state["put_branches"].append(data.get("branch"))
                     if state["conflict_once"]:
                         state["conflict_once"] = False
                         # 다른 기기가 그 사이에 원격을 바꿈 → sha 변경 + 새 원격 데이터
@@ -238,7 +240,7 @@ def run_checks(browser):
                 route.fulfill(status=404, content_type="application/json", body=json.dumps({"message": "not mocked"}))
 
             ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(state["doc"])))
+            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: (state["pull_urls"].append(route.request.url), route.fulfill(status=200, content_type="application/json", body=json.dumps(state["doc"]))))
             ctx.route("https://api.github.com/**", api_handler)
             ctx.add_init_script("try { localStorage.setItem('omr.v1.pat', 'test-token-not-real'); } catch (e) {}")
             page = ctx.new_page()
@@ -270,6 +272,9 @@ def run_checks(browser):
                 check("final doc body has schema keys", all(k in final for k in ["v", "updated_at", "poca", "time", "study_lab", "vocab"]))
                 check("final doc no token leaked", "test-token-not-real" not in json.dumps(final))
             check("Authorization header was Bearer <token>", any(h.startswith("Bearer ") for h in state["auth_headers"]))
+            check("Contents API GET uses ref=gh-pages", state["get_urls"] and all("ref=gh-pages" in u for u in state["get_urls"]), state["get_urls"][:3])
+            check("Contents API PUT body targets branch gh-pages", state["put_branches"] and all(b == "gh-pages" for b in state["put_branches"]), state["put_branches"])
+            check("public pull URL stays junhojay0102.github.io/study-lab/data/progress.json", state["pull_urls"] and all(u.split("?")[0] == GITHUB_BASE + "/study-lab/data/progress.json" for u in state["pull_urls"]), state["pull_urls"][:3])
             page.wait_for_function("() => /동기화됨/.test(document.getElementById('progressSyncChip').textContent)", timeout=5000)
             check("chip shows ☁ 동기화됨 after push", True)
             check("localStorage merged SC103 after 409 retry", page.evaluate("() => JSON.parse(localStorage.getItem('study_lab_study_science_v1')||'{}').answers.SC103") == 4)
