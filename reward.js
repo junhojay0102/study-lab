@@ -8,7 +8,7 @@
  *      · spent_seq      : 사용한 시청권 수(서버 redemption_seq) — 바인더 '🎬 영상 시청권 N장' 표시용
  *  - 시간 계산: 공부 화면(과학·국어 학습 보기)이 보이고, 최근 5분 안에 입력(포인터·키·스크롤·입력)이
  *    있었을 때만 5초 틱마다 초를 더한다(탭을 켜 두고 잠들어도 8시간이 쌓이지 않음).
- *  - 상영관 링크: http://151.145.74.100:5000/study/reward/?cards=&study=&bucket=&seq=
+ *  - 상영관 링크: http://151.145.74.100:5000/study/reward/?cards=&study=&bucket=&seq=&from=study-lab
  *    (HTTPS github.io → HTTP 주소는 최상위 이동 링크라 혼합 콘텐츠 차단을 받지 않는다.)
  */
 (function () {
@@ -239,6 +239,7 @@
     p.set("study", String(Math.floor(st.total_seconds)));
     p.set("bucket", String(Math.floor(st.bucket_seconds)));
     p.set("seq", String(st.reset_seq));
+    p.set("from", "study-lab"); // 상영관 '← 돌아가기'가 연구실(study-lab)로 돌아오도록 (오라클 서버 화이트리스트 키)
     return REWARD_URL + "?" + p.toString();
   }
 
