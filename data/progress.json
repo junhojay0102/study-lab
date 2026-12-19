@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-19T08:10:28.635Z",
+  "updated_at": "2026-12-19T08:12:29.636Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -63,7 +63,6 @@
   },
   "vocab": {
     "v": 1,
-    "resetAt": 1797667828635,
     "examDate": "",
     "selected": [],
     "cards": {},
@@ -82,6 +81,6 @@
       "answered": 0,
       "correct": 0
     },
-    "updatedAt": 1797667828635
+    "updatedAt": 1797667947302
   }
 }
