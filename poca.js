@@ -325,7 +325,10 @@
   function openBinder() { layer = "binder"; zoomId = null; renderLayer(); focusClose(); }
   function openZoom(id) { layer = "zoom"; zoomId = id; renderLayer(); focusClose(); }
   function showAward(res) { if (!res) return; awardRes = res; layer = "award"; zoomId = null; renderLayer(); focusClose(); }
-  function closeLayer() { layer = null; zoomId = null; awardRes = null; renderLayer(); }
+  function closeLayer() {
+    if (layer === "zoom") { layer = "binder"; zoomId = null; renderLayer(); focusClose(); return; }   // 크게 보기 닫기 → 바인더로
+    layer = null; zoomId = null; awardRes = null; renderLayer();
+  }
 
   function onCard(id) {
     const m = memberById(id);
