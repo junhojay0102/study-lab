@@ -247,10 +247,9 @@
     var t = ticketInfo();
     var url = rewardLinkURL();
     var sub = "완성 포카 " + t.completed + "/" + t.total + "장 (5장 = 1장) · 적립 " + t.earned + "장 · 사용 " + t.spent + "장 · 총 공부 " + fmtStudy(st.total_seconds) + " · 저금통 " + fmtStudy(st.bucket_seconds);
+    // 정상 검증(ok)·영수증 없음 상태는 평소 UI에 표시하지 않는다 — 위조·불일치 경고만 노출.
     var rc = loadReceipt();
-    var signed = '<div class="pt-signed">🔐 오라클 서명 영수증 없음 — 상영관에 다녀오면 발급돼요</div>';
-    if (rc && rc.receipt && rc.verified) signed = '<div class="pt-signed ok">🔐 오라클 서명 검증됨 · 영수증 #' + esc(rc.seq) + '</div>';
-    else if (rc && rc.receipt && rc.verified === false) signed = '<div class="pt-signed bad">⚠️ 영수증 서명 불일치 — 보상에 반영되지 않아요</div>';
+    var signed = (rc && rc.receipt && rc.verified === false) ? '<div class="pt-signed bad">⚠️ 영수증 서명 불일치 — 보상에 반영되지 않아요</div>' : '';
     return '<div class="poca-ticket">' +
       '<div class="pt-head"><span class="pt-kicker">🎬 시크릿 자컨 상영관</span><b class="pt-count">🎬 영상 시청권 ' + t.balance + '장</b></div>' +
       '<div class="pt-sub">' + esc(sub) + '</div>' +
