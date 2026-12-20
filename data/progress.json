@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:28:50.835Z",
+  "updated_at": "2026-12-20T13:29:02.780Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -96,12 +96,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 3915,
-    "bucket_seconds": 3915,
+    "total_seconds": 3925,
+    "bucket_seconds": 3925,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797773328252,
-    "updated_at": 1797773330746
+    "last_active": 1797773340534,
+    "updated_at": 1797773340745
   },
   "study_lab": {
     "science": {
@@ -118,7 +118,7 @@
       "hints": {},
       "explains": {},
       "essays": {
-        "KR104": "그 누구도 자신의 처지를 알지 못하는 상황에서 혹여나 특정 계층에 유리한 원칙을 골랐을 때 닥치는 불이익을 가정하여 "
+        "KR104": "그 누구도 자신의 처지를 알지 못하는 상황에서 혹여나 특정 계층에 유리한 원칙을 골랐을 때 닥치는 불이익을 가정하여 최대한 중립적이고 누구나 납득할 수 있을 만한 원칙을 고르게 된다 "
       },
       "grades": {},
       "memos": {},
@@ -126,7 +126,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797773328777
+      "korean": 1797773340776
     }
   },
   "vocab": {
