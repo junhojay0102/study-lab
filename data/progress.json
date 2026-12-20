@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:14:22.920Z",
+  "updated_at": "2026-12-20T14:14:24.333Z",
   "poca": {
     "v": 2,
     "pieces": {
-      "beomgyu": 3,
+      "beomgyu": 4,
       "taehyun": 3,
       "soobin": 2,
       "yeonjun": 0,
@@ -112,10 +112,30 @@
         "card": "s2_taehyun",
         "season": "s2",
         "at": 1797776053612
+      },
+      "KR115": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797776064071
       }
     },
-    "completedCount": 0,
+    "completedCount": 1,
     "history": [
+      {
+        "code": "KR115",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797776064071
+      },
       {
         "code": "KR114",
         "member": "taehyun",
@@ -341,7 +361,8 @@
         "KR110": 1,
         "KR111": 0,
         "KR113": 2,
-        "KR114": 0
+        "KR114": 0,
+        "KR115": 1
       },
       "hints": {},
       "explains": {},
@@ -1183,10 +1204,6 @@
     "stats": {
       "answered": 0,
       "correct": 0
-    },
-    "activeSession": {
-      "updatedAt": 0,
-      "data": null
     },
     "updatedAt": 1797775976467
   },
