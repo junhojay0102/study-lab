@@ -172,6 +172,18 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 
 ## 360px QA (Playwright)
 
+### 🙈 국어 서술형 자가 체크 — 모범 답안 기본 가림 + 채점 기준 질문형 루브릭 (2026-12-20)
+
+- 증상: 국어 서술형 자가 체크 영역을 열면 모범 답안 내용이 문장째 드러나 보였음 — `criteria` 3문장이 모범 답안을 거의 그대로 옮긴 서술형 문장(`~설명했다`)이었고 자가 체크는 글을 쓰기 전부터 항상 표시됨. `📝 모범 답안 · 핵심 키워드 보기` `<details>` 는 접혀 있었지만 본문·키워드는 DOM에 그대로 있었음.
+- 수정(`study.js` · `study-korean.js` · `style.css`):
+  - 서술형 모범 답안을 `<details>` 대신 **`👀 모범 답안 보기` / `🙈 모범 답안 가리기` 토글 버튼**(`.model-toggle` · `aria-expanded` · `aria-controls`)으로 전환. 기본은 닫힘 + **조건부 렌더** — 닫혀 있을 때 모범 답안 본문·핵심 키워드 칩이 화면에도, DOM에도 없음.
+  - 펼침 상태는 휘발성(`ST.korModelOpen`) — localStorage·`sync-data`에 저장하지 않고, 공부 모드에 새로 들어오거나 새로고침하면 다시 숨김. 자가 체크 체크박스 변경 등으로 재렌더돼도 펼쳐 둔 상태는 유지.
+  - `study-korean.js` 서술형 4문항(KR104·KR108·KR112·KR116) `criteria`를 모범 답안 문장을 베끼지 않은 **질문형 루브릭**(`~했는가?`)으로 다듬음 — 자가 체크·AI 첨삭(모의 Gemini) 채점 기준으로 그대로 사용, 점수·포카 로직 무변경.
+  - 안내 문구(키 없음 안내·글자 수 가이드·홈 카드)를 버튼 토글에 맞게 갱신.
+  - `sync.js`·`sync-data`·`data/progress.json` 무변경, `sync.js?v=20261220-examtime` 유지. 4b07ebb 모달 하단 여백 CSS 유지. 캐시 버스터 `style.css`·`study.js`·`study-korean.js` `?v=20261220-selfcheckhide`(`study-korean.js` 쿼리스트링 신규).
+- `qa/qa_selfcheck_360.py` 추가(360×800): 기본 숨김(화면·DOM)·토글 보기/가리기 왕복·새로고침 후 기본 숨김·자가 체크 2개(0.5점·포카 1회)/3개(1점)·1단계 힌트·해설 게이팅·다시 풀기·답안 지우기·모의 Gemini AI 첨삭 회귀·`api.github.com` 스텁(200).
+- 검증: 로컬 204/204 PASS · `qa/qa_study_360.py` 127/127 PASS(api 스텁) · `qa/test_poca_v2_study_hooks.py` 18/18 PASS. 스크린샷 `downloads/study-lab-selfcheck-qa/`.
+
 ### 📱 Android WebView 당겨서 새로고침(SwipeRefreshLayout) 대응 — 모달 내부 스크롤 (2026-12-20)
 
 - 증상: 포카 바인더 모달 안을 위로 올리려고 아래로 쓸어내리면 모달이 스크롤되는 대신 **당겨서 새로고침**으로 페이지가 다시 로드됨.
