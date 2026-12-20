@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:31:32.460Z",
+  "updated_at": "2026-12-20T13:31:46.276Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -9,7 +9,7 @@
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 1,
-      "s2_beomgyu": 1,
+      "s2_beomgyu": 2,
       "s2_taehyun": 0,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
@@ -58,10 +58,30 @@
         "card": "taehyun",
         "season": "s1",
         "at": 1797773489442
+      },
+      "KR106": {
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "at": 1797773503488
       }
     },
     "completedCount": 0,
     "history": [
+      {
+        "code": "KR106",
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "grade": "N",
+        "total": 2,
+        "progress": 2,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797773503488
+      },
       {
         "code": "KR105",
         "member": "taehyun",
@@ -136,12 +156,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 4075,
-    "bucket_seconds": 4075,
+    "total_seconds": 4090,
+    "bucket_seconds": 4090,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797773489374,
-    "updated_at": 1797773491253
+    "last_active": 1797773502697,
+    "updated_at": 1797773506254
   },
   "study_lab": {
     "science": {
@@ -154,7 +174,8 @@
         "KR101": 3,
         "KR102": 0,
         "KR103": 0,
-        "KR105": 2
+        "KR105": 2,
+        "KR106": 0
       },
       "hints": {},
       "explains": {},
@@ -194,7 +215,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797773490271
+      "korean": 1797773504271
     }
   },
   "vocab": {
