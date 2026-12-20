@@ -114,12 +114,22 @@
     return openConfirm({ title, message, okText: "알겠어", alert: true });
   }
 
+  /* 국어 서술형 문항 수 — 시즌 1 + 시즌 2 데이터(KOREAN_STUDY)에서 자동 계산 */
+  function korEssayCount() {
+    try {
+      const qs = (window.KOREAN_STUDY && window.KOREAN_STUDY.questions) || [];
+      const n = qs.filter(function (q) { return q && q.type === "essay"; }).length;
+      return n || 4;
+    } catch { return 4; }
+  }
+
   /* ── 홈: AI 서술형 채점 키 패널 ── */
   function renderKeyPanelHTML() {
     const key = geminiKey();
+    const ec = korEssayCount();
     const keyDesc = key
-      ? "국어 서술형 4문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 지금은 국어 서술형이 AI 첨삭으로 진행돼."
-      : "국어 서술형 4문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 키가 없어도 모범 답안·채점 기준으로 자가 채점할 수 있어.";
+      ? `국어 서술형 ${ec}문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 지금은 국어 서술형이 AI 첨삭으로 진행돼.`
+      : `국어 서술형 ${ec}문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 키가 없어도 모범 답안·채점 기준으로 자가 채점할 수 있어.`;
     return `<details class="key-panel" id="key-panel" ${keyPanelOpen ? "open" : ""}>
       <summary><span>🔑 AI 서술형 채점 키 (Gemini)</span><span class="kp-status ${key ? "ok" : ""}">${key ? `저장됨 · 끝 4자리 ${esc(key.slice(-4))}` : "없음 · 자가 채점 가능"}</span></summary>
       <div class="kp-body">
@@ -347,6 +357,7 @@
     if (/\bhome\b/.test(cls)) {
       /* 홈에서도 Gemini 키·붙여넣기 칸에 입력 중이면 통째로 다시 그리지 않는다 */
       if (isTextInputFocused(app)) return;
+      try { if (window.StudyMode && typeof window.StudyMode.refreshData === "function") window.StudyMode.refreshData(); } catch (e) { /* */ }
       renderHome();
     }
   });

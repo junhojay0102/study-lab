@@ -1,8 +1,8 @@
-/*! study-lab · 📖 개념·연습 공부 모드 (과학 6단원 30문항 + 국어 4세트 16문항)
+/*! study-lab · 📖 개념·연습 공부 모드 (과학 6단원 30문항 + 국어 8세트 32문항 · 시즌 1 + 시즌 2)
  *  의존: study-science.js(SCIENCE_STUDY) · study-korean.js(KOREAN_STUDY) · gemini.js(StudyGemini)
  *        app.js가 노출하는 StudyLab(goHome·toast·geminiKey·geminiModel·savePref·loadPref)
  *  - 홈(#app)의 과학·국어 공부 카드에서 진입한다.
- *  - 데이터는 SC101~SC130 / KR101~KR116 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
+ *  - 데이터는 SC101~SC130 / KR101~KR116(시즌 1)·KR201~KR216(시즌 2) 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
  *  - 진행 상황(답·힌트·메모·첨삭 결과)은 localStorage에 자동 저장한다.
  */
 (function () {
@@ -15,6 +15,11 @@
     "이 개념을 더 쉽게 설명해 줘",
     "정답이 왜 이건지 풀이 과정을 알려 줘",
     "비슷한 예시 하나만 들어 줘"
+  ];
+  const ESSAY_ASK_CHIPS = [
+    "왜 감점됐는지 알려 줘",
+    "어떻게 고치면 만점이야?",
+    "지문 근거 문장 찾아 줘"
   ];
 
   /* ── helpers ── */
@@ -31,6 +36,16 @@
   function toast(msg) { if (window.StudyLab && window.StudyLab.toast) window.StudyLab.toast(msg); }
   function flash(msg) { toast(msg); }
   function fmtPts(n) { const v = Number(n) || 0; return Number.isInteger(v) ? String(v) : v.toFixed(1); }
+
+  /* ── 국어 문항 수(세트·객관식·서술형) — 시즌 1 + 시즌 2 데이터에서 자동 계산 ── */
+  function korCounts() {
+    const data = window.KOREAN_STUDY || {};
+    const sets = Array.isArray(data.sets) ? data.sets : [];
+    const qs = Array.isArray(data.questions) ? data.questions : [];
+    let choice = 0, essay = 0;
+    qs.forEach(function (q) { if (q && q.type === "essay") essay += 1; else choice += 1; });
+    return { sets: sets.length, total: choice + essay, choice: choice, essay: essay };
+  }
 
   /* ── 🃏 포카 조각(poca.js · 없으면 조용히 통과) ── */
   function pocaAward(code) {
@@ -95,8 +110,16 @@
     if (ae && app && app.contains(ae) && isTextEditingEl(ae)) return ae;
     return null;
   }
+  /* AI 질문 모달(#modal-root)의 입력칸에 타이핑 중인지 — 모달에 한글을 치는 중에 동기화 반영이
+   * #app 을 다시 그려도 입력·스크롤이 끊기지 않게 isEditingOrComposing() 에 함께 반영한다. */
+  function modalEditingEl() {
+    const ae = document.activeElement;
+    const mr = document.getElementById("modal-root");
+    if (ae && mr && mr.contains(ae) && isTextEditingEl(ae)) return ae;
+    return null;
+  }
   function isEditingOrComposing() {
-    return EDIT.composing || !!appEditingEl();
+    return EDIT.composing || !!appEditingEl() || !!modalEditingEl();
   }
 
   function saveSci() { saveJSON(KEY_SCI, ST.sci); }
@@ -168,7 +191,14 @@
     const sp = progressOf("science");
     const kp = progressOf("korean");
     const sci = sciData(), kor = korData();
+    const kc = korCounts();
     const hasKey = !!geminiKey();
+    const korSteps = kor.sets.map(function (s, i) {
+      const prev = i > 0 ? kor.sets[i - 1] : null;
+      const sn = s.season || 1;
+      const sep = (!prev || (prev.season || 1) !== sn) ? `<span class="sc-step-sep">시즌 ${sn}</span>` : "";
+      return sep + `<span class="sc-step">${esc(s.shortTitle)}</span>`;
+    }).join("");
     return `<div class="study-home">
       <section class="subject-cards" aria-label="공부 모드 과목 선택">
         <button type="button" class="subject-card study-card sci" data-study-open="science">
@@ -183,13 +213,13 @@
           <span class="sc-cta">🔬 과학 개념 공부 시작 →</span>
         </button>
         <button type="button" class="subject-card study-card kor" data-study-open="korean">
-          <div class="sc-top"><span class="sc-emoji">📖</span><span class="sc-badge">4세트 · 16문항</span></div>
+          <div class="sc-top"><span class="sc-emoji">📖</span><span class="sc-badge">${kor.sets.length}세트 · ${kc.total}문항</span></div>
           <h2>국어 · 탈내신 교양 비문학</h2>
-          <p>롤스·쿤·카너먼·벤야민 지문 4편을 읽고, 명제 O/X·근거 따지기 객관식 3문항 + 서술형 AI 첨삭 1문항.</p>
-          <div class="sc-steps">${kor.sets.map((s) => `<span class="sc-step">${esc(s.shortTitle)}</span>`).join("")}</div>
+          <p>롤스·쿤·카너먼·벤야민에 이어 공리·칸트, 오스트롬, 엔트로피, 소쉬르까지 — 지문 ${kor.sets.length}편을 읽고, 문법·근거 따지기 객관식 3문항 + 서술형 AI 첨삭 1문항.</p>
+          <div class="sc-steps">${korSteps}</div>
           <div class="study-progress">
             <div class="sp-bar"><div class="sp-fill" style="width:${kp.pct}%"></div></div>
-            <div class="sp-text"><span>객관식 ${kp.choiceAns}/12 · 서술형 첨삭 ${kp.essays}/4</span><span>객관식 정답 ${kp.choiceOk}/12</span></div>
+            <div class="sp-text"><span>객관식 ${kp.choiceAns}/${kc.choice} · 서술형 첨삭 ${kp.essays}/${kc.essay}</span><span>객관식 정답 ${kp.choiceOk}/${kc.choice}</span></div>
           </div>
           <span class="sc-note">${hasKey ? "✍️ 서술형은 Gemini AI 첨삭으로 채점 — 피드백·점수 확인 후 포카 조각까지" : "✍️ 서술형은 Gemini 키가 있으면 AI 첨삭, 없어도 채점 기준으로 자가 채점 · 모범 답안은 버튼으로 보기"}</span>
           <span class="sc-cta">📖 국어 비문학 공부 시작 →</span>
@@ -360,6 +390,10 @@
       out += `<div class="ai-box ok"><b>🤖 AI 첨삭${g.model ? ` <span class="ai-model">· ${esc(g.model)}</span>` : ""}</b>
         <p class="ai-feedback">${esc(g.feedback || "")}</p>
         <ul class="crit-list">${crit}</ul></div>`;
+      /* AI 첨삭 결과 바로 아래 — 지문·문항·학생 답안·첨삭 결과를 문맥으로 안고 AI에게 바로 후속 질문(키 있을 때만) */
+      if (hasKey) {
+        out += `<div class="ai-followup"><button type="button" class="btn small primary ai-ask-btn" data-st-action="kor-ask" data-code="${q.code}">💬 AI한테 바로 질문</button></div>`;
+      }
       return out;
     }
     /* Gemini 키가 있으면 자가 체크 영역은 UI·DOM 모두에서 완전히 숨긴다(AI 첨삭 실패 시에도 재시도만 안내). */
@@ -475,9 +509,13 @@
       });
     });
 
+    const kc = korCounts();
     const tabs = sets.map((s, i) => {
       const done = s.questions.every((q) => q.type === "choice" ? ST.kor.choice[q.code] === q.answer : !!ST.kor.grades[q.code]);
-      return `<button type="button" class="unit-tab ${i === ST.korIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="kor-unit" data-i="${i}" role="tab" aria-selected="${i === ST.korIdx}">${done ? "✓ " : ""}${s.setNo}. ${esc(s.shortTitle)}</button>`;
+      const prev = i > 0 ? sets[i - 1] : null;
+      const sn = s.season || 1;
+      const sep = (!prev || (prev.season || 1) !== sn) ? `<span class="unit-tab-sep" aria-hidden="true">시즌 ${sn}</span>` : "";
+      return sep + `<button type="button" class="unit-tab season-${sn} ${i === ST.korIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="kor-unit" data-i="${i}" role="tab" aria-selected="${i === ST.korIdx}">${done ? "✓ " : ""}${s.setNo}. ${esc(s.shortTitle)}</button>`;
     }).join("");
 
     const paras = set.passage.paragraphs.map((p, i) => paragraphHTML(set, p, i)).join("");
@@ -501,8 +539,8 @@
         <span class="study-count-pill">${ST.korIdx + 1}/${sets.length} 세트</span>
       </header>
       <div class="study-progress-row">
-        <div class="sp-bar"><div class="sp-fill" style="width:${Math.round(((choiceOkAll + essaysAll) / 16) * 100)}%"></div></div>
-        <span class="spr-text">객관식 ${choiceOkAll}/12 정답 · 서술형 첨삭 ${essaysAll}/4</span>
+        <div class="sp-bar"><div class="sp-fill" style="width:${Math.round(((choiceOkAll + essaysAll) / kc.total) * 100)}%"></div></div>
+        <span class="spr-text">객관식 ${choiceOkAll}/${kc.choice} 정답 · 서술형 첨삭 ${essaysAll}/${kc.essay}</span>
         ${pocaBadgeHTML()}
       </div>
       <nav class="unit-tabs" aria-label="지문 선택">${tabs}</nav>
@@ -568,6 +606,7 @@
   function open(subject, opts) {
     opts = opts || {};
     if (subject !== "science" && subject !== "korean") subject = "science";
+    loadAll();   /* 홈에서 대기하는 동안 동기화로 바뀐 진행도를 바로 반영 */
     ST.view = subject;
     ST.korModelOpen = {};       // 공부 모드에 새로 들어올 때 모범 답안은 항상 숨김 상태로 시작
     let code = opts.code ? String(opts.code).toUpperCase() : "";
@@ -599,22 +638,43 @@
   function askModalHTML() {
     const a = ST.ask;
     if (!a) return "";
-    const found = findSciQuestion(a.code);
-    const q = found ? found.q : null;
-    if (!q) return "";
+    const mode = a.mode === "korean" ? "korean" : "sci";
+    let q = null, set = null, g = null;
+    if (mode === "korean") {
+      const found = findKorQuestion(a.code);
+      if (!found) return "";
+      q = found.q; set = found.set; g = ST.kor.grades[a.code] || null;
+    } else {
+      const found = findSciQuestion(a.code);
+      if (!found) return "";
+      q = found.q;
+    }
     const key = geminiKey();
-    const chips = ASK_CHIPS.map((s) => `<button type="button" class="ask-chip" data-st-action="ask-chip" data-text="${esc(s)}">${esc(s)}</button>`).join("");
+    const chipsList = mode === "korean" ? ESSAY_ASK_CHIPS : ASK_CHIPS;
+    const chips = chipsList.map((s) => `<button type="button" class="ask-chip" data-st-action="ask-chip" data-text="${esc(s)}">${esc(s)}</button>`).join("");
+    let title = "🤖 AI에게 더 물어보기", ariaLabel = "AI에게 더 물어보기", ctxHTML = "", placeholder = "이 문제나 개념에 대해 궁금한 점을 물어봐";
+    if (mode === "korean") {
+      title = "💬 AI한테 바로 질문";
+      ariaLabel = "AI한테 바로 질문";
+      placeholder = "첨삭 결과나 지문 근거에 대해 궁금한 점을 물어봐";
+      const metTxt = (g && Array.isArray(g.criteria)) ? " · 기준 " + g.criteria.map((c) => c.met ? "✓" : "✗").join("") : "";
+      const fb = String((g && g.feedback) || "");
+      const fbShort = fb.length > 64 ? fb.slice(0, 64) + "…" : fb;
+      ctxHTML = `<div class="ask-ctx ask-ctx-essay"><b>${q.code}</b> ✍️ ${esc(set.shortTitle)}${g ? ` · ${gradeBadge(g)}${esc(metTxt)}` : ""}${fbShort ? `<br>🤖 ${esc(fbShort)}` : ""}</div>`;
+    } else {
+      ctxHTML = `<div class="ask-ctx"><b>${q.code}</b> ${esc(q.topic)} — ${esc(stripTags(q.stem))}</div>`;
+    }
     return `<div class="modal-overlay" data-st-modal-backdrop>
-      <div class="modal ask-modal" role="dialog" aria-modal="true" aria-label="AI에게 더 물어보기">
+      <div class="modal ask-modal" data-ask-mode="${mode}" role="dialog" aria-modal="true" aria-label="${esc(ariaLabel)}">
         <div class="ask-head">
-          <h3>🤖 AI에게 더 물어보기</h3>
+          <h3>${title}</h3>
           <button type="button" class="ask-close" data-st-action="ask-close" aria-label="닫기">✕</button>
         </div>
-        <div class="ask-ctx"><b>${q.code}</b> ${esc(q.topic)} — ${esc(stripTags(q.stem))}</div>
+        ${ctxHTML}
         ${!key ? `<div class="ai-box note">🔑 Gemini 키가 아직 없어. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 저장하면 AI에게 물어볼 수 있어.
           <div class="kp-row" style="margin-top:8px"><input type="password" id="ask-key-input" placeholder="Gemini API 키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API 키"><button type="button" class="btn small primary" data-st-action="ask-key-save">저장</button></div></div>` : ""}
         <div class="ask-chips">${chips}</div>
-        <textarea id="ask-input" class="ask-input" rows="3" maxlength="400" placeholder="이 문제나 개념에 대해 궁금한 점을 물어봐" aria-label="AI에게 물어볼 질문">${esc(a.questionText || "")}</textarea>
+        <textarea id="ask-input" class="ask-input" rows="3" maxlength="400" placeholder="${esc(placeholder)}" aria-label="AI에게 물어볼 질문">${esc(a.questionText || "")}</textarea>
         <div class="modal-actions">
           <button type="button" class="btn ghost" data-st-action="ask-close">닫기</button>
           <button type="button" class="btn primary" data-st-action="ask-send" ${a.loading ? "disabled" : ""}>${a.loading ? "🤔 생각 중…" : "물어보기"}</button>
@@ -637,28 +697,45 @@
     } catch (e) { /* */ }
   }
 
+  let askModalKey = null;
+  function currentAskKey() {
+    if (!ST.ask) return "";
+    return (ST.ask.mode === "korean" ? "k:" : "s:") + ST.ask.code;
+  }
   function renderAskModal() {
     const root = document.getElementById("modal-root");
     if (!root) return;
+    const prev = root.querySelector(".ask-modal");
+    const k = currentAskKey();
+    /* 같은 질문 모달을 다시 그릴 때(첨삭 질문 보내기 → 답 도착) 내부 스크롤이 맨 위로 튀지 않게 유지 */
+    const keepTop = (prev && askModalKey === k) ? (prev.scrollTop || 0) : 0;
+    const hadAnswer = !!(ST.ask && ST.ask.answer);
     root.innerHTML = askModalHTML();
-    setAskScrollHold(!!root.querySelector(".ask-modal"));
+    askModalKey = k || null;
+    const modal = root.querySelector(".ask-modal");
+    if (modal && keepTop > 0) modal.scrollTop = keepTop;
+    setAskScrollHold(!!modal);
     const ta = document.getElementById("ask-input");
-    if (ta && ST.ask && !ST.ask.loading) {
+    /* 맨 처음 열었을 때만 입력칸에 포커스 — 답이 도착해 다시 그릴 때는 포커스를 건드리지 않아 스크롤이 튀지 않는다 */
+    if (ta && ST.ask && !ST.ask.loading && !hadAnswer && !ST.ask.answer) {
       try { ta.focus(); } catch { /* */ }
     }
   }
 
   function closeAsk() {
     ST.ask = null;
+    askModalKey = null;
     const root = document.getElementById("modal-root");
     if (root) root.innerHTML = "";
     setAskScrollHold(false);
+    if (EDIT.pendingSync) scheduleSoftRefresh();
   }
 
   async function sendAsk() {
     if (!ST.ask) return;
+    const mode = ST.ask.mode === "korean" ? "korean" : "sci";
     const code = ST.ask.code;
-    const found = findSciQuestion(code);
+    const found = mode === "korean" ? findKorQuestion(code) : findSciQuestion(code);
     if (!found) return;
     const inp = document.getElementById("ask-input");
     const text = String((inp && inp.value != null ? inp.value : ST.ask.questionText) || "").trim();
@@ -670,6 +747,39 @@
     ST.ask.answer = "";
     ST.ask.error = "";
     renderAskModal();
+
+    /* 📖 국어 서술형 — 지문·문항·학생 답안·AI 첨삭 결과를 문맥으로 안고 후속 질문 */
+    if (mode === "korean") {
+      const q = found.q, set = found.set;
+      const passageText = set.passage.paragraphs.map((p, i) => `(${i + 1}) ${p}`).join("\n");
+      try {
+        if (!window.StudyGemini || typeof window.StudyGemini.askEssayQuestion !== "function") {
+          throw new Error("AI 질문 기능을 불러오지 못했어. 페이지를 새로고침해 줘.");
+        }
+        const r = await window.StudyGemini.askEssayQuestion({
+          apiKey: key,
+          model: geminiModel(),
+          question: q,
+          passageText: passageText,
+          answer: String(ST.kor.essays[code] || ""),
+          grade: ST.kor.grades[code] || null,
+          questionText: text
+        });
+        if (ST.ask && ST.ask.code === code && ST.ask.mode === "korean") {
+          ST.ask.answer = r.answer;
+          ST.ask.model = r.model;
+          ST.ask.loading = false;
+        }
+      } catch (e) {
+        if (ST.ask && ST.ask.code === code && ST.ask.mode === "korean") {
+          ST.ask.error = (e && e.message) ? e.message : String(e);
+          ST.ask.loading = false;
+        }
+      }
+      if (ST.ask && ST.ask.code === code && ST.ask.mode === "korean") renderAskModal();
+      return;
+    }
+
     const unit = found.unit;
     const conceptSummary = unit.concept.headline + " " + unit.concept.points.map((p) => `${p.term}: ${p.text}`).join(" / ");
     try {
@@ -829,10 +939,11 @@
           else if (ST.kor.grades[q.code]) essaysAll += 1;
         });
       });
+      const kc = korCounts();
       const spr = row.querySelector(".spr-text");
-      if (spr) spr.textContent = `객관식 ${choiceOkAll}/12 정답 · 서술형 첨삭 ${essaysAll}/4`;
+      if (spr) spr.textContent = `객관식 ${choiceOkAll}/${kc.choice} 정답 · 서술형 첨삭 ${essaysAll}/${kc.essay}`;
       const fill = row.querySelector(".sp-fill");
-      if (fill) fill.style.width = Math.round(((choiceOkAll + essaysAll) / 16) * 100) + "%";
+      if (fill) fill.style.width = Math.round(((choiceOkAll + essaysAll) / kc.total) * 100) + "%";
     } else if (ST.view === "science") {
       const data = sciData();
       const ans = ST.sci.answers;
@@ -1014,6 +1125,14 @@
       saveKor(); renderKoreanPreserve(); return;
     }
     if (action === "kor-grade") { gradeKoreanEssay(el.dataset.code); return; }
+    /* 💬 국어 서술형 AI 첨삭 결과 바로 아래 — 같은 .ask-modal 을 문맥(지문·문항·답안·첨삭 결과)과 함께 연다 */
+    if (action === "kor-ask") {
+      const code = String(el.dataset.code || "").toUpperCase();
+      if (!findKorQuestion(code)) return;
+      ST.ask = { mode: "korean", code: code, loading: false, answer: "", error: "", model: "", questionText: "" };
+      renderAskModal();
+      return;
+    }
     if (action === "kor-model") {
       if (geminiKey()) return;   // 키가 있으면 모범 답안 토글은 UI·DOM에 없다
       const code = el.dataset.code;
@@ -1095,17 +1214,24 @@
     document.addEventListener("input", onDocInput);
     document.addEventListener("change", onDocChange);
     document.addEventListener("keydown", onDocKey);
-    /* 한글 IME 조합 추적 — 조합 중에는 어떤 경로로도 학습 화면 DOM 을 갈아 끼우지 않는다 */
+    /* 한글 IME 조합 추적 — 조합 중에는 어떤 경로로도 학습 화면 DOM 을 갈아 끼우지 않는다.
+     * AI 질문 모달(#modal-root · #ask-input)의 한글 입력도 함께 보호한다(imefix). */
     document.addEventListener("compositionstart", function (e) {
       const t = e.target;
       const app = document.getElementById("app");
-      if (t && app && app.contains(t)) EDIT.composing = true;
+      const mr = document.getElementById("modal-root");
+      if (t && ((app && app.contains(t)) || (mr && mr.contains(t)))) EDIT.composing = true;
     }, true);
     document.addEventListener("compositionend", function (e) {
       const t = e.target;
       const app = document.getElementById("app");
-      if (!t || !app || !app.contains(t)) return;
+      const mr = document.getElementById("modal-root");
+      if (!t) return;
+      const inApp = !!(app && app.contains(t));
+      const inModal = !!(mr && mr.contains(t));
+      if (!inApp && !inModal) return;
       EDIT.composing = false;
+      if (inModal) return;   /* 모달 입력은 input 핸들러가 ST.ask.questionText 만 갱신 — 재렌더 없음 */
       if (t.matches && t.matches('[data-st-input="essay"]')) {
         ST.kor.essays[t.dataset.code] = t.value;
         updateEssayCount(t.dataset.code, t.value);
@@ -1119,7 +1245,7 @@
     /* 서술형·메모 입력칸에서 포커스가 빠지면 묶어 둔 저장을 바로 플러시하고, 미뤄 둔 새로고침이 있으면 예약 */
     document.addEventListener("focusout", function (e) {
       const t = e.target;
-      if (t && t.matches && t.matches('#app [data-st-input="essay"], #app [data-st-input="para-memo"]')) {
+      if (t && t.matches && t.matches('#app [data-st-input="essay"], #app [data-st-input="para-memo"], #modal-root #ask-input')) {
         flushKorSave();
         EDIT.blurAt = Date.now();
         if (EDIT.pendingSync) scheduleSoftRefresh();
@@ -1143,6 +1269,7 @@
     open: open,
     progressOf: progressOf,
     refreshKey: refreshKey,
+    refreshData: function () { loadAll(); },   /* ☁ 동기화 반영 — 홈 카드가 최신 진행도(시즌 1 + 시즌 2)를 읽게 */
     /* ☁ 동기화 반영(progresssync:applied) — 예전에는 무조건 loadAll()+전체 innerHTML 재렌더라서
      * 서술형 textarea 에 한글을 치는 도중에도 화면이 통째로 갈아 끼워졌다(입력 씹힘·포커스·스크롤·지문 접힘 초기화).
      * 이제는 입력·조합 중이면 DOM 을 유지한 채 상태만 맞추고, 입력이 끝난 뒤에 조용히 다시 그린다. */

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """study-lab 개념·연습 공부 모드 360px QA (레벨테스트 제거 후)
-- 홈(탭 없이 공부 카드 2개) · 과학 6단원(SC101~SC130) · 국어 4세트(KR101~KR116)
+- 홈(탭 없이 공부 카드 2개) · 과학 6단원(SC101~SC130) · 국어 8세트(KR101~KR116 · KR201~KR216)
 - 테마 토글(자동/라이트/다크) · Gemini 키 패널(keys.enc.json) · 딥링크(?code=SC101/KR101)
 - 데스크톱 뷰포트 · 콘솔/페이지 오류 0건
 - 실행: QA_OUT=... CHROME_PATH=... python3 qa/qa_study_360.py
@@ -85,7 +85,7 @@ with sync_playwright() as p:
     sci_card = page.inner_text('[data-study-open="science"]')
     kor_card = page.inner_text('[data-study-open="korean"]')
     check("과학 · 중1 개념 1회독" in sci_card and "30문항" in sci_card and "푼 문항 0/30" in sci_card, "홈: 과학 카드(중1 개념 1회독·30문항·진행률 0/30)")
-    check("국어 · 탈내신 교양 비문학" in kor_card and "16문항" in kor_card and "객관식 0/12" in kor_card, "홈: 국어 카드(교양 비문학·16문항·진행률)")
+    check("국어 · 탈내신 교양 비문학" in kor_card and "32문항" in kor_card and "객관식 0/24" in kor_card, "홈: 국어 카드(교양 비문학·32문항·진행률)")
     check(page.evaluate("window.SCIENCE_TEST === undefined && window.KOREAN_TEST === undefined"), "레벨테스트 데이터(SCIENCE_TEST/KOREAN_TEST) 미로드")
     title = page.title()
     desc = page.locator('meta[name="description"]').get_attribute("content") or ""
@@ -258,7 +258,7 @@ with sync_playwright() as p:
     page.wait_for_selector(".study-passage")
     page.wait_for_timeout(200)
     check("롤스" in page.inner_text(".study-title"), "국어 1세트: 헤더에 롤스 세트 표시")
-    check(page.locator(".unit-tab").count() == 4, "국어: 세트 탭 4개")
+    check(page.locator(".unit-tab").count() == 8, "국어: 세트 탭 8개")
     check(page.locator(".study-passage .para").count() == 4, "국어 1세트: 문단 4개 + 문단 번호")
     paras = page.locator(".study-passage .para .para-text")
     body_len = sum(len(paras.nth(i).inner_text()) for i in range(4))
@@ -342,7 +342,7 @@ with sync_playwright() as p:
     sci_card = page.inner_text('[data-study-open="science"]')
     check("푼 문항 2/30" in sci_card and "맞힌 문항 2/30" in sci_card, "새로고침: 과학 진행률 유지")
     kor_card = page.inner_text('[data-study-open="korean"]')
-    check("객관식 3/12" in kor_card and "서술형 첨삭 1/4" in kor_card, "새로고침: 국어 진행률 유지(객관식 3/12 · 서술형 첨삭 1/4)")
+    check("객관식 3/24" in kor_card and "서술형 첨삭 1/8" in kor_card, "새로고침: 국어 진행률 유지(객관식 3/24 · 서술형 첨삭 1/8)")
     check(len(errs) == 0, f"콘솔/페이지 오류 없음 (ctx1) — {errs[:3]}")
     ctx1.close()
 

@@ -337,7 +337,7 @@ with sync_playwright() as p:
     badge = page.locator("#app .study-progress-row .poca-head-btn")
     check(badge.count() == 1, "D: 진행률 행에 포카 도감 배지 존재")
     check(badge.locator(".phb-count").inner_text().strip().isdigit(), f"D: 포카 도감 완성 수 표시 — {badge.locator('.phb-count').inner_text().strip()}")
-    check("서술형 첨삭 1/4" in page.inner_text("#app .study-progress-row .spr-text"), "D: 진행률 '서술형 첨삭 1/4' 반영")
+    check("서술형 첨삭 1/8" in page.inner_text("#app .study-progress-row .spr-text"), "D: 진행률 '서술형 첨삭 1/8' 반영")
     badge.click()
     page.wait_for_timeout(260)
     check(page.locator("#poca-root .modal-overlay").count() == 1, "D: 포카 바 클릭 → 도감(바인더) 모달 열림")
@@ -469,7 +469,7 @@ with sync_playwright() as p:
     check(any(k and "study_lab_study_korean_v1" in k for k in (st2["ev"]["applied"] or [])), "B: progresssync:applied 수신됨")
     # 입력 중엔 화면을 갈아 끼우지 않고, 진행률 같은 비입력 표시만 제자리에서 갱신된다
     spr_mid = page2.inner_text("#app .study-progress-row .spr-text")
-    check("객관식 1/12 정답" in spr_mid, f"B: 입력 중 원격 변경은 진행률 배지에만 제자리 반영 — '{spr_mid}'")
+    check("객관식 1/24 정답" in spr_mid, f"B: 입력 중 원격 변경은 진행률 배지에만 제자리 반영 — '{spr_mid}'")
     # 잔여 입력도 동기화될 때까지 잠시 더 기다린 뒤 마지막 PUT 내용 확인
     page2.wait_for_timeout(3200)
     last_essay = ""
@@ -487,7 +487,7 @@ with sync_playwright() as p:
     page2.wait_for_timeout(1100)
     spr2 = page2.inner_text("#app .study-progress-row .spr-text")
     y_after_blur = page2.evaluate("window.scrollY")
-    check("객관식 1/12 정답" in spr2, f"B: blur 뒤 미뤄 둔 새로고침으로 원격 진행률 반영 — '{spr2}'")
+    check("객관식 1/24 정답" in spr2, f"B: blur 뒤 미뤄 둔 새로고침으로 원격 진행률 반영 — '{spr2}'")
     check(abs(y_after_blur - y_before_blur) <= 2, f"B: blur 뒤 새로고침도 스크롤 유지 — {y_before_blur:.0f} → {y_after_blur:.0f}")
     check(page2.locator("#essay-KR104").input_value() == typed2, "B: blur 뒤 새로고침에도 입력한 답안 유지")
     check(len(errs2) == 0, f"B: 콘솔·페이지 오류 0건 — {errs2[:3]}")
