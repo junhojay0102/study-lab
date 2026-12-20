@@ -78,8 +78,9 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); ov
 /* 모달(내부 스크롤) 이 열려 있는 동안 문서를 2px 내려 둔 채 유지 — app.js holdScroll()/releaseScroll() 참고.
  * (문서가 짧아 스크롤할 수 없을 때도 8px 스크롤 여지를 만든다.) */
 html.modal-scroll-hold body { min-height: calc(100vh + 8px); min-height: calc(100dvh + 8px); }
-/* 모달 스크롤 영역 하단 여백 — 학습지원.apk 오버레이 하단 탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)
- * 에 가려지지 않도록 맨 아래 버튼이 충분히 올라오게 한다(2026-12-20 추가 제보). */
+/* 모달 하단 여백 — 학습지원.apk 오버레이 하단 5탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)에
+ * 어떤 모달의 맨 아래 버튼도 가려지지 않도록, 모든 .modal-overlay(스크롤 카드·짧은 팝업·확인창·
+ * 동기화 설정창)의 아래쪽 여백으로 이 값을 쓴다. 카드가 길면 이 여백을 뺀 높이 안에서 내부 스크롤. */
 :root { --modal-bottom-clear: calc(124px + env(safe-area-inset-bottom)); }
 body {
   font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
@@ -328,8 +329,10 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 /* 오버레이: flex-start + 자식 margin-top:auto 로 하단 정렬을 유지하면서,
  * 내용이 화면보다 길면 오버레이가 스크롤돼 맨 위까지 닿는다(상단 잘림 방지).
  * overscroll-behavior-y:contain → 오버레이/배경 드래그가 문서 스크롤·당겨서 새로고침으로 번지지 않는다. */
-.modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(12, 15, 22, 0.52); display: flex; align-items: flex-start; justify-content: center; padding: 12px; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
-.modal { width: 100%; max-width: 480px; background: var(--paper); border-radius: 20px; padding: 17px 16px calc(15px + env(safe-area-inset-bottom)); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.28); margin-top: auto; margin-bottom: 2px; flex: 0 0 auto; }
+/* 아래쪽 padding-bottom: var(--modal-bottom-clear) → 카드(하단 정렬·가운데 정렬 모두)가 하단 탭 바와
+ * 솟은 해설 원 위로 올라온다. 카드가 길면 max-height 안에서 카드 내부가 스크롤된다. */
+.modal-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(12, 15, 22, 0.52); display: flex; align-items: flex-start; justify-content: center; padding: 12px 12px var(--modal-bottom-clear); overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+.modal { width: 100%; max-width: 480px; max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; background: var(--paper); border-radius: 20px; padding: 17px 16px calc(15px + env(safe-area-inset-bottom)); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.28); margin-top: auto; margin-bottom: 2px; flex: 0 0 auto; }
 .modal h3 { margin: 0 0 5px; font-size: 16.5px; font-weight: 900; }
 .modal p { margin: 0 0 13px; font-size: 13px; color: var(--muted); line-height: 1.62; }
 .modal-actions { display: flex; gap: 8px; }
@@ -462,7 +465,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .q-item.flash { animation: qflash 1.6s ease; }
 
 /* ─────────── AI에게 더 물어보기 모달 ─────────── */
-.modal.ask-modal { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding-bottom: var(--modal-bottom-clear); }
+.modal.ask-modal { max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }
 .ask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ask-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
 .ask-close { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -537,14 +540,14 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .study-progress-row .sp-bar { min-width: 28px; }
 
 /* ── 공통 레이어 ── */
-.modal-overlay.poca-overlay { z-index: 95; padding: 10px; }
+.modal-overlay.poca-overlay { z-index: 95; padding: 10px 10px var(--modal-bottom-clear); }
 .poca-overlay .poca-x { position: absolute; right: 10px; top: 10px; z-index: 5; background: var(--paper); }
 .modal.poca-binder, .modal.poca-award, .modal.poca-zoom { position: relative; }
 
 /* ── 바인더 ── */
 .modal.poca-binder {
-  max-width: 480px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none;
-  padding: 15px 14px var(--modal-bottom-clear); border-radius: 22px;
+  max-width: 480px; max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none;
+  padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px;
 }
 .poca-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-right: 34px; }
 .poca-head-main { min-width: 0; }
@@ -655,8 +658,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-close-btn { margin-top: 12px; }
 
 /* ── 완성 카드 크게 보기(확대 모달) ── */
-.poca-overlay.poca-zoom-overlay { align-items: center; }
-.modal.poca-zoom { max-width: 330px; padding: 18px 15px calc(14px + env(safe-area-inset-bottom)); text-align: center; border-radius: 22px; }
+.poca-overlay.poca-zoom-overlay, .poca-overlay.poca-award-overlay { align-items: center; }
+.modal.poca-zoom { max-width: 330px; max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; margin-top: 0; margin-bottom: 0; padding: 18px 15px calc(14px + env(safe-area-inset-bottom)); text-align: center; border-radius: 22px; }
 .poca-zoom-card { width: 74%; max-width: 212px; margin: 16px auto 10px; border-radius: 18px; overflow: hidden; border: 1.5px solid var(--line); background: var(--paper); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35); }
 .poca-zoom-card.complete { border: 2.5px solid transparent; }
 .poca-zoom-card.complete.g-sr { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35), 0 0 28px rgba(139, 92, 246, 0.55); }
@@ -676,7 +679,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-zoom .btn { width: 100%; }
 
 /* ── 조각 획득 팝업 ── */
-.modal.poca-award { max-width: 336px; padding: 14px 14px calc(13px + env(safe-area-inset-bottom)); border-radius: 22px; animation: pocaPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+.modal.poca-award { max-width: 336px; max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; margin-top: 0; margin-bottom: 0; padding: 14px 14px calc(13px + env(safe-area-inset-bottom)); border-radius: 22px; animation: pocaPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
 @keyframes pocaPop { from { transform: translateY(14px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 .poca-award-kicker { font-size: 16px; font-weight: 900; letter-spacing: -0.01em; padding-right: 36px; }
 .poca-award-main { display: flex; align-items: center; gap: 11px; margin: 9px 0 9px; }
@@ -826,7 +829,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-exchange-panel.locked .pxp-title { color: var(--muted); }
 .pxp-sub { font-size: 10.5px; font-weight: 700; }
 
-.modal.poca-exchange { max-width: 440px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding: 15px 14px var(--modal-bottom-clear); border-radius: 22px; position: relative; }
+.modal.poca-exchange { max-width: 440px; max-height: calc(100vh - var(--modal-bottom-clear) - 14px); max-height: calc(100dvh - var(--modal-bottom-clear) - 14px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px; position: relative; }
 .poca-exchange h3 { margin: 1px 0 6px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; padding-right: 30px; }
 .poca-ex-lead { margin: 0 0 9px; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .poca-ex-lead b { color: var(--ink); }
@@ -891,3 +894,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 :root[data-theme="dark"] .poca-ticket .pt-signed.bad { color: #fca5a5; }
 :root[data-theme="light"] .poca-ticket .pt-signed.ok { color: #15803d; }
 :root[data-theme="light"] .poca-ticket .pt-signed.bad { color: #b91c1c; }
+
+/* ── ☁ 진척도 동기화 설정 모달(sync.js 가 주입하는 .psync-modal · .psync-card) 도 하단 탭 바 위로 ──
+ * sync.js 의 <style> 이 나중에 들어오므로 특이도(.psync-modal.open · .psync-modal .psync-card)로 덮는다. */
+.psync-modal.open { align-items: center; padding: 14px 14px var(--modal-bottom-clear); }
+.psync-modal .psync-card { max-height: calc(100vh - var(--modal-bottom-clear) - 28px); max-height: calc(100dvh - var(--modal-bottom-clear) - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }

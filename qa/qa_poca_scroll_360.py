@@ -10,7 +10,7 @@
   2) 헤더·닫기(×)·시즌 탭이 화면 안에 온전히 보임(상단 잘림 없음)
   3) overscroll-behavior computed style 확인
   4) 맨 아래 → 맨 위로 스크롤: 모달 scrollTop == 0, 그동안 문서 scrollTop 은 계속 >= 2 (0 으로 돌아가지 않음)
-     · 맨 아래에서 초록색 닫기 버튼이 하단 탭 바(+솟은 해설 원)에 안 가리도록 화면 아래끝에서 112px 이상 떠 있음 · padding-bottom >= 124px
+     · 맨 아래에서 초록색 닫기 버튼이 하단 탭 바(+솟은 해설 원)에 안 가리도록 화면 아래끝에서 112px 이상 떠 있음 · 오버레이 padding-bottom >= 124px(카드 하단도 124px 위)
   5) 모달 맨 위에서 더 위로(overscroll) · 배경(오버레이) 쓸어내림 → 문서 scrollTop 유지(체이닝 없음)
   6) 닫기 → 문서 scrollTop 원래대로(0), hold 해제
   7) 스크롤된 공부 화면에서 열기 → 문서 위치 보존 · 닫으면 복원 / AI 질문 모달(.ask-modal)도 동일
@@ -60,7 +60,7 @@ def bind_state(page):
       return {
         doc: document.scrollingElement.scrollTop, m: m.scrollTop,
         mMax: m.scrollHeight - m.clientHeight,
-        padBottom: parseFloat(cs.paddingBottom),
+        padBottom: parseFloat(cs.paddingBottom), ovPadBottom: parseFloat(co.paddingBottom),
         held: !!(window.StudyLab && window.StudyLab.isHoldingScroll()),
         cls: document.documentElement.className,
         htmlOS: getComputedStyle(document.documentElement).overscrollBehaviorY,
@@ -101,12 +101,12 @@ def run_viewport(browser, env, w, h):
     check(s["h3"]["top"] >= 0 and s["h3"]["bottom"] <= s["innerH"] and s["h3Hit"], f"[{tag}] 헤더 제목 화면 안에 노출·터치 가능 (top={s['h3']['top']:.0f})")
     check(s["x"]["top"] >= 0 and s["x"]["right"] <= s["innerW"] and s["xHit"], f"[{tag}] 닫기 × 버튼 화면 안에 노출·터치 가능 (top={s['x']['top']:.0f}, right={s['x']['right']:.0f})")
     check(s["tabs"]["top"] >= 0 and s["tabs"]["bottom"] <= s["innerH"] and s["tabsHit"], f"[{tag}] 시즌 탭 화면 안에 노출 (top={s['tabs']['top']:.0f})")
-    check(s["modal"]["top"] >= 0 and abs(s["modal"]["bottom"] - (s["innerH"] - 10)) <= 3, f"[{tag}] 모달 카드 하단 정렬 유지 (top={s['modal']['top']:.0f}, bottom={s['modal']['bottom']:.0f}, innerH={s['innerH']})")
+    check(s["modal"]["top"] >= 0 and s["modal"]["bottom"] <= s["innerH"] - 124 + 1, f"[{tag}] 모달 카드가 하단 탭 바 여백(124px) 위에 올라옴 (top={s['modal']['top']:.0f}, bottom={s['modal']['bottom']:.0f}, innerH={s['innerH']})")
     # 3) overscroll-behavior computed style
     check(s["htmlOS"] == "none" and s["bodyOS"] == "none", f"[{tag}] html/body overscroll-behavior-y=none ({s['htmlOS']}/{s['bodyOS']})")
     check(s["modalOS"] == "none", f"[{tag}] .poca-binder overscroll-behavior-y=none ({s['modalOS']})")
     check(s["ovOS"] == "contain" and s["ovOverflowY"] == "auto", f"[{tag}] .poca-overlay overscroll-behavior-y=contain · overflow-y=auto ({s['ovOS']}/{s['ovOverflowY']})")
-    check(s["padBottom"] >= 124, f"[{tag}] 모달 padding-bottom={s['padBottom']:.0f}px (>=124px + safe-area → 하단 탭 바 여백)")
+    check(s["ovPadBottom"] >= 124, f"[{tag}] 오버레이 padding-bottom={s['ovPadBottom']:.0f}px (>=124px + safe-area → 카드·맨 아래 버튼이 하단 탭 바 위로)")
     shot(page, f"poca-scroll-{tag}-01-open.png")
 
     # 4) 맨 아래 → 다시 맨 위
@@ -186,10 +186,10 @@ def run_viewport(browser, env, w, h):
         page.wait_for_timeout(150)
         ah = page.evaluate("""() => { const m = document.querySelector('.ask-modal');
             return {doc: document.scrollingElement.scrollTop, held: window.StudyLab.isHoldingScroll(),
-                    os: getComputedStyle(m).overscrollBehaviorY, padBottom: parseFloat(getComputedStyle(m).paddingBottom),
+                    os: getComputedStyle(m).overscrollBehaviorY, padBottom: parseFloat(getComputedStyle(m.closest('.modal-overlay')).paddingBottom),
                     h3top: m.querySelector('.ask-head h3').getBoundingClientRect().top}; }""")
         check(ah["doc"] >= 2 and ah["held"] and ah["os"] == "none", f"[{tag}] AI 질문 모달 hold: doc={ah['doc']} held={ah['held']} overscroll={ah['os']}")
-        check(ah["padBottom"] >= 124, f"[{tag}] AI 질문 모달 padding-bottom={ah['padBottom']:.0f}px (>=124px)")
+        check(ah["padBottom"] >= 124, f"[{tag}] AI 질문 모달 오버레이 padding-bottom={ah['padBottom']:.0f}px (>=124px)")
         check(ah["h3top"] >= 0, f"[{tag}] AI 질문 모달 헤더 노출 (top={ah['h3top']:.0f})")
         page.locator('.ask-modal [data-st-action="ask-close"]').first.click()
         page.wait_for_timeout(150)
