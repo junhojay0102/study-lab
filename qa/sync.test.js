@@ -522,4 +522,153 @@ test("timeout: 요청 타임아웃 15초 · 자동 재시도 5→10초 · timeFl
   assert.ok(/S\.retryCount = 0;\n      clearRetry\(\);/.test(a), "성공 시 재시도 백오프 초기화");
 });
 
+/* ── 3.6 ▶ 이어하기 activeSession: 진행 중 학습 세션 스냅샷 LWW + tombstone ── */
+const AS = (idx, at, extra) => Object.assign({
+  v: 1, mode: "flash", title: "D-1 약점 압축 스캔", source: "plan",
+  ids: ["d23-01", "d23-02", "d23-03", "d23-04", "d23-05", "d23-06"], idx: idx,
+  correct: idx, wrong: 0, wrongIds: [], total: idx, updatedAt: at
+}, extra || {});
+
+test("activeSession: defaultVocab/normalizeVocab — 기본 {updatedAt:0,data:null} · 잘못된 data→null · 정상 스냅샷 보존", () => {
+  assert.deepStrictEqual(Core.defaultVocab().activeSession, { updatedAt: 0, data: null });
+  const v0 = Core.normalizeVocab({});
+  assert.deepStrictEqual(v0.activeSession, { updatedAt: 0, data: null });
+  assert.strictEqual(Core.normalizeVocab({ activeSession: null }).activeSession.data, null);
+  // 잘못된 mode · idx 범위 밖 · ids 없음 → data:null (updatedAt 은 유지)
+  assert.deepStrictEqual(Core.normalizeActiveSession({ updatedAt: 500, data: AS(0, 1, { mode: "exam" }) }), { updatedAt: 500, data: null });
+  assert.deepStrictEqual(Core.normalizeActiveSession({ updatedAt: 500, data: AS(6, 1) }), { updatedAt: 500, data: null });
+  assert.deepStrictEqual(Core.normalizeActiveSession({ updatedAt: 500, data: AS(-1, 1) }), { updatedAt: 500, data: null });
+  assert.deepStrictEqual(Core.normalizeActiveSession({ updatedAt: 500, data: Object.assign(AS(0, 1), { ids: [] }) }), { updatedAt: 500, data: null });
+  // 정상: compact 필드만 유지, ids·idx·카운터·제목 보존
+  const n = Core.normalizeActiveSession({ updatedAt: 1234, data: AS(3, 1, { junk: "drop" }) });
+  assert.strictEqual(n.updatedAt, 1234);
+  assert.strictEqual(n.data.idx, 3);
+  assert.strictEqual(n.data.ids.length, 6);
+  assert.strictEqual(n.data.title, "D-1 약점 압축 스캔");
+  assert.strictEqual(n.data.correct, 3);
+  assert.ok(!("junk" in n.data), "unknown fields dropped");
+  // answered 상태(보기 순서·찍은 답) 보존
+  const ans = Core.normalizeActiveSession({ updatedAt: 9, data: AS(2, 1, {
+    mode: "quiz", dir: "ko2en", answered: true, correctNow: false, picked: 1,
+    options: [{ text: "A", correct: false }, { text: "B", correct: false }, { text: "C", correct: true }, { text: "D", correct: false }]
+  }) });
+  assert.strictEqual(ans.data.answered, true);
+  assert.strictEqual(ans.data.picked, 1);
+  assert.strictEqual(ans.data.options.length, 4);
+  assert.strictEqual(ans.data.dir, "ko2en");
+  // normalizeVocab · normalizeDoc · dataOfDoc 경로에서도 보존
+  const v = Core.normalizeVocab({ activeSession: { updatedAt: 777, data: AS(4, 1) } });
+  assert.strictEqual(v.activeSession.updatedAt, 777);
+  assert.strictEqual(v.activeSession.data.idx, 4);
+  const doc = Core.normalizeDoc({ vocab: { activeSession: { updatedAt: 777, data: AS(4, 1) } } });
+  assert.strictEqual(doc.vocab.activeSession.data.idx, 4);
+  assert.strictEqual(Core.dataOfDoc(doc).vocab.activeSession.data.idx, 4);
+  assert.strictEqual(Core.dataOfLocal({ vocab: { activeSession: { updatedAt: 777, data: AS(4, 1) } } }).vocab.activeSession.data.idx, 4);
+});
+
+test("activeSession: updatedAt LWW — 최신 쪽 우선(순서 무관) · 같으면 data 우선/결정적", () => {
+  const old = { updatedAt: 100, data: AS(1, 100) };
+  const neu = { updatedAt: 200, data: AS(4, 200) };
+  assert.strictEqual(Core.mergeActiveSession(old, neu).data.idx, 4, "newer wins");
+  assert.strictEqual(Core.mergeActiveSession(neu, old).data.idx, 4, "order-independent");
+  assert.strictEqual(Core.mergeActiveSession(old, neu).updatedAt, 200);
+  // mergeVocab 경로
+  const A = Object.assign({}, Core.defaultVocab(), { activeSession: old });
+  const B = Object.assign({}, Core.defaultVocab(), { activeSession: neu });
+  assert.strictEqual(Core.mergeVocab(A, B).activeSession.data.idx, 4);
+  assert.strictEqual(Core.mergeVocab(B, A).activeSession.data.idx, 4);
+  // 같은 updatedAt: data 있는 쪽 우선, 둘 다 data 면 결정적(순서 무관 동일)
+  const tomb = { updatedAt: 200, data: null };
+  assert.strictEqual(Core.mergeActiveSession(tomb, neu).data.idx, 4, "tie: data wins over null");
+  assert.strictEqual(Core.mergeActiveSession(neu, tomb).data.idx, 4);
+  const x = { updatedAt: 300, data: AS(2, 300) };
+  const y = { updatedAt: 300, data: AS(5, 300) };
+  assert.strictEqual(Core.stableStringify(Core.mergeActiveSession(x, y)), Core.stableStringify(Core.mergeActiveSession(y, x)), "tie deterministic");
+  assert.strictEqual(Core.mergeActiveSession(x, y).updatedAt, 300);
+});
+
+test("activeSession: 완료/버리기 tombstone(data:null + 새 updatedAt)이 옛 세션을 되살리지 않는다", () => {
+  const active = { updatedAt: 100, data: AS(3, 100) };
+  const tomb = { updatedAt: 500, data: null };
+  assert.strictEqual(Core.mergeActiveSession(active, tomb).data, null, "tombstone newer clears active");
+  assert.strictEqual(Core.mergeActiveSession(tomb, active).data, null, "reverse also cleared");
+  assert.strictEqual(Core.mergeActiveSession(tomb, active).updatedAt, 500);
+  // 옛 기기의 오래된 active 가 나중에 도착해도 tombstone 유지
+  const A = Object.assign({}, Core.defaultVocab(), { activeSession: active });
+  const B = Object.assign({}, Core.defaultVocab(), { activeSession: tomb });
+  assert.strictEqual(Core.mergeVocab(A, B).activeSession.data, null);
+  assert.strictEqual(Core.mergeVocab(B, A).activeSession.data, null);
+  // tombstone 이후 새 세션(updatedAt > tomb)은 살아난다
+  const fresh = { updatedAt: 900, data: AS(0, 900, { title: "4지선다" }) };
+  assert.strictEqual(Core.mergeActiveSession(tomb, fresh).data.title, "4지선다");
+  assert.strictEqual(Core.mergeActiveSession(fresh, tomb).data.title, "4지선다");
+});
+
+test("activeSession: mergeDocs→dataOfDoc 왕복 — 로컬 active 유지 · 원격 active pull · resetAt 이전 세션 제거", () => {
+  const local = {
+    vocab: { v: 1, selected: ["day23"], cards: {}, activeSession: { updatedAt: 300, data: AS(3, 300) } },
+    ts: { science: 0, korean: 0, vocab: 300 }
+  };
+  const m1 = Core.mergeDocs(local, Core.emptyDoc(), "2026-12-20T13:00:00.000Z");
+  assert.strictEqual(m1.vocab.activeSession.data.idx, 3, "local active kept vs empty remote");
+  const d1 = Core.dataOfDoc(m1);
+  assert.strictEqual(d1.vocab.activeSession.data.idx, 3, "dataOfDoc keeps activeSession");
+  assert.strictEqual(Core.normalizeDoc(d1).vocab.activeSession.data.idx, 3, "round-trip");
+  // 원격이 더 최신이면 pull 로 로컬이 따라간다
+  const remote = Core.emptyDoc();
+  remote.vocab.activeSession = { updatedAt: 400, data: AS(5, 400) };
+  remote.vocab.updatedAt = 400;
+  const m2 = Core.mergeDocs(local, remote, "2026-12-20T13:01:00.000Z");
+  assert.strictEqual(m2.vocab.activeSession.data.idx, 5, "remote newer active pulled");
+  // 로컬이 더 최신이면 원격의 옛 세션을 덮지 않는다
+  const m2r = Core.mergeDocs(local, Object.assign(Core.emptyDoc(), { vocab: Object.assign(Core.emptyDoc().vocab, { activeSession: { updatedAt: 200, data: AS(1, 200) } }) }), "2026-12-20T13:02:00.000Z");
+  assert.strictEqual(m2r.vocab.activeSession.data.idx, 3, "local newer not overwritten by older remote");
+  // resetAt 이후: resetAt 이하의 세션은 버리고 tombstone(updatedAt=resetAt)
+  const T2 = 5000;
+  const remoteReset = Core.emptyDoc();
+  remoteReset.vocab.resetAt = T2;
+  remoteReset.vocab.updatedAt = T2;
+  const m3 = Core.mergeDocs(local, remoteReset, "2026-12-20T13:03:00.000Z");
+  assert.strictEqual(m3.vocab.activeSession.data, null, "session before reset cleared");
+  assert.strictEqual(m3.vocab.activeSession.updatedAt, T2);
+  // reset 이후 시작된 새 세션(updatedAt > resetAt)은 유지
+  const localAfter = { vocab: { v: 1, resetAt: T2, activeSession: { updatedAt: T2 + 10, data: AS(0, T2 + 10) } }, ts: { science: 0, korean: 0, vocab: T2 + 10 } };
+  const m4 = Core.mergeDocs(localAfter, remoteReset, "2026-12-20T13:04:00.000Z");
+  assert.strictEqual(m4.vocab.activeSession.data.idx, 0, "session after reset kept");
+  assert.strictEqual(m4.vocab.activeSession.updatedAt, T2 + 10);
+});
+
+test("activeSession: 다른 필드 무손상 — activeSession 만 다른 두 문서 병합 시 cards/selected/examTime/stars 유지", () => {
+  const a = Core.emptyDoc();
+  a.vocab.selected = ["day23"]; a.vocab.examDate = "2026-12-21"; a.vocab.examTime = "09:00";
+  a.vocab.cards["d23-01"] = { state: 2, S: 5, D: 5, reps: 2, lapses: 0, last: 100, due: 500 };
+  a.vocab.activeSession = { updatedAt: 100, data: AS(2, 100) };
+  a.vocab.updatedAt = 100;
+  const b = Core.emptyDoc();
+  b.vocab.activeSession = { updatedAt: 200, data: AS(4, 200) };
+  b.vocab.updatedAt = 200;
+  b.listStars.marks["d23-01"] = { v: 1, t: 150 };
+  const local = { vocab: a.vocab, stars: { v: 1, marks: { "d23-02": { v: 1, t: 160 } }, updatedAt: 160 }, ts: { science: 0, korean: 0, vocab: 100 } };
+  const m = Core.mergeDocs(local, b, "2026-12-20T13:05:00.000Z");
+  assert.strictEqual(m.vocab.activeSession.data.idx, 4, "newer session");
+  assert.deepStrictEqual(m.vocab.selected, ["day23"]);
+  assert.strictEqual(m.vocab.examDate, "2026-12-21");
+  assert.strictEqual(m.vocab.examTime, "09:00");
+  assert.strictEqual(m.vocab.cards["d23-01"].reps, 2);
+  assert.deepStrictEqual(Core.starsActiveIds(m.listStars), { "d23-01": 1, "d23-02": 1 });
+});
+
+test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.html/study-lab index 캐시 버스터", () => {
+  const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
+  assert.ok(/activeSession/.test(a) && /normalizeActiveSession/.test(a) && /mergeActiveSession/.test(a), "sync.js activeSession core");
+  assert.ok(/\[\[K\.sci, "science"\], \[K\.kor, "korean"\], \[K\.vocab, "vocab"\]\]/.test(a), "pollOnce watches K.vocab (activeSession inside)");
+  const en = fs.readFileSync(path.join(__dirname, "..", "..", "english", "sync.js"), "utf8");
+  const core = (t) => t.slice(t.indexOf("var CFG = {"));
+  assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
+  const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(/sync\.js\?v=20261220-resume/.test(slIdx), "study-lab index.html sync.js cache buster");
+  const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
+  assert.ok(/vocab\.js\?v=20261220-resume/.test(vh) && /vocab\.css\?v=20261220-resume/.test(vh) && /sync\.js\?v=20261220-resume/.test(vh), "english vocab.html cache busters");
+});
+
 console.log(passed + " tests passed");

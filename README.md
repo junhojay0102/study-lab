@@ -134,7 +134,7 @@
 - 공부 시간 타이머 틱 분리(2026-12-20): `study_lab_time_v1` 에서 `total_seconds`·`bucket_seconds`·`last_active`·`updated_at` 만 바뀐 경우(공부 중 타이머 틱)는 배지 `⏳ 저장 중`·1.5초 디바운스 타이머를 건드리지 않고 `timeFlushMs = 45000`(45초) 주기 플래시 하나에 묶어 조용히 PUT(이미 도는 타이머는 리셋 안 함). `reset_seq`·`spent_seq`·다른 키 변경은 중요 변경으로 `⏳ 저장 중` → 1.5초 뒤 PUT. `pull()` 병합 차이가 타이머 틱뿐이어도 배지 유지, `visibilitychange` hidden·`pagehide` 때 `dirty || timeDirty` 면 즉시 `pushNow()`.
 - 요청 타임아웃·자동 재시도(2026-12-20): 모든 GitHub 요청(GET·PUT·토큰 확인)을 `fetchWithTimeout`(AbortController, `requestTimeoutMs = 15000`)으로 감싸 연결이 멈춰도 15초 뒤 `네트워크 응답 시간 초과 (15초) — 잠시 후 다시 시도해요` 로 끝낸다. `pushNow()` 의 `finally { S.pushing = false; }` 로 배지가 `⏳ 저장 중` 에 고정되지 않고 `⚠️ 동기화 오류` 로 전환되며, 시간 초과·네트워크 오류(5xx/429 포함)면 5초 → 10초 간격 자동 재시도(`scheduleRetry`, 오류 배지 유지)로 회복 뒤 `☁ 동기화됨` 으로 복구한다.
 - 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
-- 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음) · `vocab.examDate`·`vocab.examTime`(시험일·시험 시간 `"HH:MM"` KST · 빈 값/없음=`00:00` 취급 호환)=`updatedAt` 최신 쪽·한쪽이 비면 있는 쪽 유지(빈 값이 덮어쓰지 않음). 진행도는 유실되지 않는다.
+- 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음) · `vocab.examDate`·`vocab.examTime`(시험일·시험 시간 `"HH:MM"` KST · 빈 값/없음=`00:00` 취급 호환)=`updatedAt` 최신 쪽·한쪽이 비면 있는 쪽 유지(빈 값이 덮어쓰지 않음) · `vocab.activeSession`(함보카 ▶ 이어하기 진행 중 세션 스냅샷 `{updatedAt, data:null\|{mode,title,ids[],idx,correct,wrong,...}}`)=`updatedAt` LWW(완료/버리기는 `data:null` tombstone · `vocab.resetAt` 이하 제거 · 동률이면 data 우선→결정적). 진행도는 유실되지 않는다.
 - 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py` · `python3 qa/qa_stars_sync.py`
 
 ### 문항 추가·수정
@@ -171,6 +171,12 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 ```
 
 ## 360px QA (Playwright)
+
+### ▶️ sync.js `vocab.activeSession` 병합 추가 — 함보카 이어하기 세션 동기화 (2026-12-20)
+
+- `english` 함보카 ▶ 이어하기 기능의 진행 중 학습 세션 스냅샷(`omr_vocab_v1.activeSession`)을 `sync.js` Core 가 보존·병합하도록 `defaultVocab`·`normalizeVocab`·`localIsEmpty`·`normalizeActiveSession`·`mergeActiveSession` 추가(english 사본과 Core 동일 · 칩 CSS 만 기존 차이 유지).
+- LWW `updatedAt` · 완료/버리기는 `data:null` + 새 `updatedAt` tombstone 이라 다른 기기의 옛 세션이 되살아나지 않음 · `vocab.resetAt` 이하 세션 제거 · 다른 필드(FSRS 카드·별표·시험일/시간·포카·공부 시간) 무손상 · `pollOnce` 는 `K.vocab` 안이라 그대로 감시.
+- `study-lab` UI 변경 없음 · `sync-data`/`data/progress.json` 무직접수정 · 캐시 버스터 `sync.js?v=20261220-resume` · `qa/sync.test.js` activeSession 6개 추가(35/35 PASS).
 
 ### 🙈 Gemini 키 있을 때 국어 서술형 자가 체크·모범 답안 완전 숨김 (2026-12-20)
 
