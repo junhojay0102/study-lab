@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:41:06.291Z",
+  "updated_at": "2026-12-20T13:41:09.725Z",
   "poca": {
     "v": 2,
     "pieces": {
-      "beomgyu": 2,
+      "beomgyu": 3,
       "taehyun": 3,
       "soobin": 1,
       "yeonjun": 0,
@@ -94,10 +94,30 @@
         "card": "taehyun",
         "season": "s1",
         "at": 1797773876608
+      },
+      "KR112": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797774066346
       }
     },
     "completedCount": 0,
     "history": [
+      {
+        "code": "KR112",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797774066346
+      },
       {
         "code": "KR111",
         "member": "taehyun",
@@ -340,6 +360,32 @@
           "model": "gemini-3.5-flash-lite",
           "fallback": false,
           "ts": 1797773596292
+        },
+        "KR112": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": false,
+              "note": "시스템 1과 시스템 2의 전반적인 특징을 대비하여 서술하지 않고, 각각의 처리 과정만 언급함"
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "방망이와 공 문제('공은 100원이라고 하는 실수')를 구체적인 예로 들었음"
+            },
+            {
+              "index": 3,
+              "met": true,
+              "note": "사고를 많이 필요로 하는 일에서 시스템 2를 깨우는 사고가 필요하다고 설명함"
+            }
+          ],
+          "feedback": "야구 방망이와 공 문제라는 구체적인 예를 들어 시스템 1의 오류를 잘 설명해주었어요. 다만, 시스템 1과 시스템 2의 전체적인 특징(빠르고 자동적 vs 느리고 의식적 등)을 좀 더 명확하게 비교해 주면 더욱 완벽한 답안이 될 거예요!",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797774066346
         }
       },
       "memos": {},
