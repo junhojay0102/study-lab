@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T23:41:14.230Z",
+  "updated_at": "2026-12-20T23:41:22.162Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -476,12 +476,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6342,
-    "bucket_seconds": 2576,
+    "total_seconds": 6347,
+    "bucket_seconds": 2581,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797810071728,
-    "updated_at": 1797810073086
+    "last_active": 1797810077013,
+    "updated_at": 1797810078078
   },
   "study_lab": {
     "science": {
@@ -1233,13 +1233,13 @@
         "due": 1797832799999
       },
       "d24-27": {
-        "state": 3,
-        "S": 0.10355295727774176,
-        "D": 9.842818841986166,
-        "reps": 17,
+        "state": 2,
+        "S": 0.1,
+        "D": 9.689315723069855,
+        "reps": 18,
         "lapses": 8,
-        "last": 1797810057144,
-        "due": 1797810657144
+        "last": 1797810078519,
+        "due": 1797831678519
       },
       "d24-28": {
         "state": 2,
@@ -1371,30 +1371,28 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 129,
+      "answered": 130,
       "correct": 125
     },
     "activeSession": {
-      "updatedAt": 1797810071855,
+      "updatedAt": 1797810079688,
       "data": {
         "v": 1,
         "mode": "flash",
-        "title": "D-DAY 최종 스캔 · 오답 재시험 · 오답 재시험",
+        "title": "D-DAY 최종 스캔 · 오답 재시험 · 오답 재시험 · 오답 재시험",
         "source": "wrong",
         "ids": [
           "d24-30",
           "d24-27"
         ],
-        "idx": 1,
+        "idx": 0,
         "correct": 0,
-        "wrong": 1,
-        "wrongIds": [
-          "d24-30"
-        ],
-        "total": 1
+        "wrong": 0,
+        "wrongIds": [],
+        "total": 0
       }
     },
-    "updatedAt": 1797810072106
+    "updatedAt": 1797810080121
   },
   "listStars": {
     "v": 1,
