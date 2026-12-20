@@ -3,7 +3,7 @@
 - 시즌 1·2 카탈로그(10장)·확률 경계값·시즌 선택(70/30·50/50)
 - v1 → v2 하위 호환 마이그레이션(초과 조각 → dup 보존)
 - 중복 누적 → ✨ 스페셜 업그레이드(중복 4) / 🔁 중복 4조각 교환(미완성 +1·완성 dup+1)
-- 보상 카운터 분리(국어·과학 x/46 · 영어 보너스 y개)
+- 보상 카운터 분리(국어·과학 x/46 · 영어 y개 — ENG_STREAK_* · ENG_RETRO_* 제외)
 - 바인더/확대/교환/획득 팝업 HTML
 - study_lab_poca_v1 교차 호환 (study-lab Poca ↔ omr VocabCore.Poca)
 실행: python3 qa/test_poca_v2_logic.py   (OMR_ROOT=../omr 로 경로 변경 가능)
@@ -162,12 +162,12 @@ ok(ex3.ok && ex3.pieces === 1 && P.getState().pieces.s2_hueningkai === 1 && P.ge
 
 /* ── 7) 보상 카운터 분리 (ENG_STREAK_* 제외) ── */
 setRaw({ v: 2, pieces: { beomgyu: 4 }, dup: { beomgyu: 6 }, special: { beomgyu: true },
-  awardedQuestions: { SC101: { member: 'beomgyu', at: 1 }, KR104: { member: 'taehyun', at: 2 }, ENG_STREAK_1: {}, ENG_STREAK_2: {}, ENG_STREAK_3: {} } });
+  awardedQuestions: { SC101: { member: 'beomgyu', at: 1 }, KR104: { member: 'taehyun', at: 2 }, ENG_STREAK_1: {}, ENG_STREAK_2: {}, ENG_STREAK_3: {}, ENG_RETRO_1: {}, ENG_RETRO_2: {}, ENG_RETRO_6: {} } });
 var rc = P.rewardCounts();
-ok(rc.main === 2 && rc.bonus === 3 && rc.total === 5, 'rewardCounts: 국어·과학 2 · 영어 보너스 3 (합 5)');
+ok(rc.main === 2 && rc.bonus === 6 && rc.total === 8, 'rewardCounts: 국어·과학 2 · 영어 6 (ENG_STREAK_* + ENG_RETRO_* 합 8)');
 P.openBinder();
 var bh = document.getElementById('poca-root').innerHTML;
-ok(bh.indexOf('국어·과학 2/46') >= 0 && bh.indexOf('영어 보너스 <b>3개</b>') >= 0, '바인더: 보상 문항 분리 표시 (국어·과학 2/46 · 영어 보너스 3개)');
+ok(bh.indexOf('국어·과학 2/46') >= 0 && bh.indexOf('영어 <b>6개</b>') >= 0 && bh.indexOf('영어 보너스') < 0, '바인더: 보상 문항 분리 표시 (국어·과학 2/46 · 영어 6개 · ‘영어 보너스’ 없음)');
 ok(bh.indexOf('여분 중복 <b>6개</b>') >= 0, '바인더: 여분 중복 6개 표시');
 ok(bh.indexOf('전체 (10)') >= 0 && bh.indexOf('시즌 1 · Perfect Storm (5)') >= 0 && bh.indexOf('시즌 2 · 7TH YEAR (5)') >= 0, '시즌 탭 3종: 전체 (10) / 시즌 1 · Perfect Storm (5) / 시즌 2 · 7TH YEAR (5)');
 ok(bh.indexOf('완성 1 · ★1') >= 0 && bh.indexOf('완성 0 · ★0') >= 0, '시즌 탭 완성 수/스페셜 수 배지');
@@ -176,7 +176,7 @@ ok((bh.match(/poca-season-chip /g) || []).length >= 10 && bh.indexOf('poca-card 
 ok(bh.indexOf('poca-special-ring') >= 0 && bh.indexOf('poca-special-gloss') >= 0 && bh.indexOf('★ SPECIAL') >= 0, '스페셜 카드: 무지개·골드 링 + 광택 + ★ SPECIAL 배지');
 ok(bh.indexOf('🔁 중복 4조각 → 원하는 멤버 1조각 교환') >= 0 && bh.indexOf('data-poca-action="exchange-open"') >= 0, '여분 중복 4 이상 → 교환 패널 활성');
 ok(bh.indexOf('http') < 0 && bh.indexOf('url(\'images/poca/s2-beomgyu.webp\')') >= 0, '바인더 HTML: 외부 URL 없음 · S2 이미지 상대경로');
-ok(P.homeEntryHTML().indexOf('국어·과학 2/46 · 영어 +3') >= 0, '홈 진입 카드: 국어·과학 2/46 · 영어 +3 분리 표기');
+ok(P.homeEntryHTML().indexOf('국어·과학 2/46 · 영어 6개') >= 0, '홈 진입 카드: 국어·과학 2/46 · 영어 6개 분리 표기');
 
 /* 시즌 탭 필터 */
 clickAction({ 'data-poca-action': 'season', 'data-season': 's2' });

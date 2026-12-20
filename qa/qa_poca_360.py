@@ -111,7 +111,7 @@ with sync_playwright() as p:
     bb = h1.bounding_box()
     check(bb and bb["height"] < 48, f"홈 제목 한 줄 표시 (h={bb['height']:.0f}px)")
     entry = page.inner_text(".poca-entry")
-    check("포카 바인더" in entry and "완성 0/10장" in entry and "국어·과학 0/46" in entry, f"홈: 포카 진입 카드 v2 요약 — {entry.replace(chr(10), ' / ')}")
+    check("포카 바인더" in entry and "완성 0/10장" in entry and "국어·과학 0/62" in entry, f"홈: 포카 진입 카드 v2 요약 — {entry.replace(chr(10), ' / ')}")
     no_overflow(page, "홈(빈 상태)")
     shot(page, "p01-home-empty-360.png")
 
@@ -123,7 +123,7 @@ with sync_playwright() as p:
     bh = page.inner_text(".poca-binder")
     for word in ("전체 (10)", "시즌 1 · Perfect Storm (5)", "시즌 2 · 7TH YEAR (5)", "범규", "태현", "수빈", "연준", "휴닝카이", "SSR", "40%", "25%", "20%", "10%", "5%", "0/4 조각"):
         check(word in bh, f"빈 바인더: '{word}' 표시")
-    check("국어·과학 0/46" in bh and "영어 보너스 0개" in bh, "빈 바인더: 보상 문항 분리 표시(국어·과학 0/46 · 영어 보너스 0개)")
+    check("국어·과학 0/62" in bh and "영어 0개" in bh and "영어 보너스" not in bh, "빈 바인더: 보상 문항 분리 표시(국어·과학 0/62 · 영어 0개)")
     check(bh.count("완성 0 · ★0") == 3, "빈 바인더: 시즌 탭 배지 완성 0 · ★0 ×3")
     check(page.locator(".poca-card .poca-season-chip.s1").count() == 5 and page.locator(".poca-card .poca-season-chip.s2").count() == 5, "카드 타일 시즌 칩: S1 5장 · S2 5장")
     check("70%" in bh and "50/50" in bh and "스페셜 업그레이드" in bh and "교환" in bh, "바인더 규칙 안내: 시즌 70%/50% · 스페셜 업그레이드 · 교환")
@@ -143,13 +143,13 @@ with sync_playwright() as p:
     # ── 3) 풍성한 상태: 스페셜 2장 · 업그레이드 대기 · 교환 가능 ──
     seed(page, RICH)
     entry = page.inner_text(".poca-entry")
-    check("완성 5/10장" in entry and "★2" in entry and "국어·과학 2/46 · 영어 +4" in entry, f"홈(v2 상태): 완성 5/10 · ★2 · 국어·과학 2/46 · 영어 +4 — {entry.replace(chr(10), ' / ')}")
+    check("완성 5/10장" in entry and "★2" in entry and "국어·과학 2/62 · 영어 4개" in entry, f"홈(v2 상태): 완성 5/10 · ★2 · 국어·과학 2/62 · 영어 4개 — {entry.replace(chr(10), ' / ')}")
     shot(page, "p04-home-rich-360.png")
     page.locator(".poca-entry").click()
     page.wait_for_selector(".poca-binder")
     bh = page.inner_text(".poca-binder")
     check("완성 5 · ★2" in bh and "완성 2 · ★1" in bh and "완성 3 · ★1" in bh, "시즌 탭 배지: 전체 완성 5·★2 / S1 완성 2·★1 / S2 완성 3·★1")
-    check("국어·과학 2/46" in bh and "영어 보너스 4개" in bh and "여분 중복 9개" in bh, "보상 분리: 국어·과학 2/46 · 영어 보너스 4개 · 여분 중복 9개")
+    check("국어·과학 2/62" in bh and "영어 4개" in bh and "영어 보너스" not in bh and "여분 중복 9개" in bh, "보상 분리: 국어·과학 2/62 · 영어 4개 · 여분 중복 9개")
     check(page.locator(".poca-card.special").count() == 2 and page.locator(".poca-card.special .poca-special-ring").count() == 2 and page.locator(".poca-card.special .poca-special-badge").count() == 2, "바인더 타일: 스페셜 2장 — 링·광택·★ SPECIAL 배지")
     check("★ 스페셜 홀로그램 적용" in page.inner_text('.poca-card[data-m="s2_yeonjun"]'), "스페셜 타일 문구: ★ 스페셜 홀로그램 적용")
     check("✨ 업그레이드 가능 · 여분 +4" in page.inner_text('.poca-card[data-m="s2_hueningkai"]'), "업그레이드 대기 타일: ✨ 업그레이드 가능 · 여분 +4")

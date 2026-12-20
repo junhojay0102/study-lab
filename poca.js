@@ -159,11 +159,11 @@
     CARDS.forEach((c) => { if (season === "all" || c.season === season) n += dupCountOf(st, c); });
     return n;
   }
-  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어 보너스(ENG_STREAK_n, english 함보카)를 분리해서 센다 */
+  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어(ENG_STREAK_n · ENG_RETRO_n, english 함보카)를 분리해서 센다 */
   function rewardCounts(st) {
     const keys = Object.keys((st && st.awardedQuestions) || {});
     let main = 0, bonus = 0;
-    keys.forEach((k) => { if (/^ENG_STREAK_\d+$/.test(k)) bonus++; else main++; });
+    keys.forEach((k) => { if (/^ENG_(STREAK|RETRO)_\d+$/.test(k)) bonus++; else main++; });
     return { main: main, bonus: bonus, total: keys.length };
   }
   function earnedCount(st) { return Object.keys((st && st.awardedQuestions) || {}).length; }
@@ -513,7 +513,7 @@
         <div class="poca-reward">
           <span class="pr-main">보상 문항 <b>국어·과학 ${earned.main}/${qTotal}</b></span>
           <span class="pr-sep">·</span>
-          <span class="pr-bonus">영어 보너스 <b>${earned.bonus}개</b></span>
+          <span class="pr-bonus">영어 <b>${earned.bonus}개</b></span>
           <span class="pr-dup">여분 중복 <b>${dup}개</b></span>
         </div>
         ${ticketBlockHTML()}
@@ -650,7 +650,7 @@
     const total = totalPieces(st);
     const earned = rewardCounts(st);
     const qTotal = totalQuestionCount();
-    const sub = `완성 ${done}/${CARDS.length}장${sp ? ` · ★${sp}` : ""} · 조각 ${total}개 · 국어·과학 ${earned.main}/${qTotal}${earned.bonus ? ` · 영어 +${earned.bonus}` : ""}`;
+    const sub = `완성 ${done}/${CARDS.length}장${sp ? ` · ★${sp}` : ""} · 조각 ${total}개 · 국어·과학 ${earned.main}/${qTotal}${earned.bonus ? ` · 영어 ${earned.bonus}개` : ""}`;
     return `<button type="button" class="poca-entry" data-poca-action="open" aria-label="포카 바인더 열기 — 완성 ${done}장, 스페셜 ${sp}장, 모은 조각 ${total}개">`
       + `<span class="poca-entry-ico" aria-hidden="true">🃏</span>`
       + `<span class="poca-entry-main"><b>포카 바인더 <span class="poca-entry-tag">TXT</span><span class="poca-entry-tag s2">S2</span></b><span class="poca-entry-sub">${esc(sub)}</span></span>`
