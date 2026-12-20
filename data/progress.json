@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T23:31:42.712Z",
+  "updated_at": "2026-12-20T23:33:26.198Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -8,21 +8,21 @@
       "taehyun": 3,
       "soobin": 2,
       "yeonjun": 0,
-      "hueningkai": 1,
-      "s2_beomgyu": 2,
-      "s2_taehyun": 2,
+      "hueningkai": 2,
+      "s2_beomgyu": 3,
+      "s2_taehyun": 4,
       "s2_soobin": 1,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 0,
+      "beomgyu": 1,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 0,
-      "s2_taehyun": 0,
+      "s2_taehyun": 1,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
       "s2_hueningkai": 0
@@ -124,10 +124,130 @@
         "card": "s2_soobin",
         "season": "s2",
         "at": 1797777940888
+      },
+      "ENG_RETRO_1": {
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "at": 1797809606192
+      },
+      "ENG_RETRO_2": {
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "at": 1797809606193
+      },
+      "ENG_RETRO_3": {
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "at": 1797809606194
+      },
+      "ENG_RETRO_4": {
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "at": 1797809606195
+      },
+      "ENG_RETRO_5": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797809606196
+      },
+      "ENG_RETRO_6": {
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "at": 1797809606197
       }
     },
-    "completedCount": 1,
+    "completedCount": 2,
     "history": [
+      {
+        "code": "ENG_RETRO_6",
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "grade": "SSR",
+        "total": 2,
+        "progress": 2,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797809606197
+      },
+      {
+        "code": "ENG_RETRO_5",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1797809606196
+      },
+      {
+        "code": "ENG_RETRO_4",
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "grade": "N+",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1797809606195
+      },
+      {
+        "code": "ENG_RETRO_3",
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "grade": "N+",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797809606194
+      },
+      {
+        "code": "ENG_RETRO_2",
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "grade": "N",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797809606193
+      },
+      {
+        "code": "ENG_RETRO_1",
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "grade": "N+",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797809606192
+      },
       {
         "code": "KR116",
         "member": "soobin",
@@ -1241,7 +1361,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 10
+      "streak": 1
     },
     "pref": {
       "quizDir": "en2ko",
@@ -1251,8 +1371,8 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 11,
-      "correct": 10
+      "answered": 122,
+      "correct": 121
     },
     "activeSession": {
       "updatedAt": 1797809494383,
@@ -1334,7 +1454,7 @@
         "total": 3
       }
     },
-    "updatedAt": 1797809496130
+    "updatedAt": 1797809606198
   },
   "listStars": {
     "v": 1,
