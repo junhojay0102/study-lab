@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:02:14.434Z",
+  "updated_at": "2026-12-20T14:02:17.649Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -276,12 +276,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 4701,
-    "bucket_seconds": 4701,
+    "total_seconds": 4706,
+    "bucket_seconds": 4706,
     "reset_seq": 0,
     "spent_seq": 0,
     "last_active": 1797775331898,
-    "updated_at": 1797775333628
+    "updated_at": 1797775336254
   },
   "study_lab": {
     "science": {
@@ -938,13 +938,13 @@
         "due": 1797817666918
       },
       "d24-20": {
-        "state": 3,
-        "S": 0.11417743865908404,
-        "D": 9.842818841986166,
-        "reps": 10,
+        "state": 2,
+        "S": 0.12424097589259807,
+        "D": 9.689315723069855,
+        "reps": 11,
         "lapses": 7,
-        "last": 1797774529115,
-        "due": 1797775129115
+        "last": 1797775335030,
+        "due": 1797818535030
       },
       "d24-21": {
         "state": 2,
@@ -1143,7 +1143,7 @@
       "correct": 0
     },
     "activeSession": {
-      "updatedAt": 1797775331996,
+      "updatedAt": 1797775335031,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -1222,8 +1222,8 @@
           "d23-18",
           "d24-06"
         ],
-        "idx": 6,
-        "correct": 1,
+        "idx": 7,
+        "correct": 2,
         "wrong": 5,
         "wrongIds": [
           "d24-22",
@@ -1232,7 +1232,7 @@
           "d24-21",
           "d24-28"
         ],
-        "total": 6
+        "total": 7
       }
     },
     "updatedAt": 1797775328787
