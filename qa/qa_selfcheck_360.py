@@ -171,6 +171,24 @@ def hide_checks(page, code, label, take_shot=None):
     if take_shot:
         shot(page, take_shot)
 
+def key_hidden_checks(page, code, label, expect_ai=False):
+    """Gemini 키가 있을 때: 자가 체크·모범 답안이 화면에도, DOM에도 전혀 없다."""
+    q = essay_card(page, code)
+    q.scroll_into_view_if_needed()
+    page.wait_for_timeout(120)
+    d = qdata(page, code)
+    inner = q.inner_text()
+    dom = page.content()
+    check("자가 체크" not in inner and "자가 체크" not in dom, f"{code}: {label} '자가 체크' 문구 화면·DOM에 없음")
+    check("모범 답안" not in inner and "모범 답안" not in dom, f"{code}: {label} '모범 답안' 문구 화면·DOM에 없음")
+    check(q.locator(".self-check").count() == 0 and q.locator('input[data-st-change="kor-self"]').count() == 0, f"{code}: {label} 자가 체크 영역·체크박스 없음")
+    check(q.locator(".model-details").count() == 0 and q.locator(".model-toggle").count() == 0 and q.locator(".model-body").count() == 0, f"{code}: {label} 모범 답안 토글·본문 DOM 없음")
+    check(d["modelAnswer"] not in dom and q.locator(".kw").count() == 0, f"{code}: {label} 모범 답안 본문·키워드 없음")
+    check(q.locator("#essay-" + code).count() == 1, f"{code}: {label} 답안 textarea 표시")
+    check(q.locator('[data-st-action="kor-grade"]').count() == 1, f"{code}: {label} AI 첨삭 버튼 유지")
+    if expect_ai:
+        check(q.locator(".ai-box.ok").count() == 1 and q.locator('[data-st-action="kor-grade"]').inner_text().strip() == "🔄 AI 다시 첨삭", f"{code}: {label} AI 첨삭 결과·🔄 다시 첨삭 버튼 표시")
+    return q, d
 srv = None
 if LIVE_URL:
     URL = LIVE_URL
@@ -361,7 +379,7 @@ with sync_playwright() as p:
     page2.locator('[data-study-open="korean"]').click()
     page2.wait_for_selector(".study-passage")
     page2.wait_for_timeout(200)
-    hidden_checks(page2, "KR104", "키 있음·첨삭 전")
+    key_hidden_checks(page2, "KR104", "키 있음·첨삭 전")
     q2 = essay_card(page2, "KR104")
     q2.locator("#essay-KR104").fill(essay_ans)
     page2.wait_for_timeout(120)
@@ -377,12 +395,10 @@ with sync_playwright() as p:
     check(page2.locator("#poca-root .poca-award").count() == 1, "AI 첨삭 통과 → 포카 조각 팝업 1회")
     dismiss_poca(page2)
     check(q2.locator('[data-st-action="kor-grade"]').inner_text().strip() == "🔄 AI 다시 첨삭", "AI 첨삭 뒤 버튼 라벨 '🔄 AI 다시 첨삭'")
-    hidden_checks(page2, "KR104", "AI 첨삭 뒤", expect_self=False)
+    key_hidden_checks(page2, "KR104", "AI 첨삭 뒤", expect_ai=True)
     q2.scroll_into_view_if_needed()
     page2.wait_for_timeout(150)
-    shot(page2, f"{TAG_PREFIX}_360x800_11_KR104_ai_grade_model_hidden.png")
-    reveal_checks(page2, "KR104", "AI 첨삭 뒤", take_shot=f"{TAG_PREFIX}_360x800_12_KR104_ai_grade_model_open.png")
-    hide_checks(page2, "KR104", "AI 첨삭 뒤")
+    shot(page2, f"{TAG_PREFIX}_360x800_11_KR104_ai_grade_hidewithkey.png")
     no_overflow(page2, "AI 첨삭 화면")
     check(len(errs2) == 0, f"콘솔/페이지 오류 0건 (ctx B) — {errs2[:3]}")
     ctx2.close()

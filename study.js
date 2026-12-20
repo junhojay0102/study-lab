@@ -58,7 +58,8 @@
     ask: null,                  // { code, loading, answer, error, questionText, model }
     korLoading: {},
     korError: {},
-    korModelOpen: {}            // 서술형 모범 답안 펼침(휘발성 · 저장/동기화 안 함 → 새로고침하면 다시 숨김)
+    korModelOpen: {},           // 서술형 모범 답안 펼침(휘발성 · 저장/동기화 안 함 → 새로고침하면 다시 숨김)
+    keySeen: ""                 // 마지막 렌더 시의 Gemini 키 보유 여부(키 변경 감지 → 즉시 재렌더)
   };
 
   function loadAll() {
@@ -122,6 +123,7 @@
     const sp = progressOf("science");
     const kp = progressOf("korean");
     const sci = sciData(), kor = korData();
+    const hasKey = !!geminiKey();
     return `<div class="study-home">
       <section class="subject-cards" aria-label="공부 모드 과목 선택">
         <button type="button" class="subject-card study-card sci" data-study-open="science">
@@ -144,7 +146,7 @@
             <div class="sp-bar"><div class="sp-fill" style="width:${kp.pct}%"></div></div>
             <div class="sp-text"><span>객관식 ${kp.choiceAns}/12 · 서술형 첨삭 ${kp.essays}/4</span><span>객관식 정답 ${kp.choiceOk}/12</span></div>
           </div>
-          <span class="sc-note">✍️ 서술형은 Gemini 키가 있으면 AI 첨삭, 없어도 채점 기준으로 자가 채점 · 모범 답안은 버튼으로 보기</span>
+          <span class="sc-note">${hasKey ? "✍️ 서술형은 Gemini AI 첨삭으로 채점 — 피드백·점수 확인 후 포카 조각까지" : "✍️ 서술형은 Gemini 키가 있으면 AI 첨삭, 없어도 채점 기준으로 자가 채점 · 모범 답안은 버튼으로 보기"}</span>
           <span class="sc-cta">📖 국어 비문학 공부 시작 →</span>
         </button>
       </section>
@@ -315,9 +317,16 @@
         <ul class="crit-list">${crit}</ul></div>`;
       return out;
     }
+    /* Gemini 키가 있으면 자가 체크 영역은 UI·DOM 모두에서 완전히 숨긴다(AI 첨삭 실패 시에도 재시도만 안내). */
+    if (hasKey) {
+      if (err) {
+        out += `<div class="ai-box err"><b>⚠️ AI 첨삭에 실패했어</b><br>${esc(err)}<br><span class="ai-muted">‘🔄 AI 다시 첨삭’을 눌러 다시 시도해 줘.</span></div>`;
+      }
+      return out;
+    }
     if (err) {
       out += `<div class="ai-box err"><b>⚠️ AI 첨삭에 실패했어</b><br>${esc(err)}<br><span class="ai-muted">아래 채점 기준을 직접 체크해서 자가 채점해 줘.</span></div>`;
-    } else if (!hasKey) {
+    } else {
       out += `<div class="ai-box note">🔑 Gemini 키가 없어서 자가 채점으로 진행해. 아래 채점 기준을 직접 체크해 줘. 모범 답안은 ‘👀 모범 답안 보기’ 버튼을 누르면 볼 수 있어. (키는 홈의 <b>AI 서술형 채점 키</b>나 <b>AI에게 더 물어보기</b>에서 저장할 수 있어)</div>`;
     }
     const met = (g && g.source === "self" && Array.isArray(g.met)) ? g.met : q.criteria.map(() => false);
@@ -374,7 +383,10 @@
     const loading = !!ST.korLoading[q.code];
     const err = ST.korError[q.code] || "";
     const hinted = !!ST.kor.hints[q.code];
-    const modelOpen = !!ST.korModelOpen[q.code];
+    const modelOpen = !hasKey && !!ST.korModelOpen[q.code];
+    const essayGuide = hasKey
+      ? "지문 속 구체적인 근거·사례를 들어 썼는지 AI가 채점해 줘."
+      : "지문 속 구체적인 근거·사례를 들어 썼는지 AI가 채점해 줘. 키가 없으면 채점 기준으로 자가 채점할 수 있어(모범 답안은 버튼으로 보기).";
     const aiBtnLabel = loading ? "🤖 AI 첨삭 중…" : (g && g.source === "ai" ? "🔄 AI 다시 첨삭" : "🤖 AI 첨삭 받기");
     return `<article class="q-item essay-item ${g ? "graded" : ""}" id="q-${q.code}" data-code="${q.code}">
       <div class="qi-head">
@@ -386,7 +398,7 @@
       </div>
       <h4 class="qi-stem">${q.stem}</h4>
       <textarea class="essay-input study-essay-input" id="essay-${q.code}" data-st-input="essay" data-code="${q.code}" rows="5" maxlength="600" placeholder="지문의 구체적인 근거·사례를 들어 2~3문장으로 써 봐." aria-label="${q.code} 서술형 답안">${esc(text)}</textarea>
-      <div class="essay-guide"><span id="essay-count-${q.code}">${text.trim().length}자</span> · 지문 속 구체적인 근거·사례를 들어 썼는지 AI가 채점해 줘. 키가 없으면 채점 기준으로 자가 채점할 수 있어(모범 답안은 버튼으로 보기).</div>
+      <div class="essay-guide"><span id="essay-count-${q.code}">${text.trim().length}자</span> · ${essayGuide}</div>
       <div class="qi-tools">
         <button type="button" class="btn small ghost ${hinted ? "on" : ""}" data-st-action="kor-hint" data-code="${q.code}">💡 1단계 힌트 ${hinted ? "숨기기" : "보기"}</button>
         <button type="button" class="btn small primary" data-st-action="kor-grade" data-code="${q.code}" ${loading ? "disabled" : ""}>${aiBtnLabel}</button>
@@ -395,12 +407,12 @@
       ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
       ${loading ? `<div class="ai-box loading">🤖 Gemini가 답안을 첨삭하고 있어… 잠시만 (보통 5~15초)</div>` : ""}
       ${(!loading) ? renderGradeBlock(q, g, hasKey, err) : ""}
-      <div class="model-details${modelOpen ? " open" : ""}">
+      ${!hasKey ? `<div class="model-details${modelOpen ? " open" : ""}">
         <button type="button" class="model-toggle" data-st-action="kor-model" data-code="${q.code}" aria-expanded="${modelOpen}" aria-controls="model-body-${q.code}">${modelOpen ? "🙈 모범 답안 가리기" : "👀 모범 답안 보기"}</button>
         <div class="model-body" id="model-body-${q.code}"${modelOpen ? "" : " hidden"}>${modelOpen ? `<div class="model-label">📝 모범 답안 · 핵심 키워드</div>
           <div class="model-answer">${esc(q.modelAnswer)}</div>
           <div class="kw-chips">${(q.keywords || []).map((k) => `<span class="kw">${esc(k)}</span>`).join("")}</div>` : ""}</div>
-      </div>
+      </div>` : ""}
     </article>`;
   }
 
@@ -476,8 +488,22 @@
 
   function renderKoreanView() {
     const app = document.getElementById("app");
+    const hasKey = !!geminiKey();
+    if (hasKey) ST.korModelOpen = {};   // 키가 있는 동안에는 모범 답안 펼침 상태를 남기지 않는다
+    ST.keySeen = geminiKey();
     app.className = "wrap study kor";
     app.innerHTML = koreanHTML();
+  }
+
+  /* Gemini 키가 저장·삭제되면(다른 탭 storage 이벤트 · 설정 저장 훅 · 탭 복귀) 국어 화면을 바로 다시 그린다. */
+  function refreshKey() {
+    if (ST.view !== "korean") return;
+    renderKoreanPreserve();
+  }
+  function maybeRefreshKey() {
+    if (ST.view !== "korean") return;
+    if (geminiKey() === ST.keySeen) return;
+    renderKoreanPreserve();
   }
 
   /* ── 공통 렌더 ── */
@@ -716,6 +742,7 @@
       savePref("c15_gemini_key", v);
       toast(`🔑 Gemini 키를 저장했어 · 끝 4자리 ${v.slice(-4)} (이 브라우저에만)`);
       if (ST.ask) renderAskModal();
+      if (ST.view === "korean") renderKoreanPreserve();
       return;
     }
 
@@ -807,6 +834,7 @@
     }
     if (action === "kor-grade") { gradeKoreanEssay(el.dataset.code); return; }
     if (action === "kor-model") {
+      if (geminiKey()) return;   // 키가 있으면 모범 답안 토글은 UI·DOM에 없다
       const code = el.dataset.code;
       if (ST.korModelOpen[code]) delete ST.korModelOpen[code]; else ST.korModelOpen[code] = true;
       renderKoreanPreserve(); return;
@@ -851,6 +879,7 @@
     const t = e.target;
     if (!t || !t.matches) return;
     if (t.matches('[data-st-change="kor-self"]')) {
+      if (geminiKey()) return;   // 키가 있으면 자가 체크는 UI·DOM에 없다
       const code = t.dataset.code;
       const ci = Number(t.dataset.ci);
       const found = findKorQuestion(code);
@@ -883,6 +912,11 @@
     document.addEventListener("input", onDocInput);
     document.addEventListener("change", onDocChange);
     document.addEventListener("keydown", onDocKey);
+    if (window.addEventListener) {
+      window.addEventListener("storage", function (e) { if (!e || e.key === "c15_gemini_key") maybeRefreshKey(); });
+      window.addEventListener("focus", maybeRefreshKey);
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) maybeRefreshKey(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
@@ -891,6 +925,7 @@
     renderHomeHTML: renderHomeHTML,
     open: open,
     progressOf: progressOf,
+    refreshKey: refreshKey,
     reload: function () {
       loadAll();
       if (ST.view === "science") renderScienceView();

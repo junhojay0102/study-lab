@@ -117,10 +117,13 @@
   /* ── 홈: AI 서술형 채점 키 패널 ── */
   function renderKeyPanelHTML() {
     const key = geminiKey();
+    const keyDesc = key
+      ? "국어 서술형 4문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 지금은 국어 서술형이 AI 첨삭으로 진행돼."
+      : "국어 서술형 4문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 키가 없어도 모범 답안·채점 기준으로 자가 채점할 수 있어.";
     return `<details class="key-panel" id="key-panel" ${keyPanelOpen ? "open" : ""}>
       <summary><span>🔑 AI 서술형 채점 키 (Gemini)</span><span class="kp-status ${key ? "ok" : ""}">${key ? `저장됨 · 끝 4자리 ${esc(key.slice(-4))}` : "없음 · 자가 채점 가능"}</span></summary>
       <div class="kp-body">
-        <p class="kp-desc">국어 서술형 4문항과 과학 ‘AI에게 더 물어보기’에 Gemini 키를 써. c15-printer와 같은 키(<code>c15_gemini_key</code>)를 이 브라우저에만 저장해. 키가 없어도 모범 답안·채점 기준으로 자가 채점할 수 있어.</p>
+        <p class="kp-desc">${keyDesc}</p>
         <div class="kp-row">
           <input type="password" id="gemini-key-input" placeholder="Gemini API 키 붙여넣기 (AI Studio 무료 키)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API 키">
           <button type="button" class="btn small primary" data-action="key-save">${key ? "바꾸기" : "저장"}</button>
@@ -235,6 +238,10 @@
     if (line) { line.textContent = text; line.className = "kp-status-line " + (kind || ""); }
   }
 
+  function notifyKeyChanged() {
+    try { if (window.StudyMode && typeof window.StudyMode.refreshKey === "function") window.StudyMode.refreshKey(); } catch { /* */ }
+  }
+
   function handleKeySave() {
     const inp = document.getElementById("gemini-key-input");
     const v = String((inp && inp.value) || "").trim();
@@ -244,12 +251,14 @@
     }
     savePref(GKEY, v);
     toast(`🔑 Gemini 키를 저장했어 · 끝 4자리 ${v.slice(-4)} (이 브라우저에만)`);
+    notifyKeyChanged();
     renderHome();
   }
 
   async function handleKeyDelete() {
     delPref(GKEY);
     toast("저장한 Gemini 키를 지웠어. 이제 자가 채점으로 진행돼.");
+    notifyKeyChanged();
     renderHome();
   }
 
@@ -271,6 +280,7 @@
       }
       savePref(GKEY, k);
       toast(`🔓 ${sourceLabel}에서 Gemini 키 ${k.slice(-4)}를 불러왔어`);
+      notifyKeyChanged();
       renderHome();
     } catch (e) {
       setKeyLine("불러오지 못했어: " + window.C15Keys.friendlyError(e), "err");
