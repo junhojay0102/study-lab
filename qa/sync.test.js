@@ -298,24 +298,27 @@ test("mergeDocs: 원격 문서 + 로컬 상태 통합 · 데이터 비교 idempo
   assert.strictEqual(Core.stableStringify(Core.dataOfDoc(again)), Core.stableStringify(Core.dataOfDoc(merged)), "idempotent data");
 });
 
-test("progress.json 이 유효한 스키마(v:1, updated_at, poca, time, study_lab, vocab)이고 보카가 리셋 상태인지", () => {
+test("progress.json 이 유효한 스키마(v:1, updated_at, poca, time, study_lab, vocab, listStars, reward)이고 normalizeDoc 라운드트립", () => {
   const p = path.join(__dirname, "..", "data", "progress.json");
   const doc = JSON.parse(fs.readFileSync(p, "utf8"));
-  ["v", "updated_at", "poca", "time", "study_lab", "vocab"].forEach((k) => assert.ok(k in doc, "missing " + k));
+  ["v", "updated_at", "poca", "time", "study_lab", "vocab", "listStars", "reward"].forEach((k) => assert.ok(k in doc, "missing " + k));
   assert.strictEqual(doc.v, 1);
-  assert.deepStrictEqual(doc.vocab.cards, {}, "보카 카드 리셋 상태");
-  assert.ok(typeof doc.vocab.resetAt === "number" && doc.vocab.resetAt > 0, "보카 초기화 tombstone(resetAt)");
   assert.ok(doc.time && typeof doc.time.total_seconds === "number" && doc.time.total_seconds >= 0, "공부 시간 보존");
+  assert.ok(typeof doc.vocab.resetAt === "number", "보카 resetAt 필드 보존");
   assert.strictEqual(Core.stableStringify(Core.dataOfDoc(Core.normalizeDoc(doc))), Core.stableStringify(Core.dataOfDoc(doc)), "normalizeDoc 라운드트립");
 });
 
-test("branch: 공개 읽기 URL(gh-pages)과 Contents API 대상 브랜치가 gh-pages 로 통일", () => {
-  assert.strictEqual(Core.CFG.branch, "gh-pages");
-  assert.strictEqual(Core.CFG.rawUrl, "https://junhojay0102.github.io/study-lab/data/progress.json", "APK 허용 호스트의 공개 URL 유지");
+test("branch: 공개 읽기·쓰기 모두 sync-data 브랜치(gh-pages Pages 배포와 분리)", () => {
+  assert.strictEqual(Core.CFG.branch, "sync-data");
+  assert.strictEqual(Core.CFG.apiUrl, "https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json", "APK 허용 호스트(api.github.com) Contents API");
   const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
-  assert.ok(a.indexOf('CFG.apiUrl + "?ref=" + encodeURIComponent(CFG.branch)') >= 0, "GET 에 ?ref=gh-pages");
-  assert.ok(/branch:\s*CFG\.branch/.test(a), "PUT 본문에 branch: gh-pages");
-  assert.ok(!/branch:\s*["']main["']/.test(a), "main 브랜치 하드코딩 없음");
+  assert.ok(a.indexOf('CFG.apiUrl + "?ref=" + encodeURIComponent(CFG.branch)') >= 0, "GET 에 ?ref=sync-data");
+  assert.ok(/branch:\s*CFG\.branch/.test(a), "PUT 본문에 branch: sync-data");
+  assert.ok(!/branch:\s*["'](gh-pages|main)["']/.test(a), "gh-pages/main 브랜치 하드코딩 없음");
+  assert.ok(!/https?:\/\/raw\.githubusercontent\.com/.test(a), "APK 미허용 raw.githubusercontent.com 미사용");
+  assert.ok(a.indexOf("junhojay0102.github.io/study-lab/data/progress.json") === -1, "Pages(gh-pages) progress.json URL 미사용");
+  assert.ok(/async function readRemote\(\)/.test(a) && /apiGet\(null\)/.test(a), "무인증 공개 읽기 폴백");
+  assert.ok(/cache:\s*"no-store"/.test(a), "cache: no-store");
 });
 
 test("sync.js 사본이 study-lab 과 english 에서 동일한지", () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """📖 함보카 암기 리스트 별표(hamboka.list.stars) 두 기기 동기화 QA
- - 로컬 정적 서버(부모 repos 폴더) + GitHub API/공개 progress.json 모의
+ - 로컬 정적 서버(부모 repos 폴더) + GitHub API(sync-data progress.json Contents API) 모의
  - 두 개의 독립 브라우저 컨텍스트(기기 A · 기기 B, 각자 localStorage + 토큰)
  - 시나리오: 별표 추가 → push → B pull 병합 → B 해제(tombstone) → push → A pull 병합
               → A resetProgress → 양쪽 기기 부활 없음 → 초기화 후 새 별표는 동기화
@@ -25,7 +25,7 @@ os.makedirs(OUT, exist_ok=True)
 PORT = 8124
 BASE = f"http://localhost:{PORT}"
 GITHUB_BASE = "https://junhojay0102.github.io"
-PROGRESS_URL = GITHUB_BASE + "/study-lab/data/progress.json"
+API_PROGRESS_URL = "https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json"
 TOKEN = "test-token-not-real-stars"
 
 results = []
@@ -153,10 +153,6 @@ def wait_for(fn, timeout=12, step=150, page=None):
 def open_device(browser, state, errs_out):
     ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2, is_mobile=True, has_touch=True, locale="ko-KR")
 
-    def raw_pull(route):
-        route.fulfill(status=200, content_type="application/json",
-                      headers={"access-control-allow-origin": "*"}, body=json.dumps(state["doc"]))
-
     def api_handler(route, request):
         url = request.url
         method = request.method
@@ -170,6 +166,7 @@ def open_device(browser, state, errs_out):
             return
         if "/contents/data/progress.json" in url and method == "GET":
             state["gets"] += 1
+            state["get_urls"].append(url)
             body = {"sha": state["sha"], "content": b64(json.dumps(state["doc"]))}
             route.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps(body))
             return
@@ -192,7 +189,6 @@ def open_device(browser, state, errs_out):
             return
         route.fulfill(status=404, content_type="application/json", headers=cors, body=json.dumps({"message": "not mocked"}))
 
-    ctx.route(PROGRESS_URL + "*", raw_pull)
     ctx.route("https://api.github.com/**", api_handler)
     ctx.add_init_script("try { localStorage.setItem('omr.v1.pat', '" + TOKEN + "'); } catch (e) {}")
     page = ctx.new_page()
@@ -258,7 +254,7 @@ def main():
     launch_kw = {"args": ["--no-sandbox"], "env": env}
     if os.path.isfile(exe):
         launch_kw["executable_path"] = exe
-    state = {"doc": seed_doc(), "sha": "sha0", "puts": [], "gets": 0, "put_count": 0, "put_branches": [], "actor": "?"}
+    state = {"doc": seed_doc(), "sha": "sha0", "puts": [], "gets": 0, "put_count": 0, "put_branches": [], "get_urls": [], "actor": "?"}
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch(**launch_kw)
@@ -430,7 +426,8 @@ def run_checks(browser, state):
     check("최종 원격: 스키마 키 유지(v·updated_at·poca·time·study_lab·vocab·listStars)",
           all(k in final for k in ["v", "updated_at", "poca", "time", "study_lab", "vocab", "listStars"]), list(final.keys()))
     check("최종 원격: 토큰/테스트 문자열 미노출", TOKEN not in json.dumps(final))
-    check("PUT 은 모두 gh-pages 브랜치 대상", state["put_branches"] and all(b == "gh-pages" for b in state["put_branches"]), state["put_branches"])
+    check("GET 은 모두 sync-data 브랜치 대상(Contents API)", state["get_urls"] and all("ref=sync-data" in u for u in state["get_urls"]), state["get_urls"][:3])
+    check("PUT 은 모두 sync-data 브랜치 대상", state["put_branches"] and all(b == "sync-data" for b in state["put_branches"]), state["put_branches"])
     check("원격 push 횟수 4회 이상(추가·해제·초기화·초기화 후 추가)", len(state["puts"]) >= 4, len(state["puts"]))
     check("초기화 전후로 별표 외 원격 데이터 변동 없음(poca·time·reward·study_lab 내용 동일)",
           final["poca"]["history"][0]["code"] == "SC101" and

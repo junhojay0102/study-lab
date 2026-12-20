@@ -51,6 +51,25 @@ def b64(s):
     return base64.b64encode(s.encode("utf-8")).decode("ascii")
 
 
+API_PROGRESS = "https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json*"
+
+
+def api_progress_route(doc):
+    """sync-data 브랜치 progress.json 공개 읽기(Contents API GET ?ref=sync-data) 모의 — 무인증 요청도 200."""
+    cors = {
+        "access-control-allow-origin": "*",
+        "access-control-allow-headers": "*",
+        "access-control-allow-methods": "GET,PUT,OPTIONS",
+    }
+    def handler(route):
+        if route.request.method == "OPTIONS":
+            route.fulfill(status=204, headers=cors, body="")
+            return
+        route.fulfill(status=200, content_type="application/json", headers=cors,
+                      body=json.dumps({"sha": "mocksha", "content": b64(json.dumps(doc))}))
+    return handler
+
+
 def mock_remote_doc():
     return {
         "v": 1,
@@ -122,7 +141,7 @@ def run_checks(browser):
             # ── 1. english hub 360px ──
             ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
             progress = {"doc": mock_remote_doc()}
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(progress["doc"])))
+            ctx.route(API_PROGRESS, api_progress_route(progress["doc"]))
             page = ctx.new_page()
             errs = attach_error_collectors(page)
             resp = page.goto(BASE + "/english/", wait_until="networkidle")
@@ -139,7 +158,7 @@ def run_checks(browser):
 
             # ── 2. english/vocab.html 360px + assets 0 404 ──
             ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(mock_remote_doc())))
+            ctx.route(API_PROGRESS, api_progress_route(mock_remote_doc()))
             page = ctx.new_page()
             errs = attach_error_collectors(page)
             resp = page.goto(BASE + "/english/vocab.html", wait_until="networkidle")
@@ -169,7 +188,7 @@ def run_checks(browser):
 
             # ── 3. study-lab: public pull (no token) + applied hook + 360px ──
             ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(mock_remote_doc())))
+            ctx.route(API_PROGRESS, api_progress_route(mock_remote_doc()))
             page = ctx.new_page()
             errs = attach_error_collectors(page)
             resp = page.goto(BASE + "/study-lab/", wait_until="networkidle")
@@ -204,6 +223,9 @@ def run_checks(browser):
             def api_handler(route, request):
                 url = request.url
                 method = request.method
+                if method == "OPTIONS":
+                    route.fulfill(status=204, headers={"access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,PUT,OPTIONS"}, body="")
+                    return
                 hdr = request.headers
                 state["auth_headers"].append(hdr.get("authorization", ""))
                 if "/contents/data/progress.json" in url and method == "GET":
@@ -240,7 +262,6 @@ def run_checks(browser):
                 route.fulfill(status=404, content_type="application/json", body=json.dumps({"message": "not mocked"}))
 
             ctx = browser.new_context(viewport={"width": 360, "height": 780}, device_scale_factor=2)
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: (state["pull_urls"].append(route.request.url), route.fulfill(status=200, content_type="application/json", body=json.dumps(state["doc"]))))
             ctx.route("https://api.github.com/**", api_handler)
             ctx.add_init_script("try { localStorage.setItem('omr.v1.pat', 'test-token-not-real'); } catch (e) {}")
             page = ctx.new_page()
@@ -272,9 +293,9 @@ def run_checks(browser):
                 check("final doc body has schema keys", all(k in final for k in ["v", "updated_at", "poca", "time", "study_lab", "vocab"]))
                 check("final doc no token leaked", "test-token-not-real" not in json.dumps(final))
             check("Authorization header was Bearer <token>", any(h.startswith("Bearer ") for h in state["auth_headers"]))
-            check("Contents API GET uses ref=gh-pages", state["get_urls"] and all("ref=gh-pages" in u for u in state["get_urls"]), state["get_urls"][:3])
-            check("Contents API PUT body targets branch gh-pages", state["put_branches"] and all(b == "gh-pages" for b in state["put_branches"]), state["put_branches"])
-            check("public pull URL stays junhojay0102.github.io/study-lab/data/progress.json", state["pull_urls"] and all(u.split("?")[0] == GITHUB_BASE + "/study-lab/data/progress.json" for u in state["pull_urls"]), state["pull_urls"][:3])
+            check("Contents API GET uses ref=sync-data", state["get_urls"] and all("ref=sync-data" in u for u in state["get_urls"]), state["get_urls"][:3])
+            check("Contents API PUT body targets branch sync-data", state["put_branches"] and all(b == "sync-data" for b in state["put_branches"]), state["put_branches"])
+            check("pull reads api.github.com Contents API (no Pages progress.json URL)", state["get_urls"] and all(u.startswith("https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json?ref=sync-data") for u in state["get_urls"]), state["get_urls"][:3])
             page.wait_for_function("() => /동기화됨/.test(document.getElementById('progressSyncChip').textContent)", timeout=5000)
             check("chip shows ☁ 동기화됨 after push", True)
             check("localStorage merged SC103 after 409 retry", page.evaluate("() => JSON.parse(localStorage.getItem('study_lab_study_science_v1')||'{}').answers.SC103") == 4)
@@ -304,7 +325,7 @@ def run_checks(browser):
 
             ctx = browser.new_context(viewport={"width": 360, "height": 780})
             ctx.route(GITHUB_BASE + "/english/**", fulfill_local)
-            ctx.route(GITHUB_BASE + "/study-lab/data/progress.json*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(mock_remote_doc())))
+            ctx.route("https://api.github.com/**", api_progress_route(mock_remote_doc()))
             page = ctx.new_page()
             page.goto(BASE + "/omr/english.html", wait_until="commit")
             page.wait_for_timeout(1200)

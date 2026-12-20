@@ -118,16 +118,17 @@
 | `qa/test_poca_v2_logic.py` | 포카 v2 단위 로직(quickjs) — 시즌 1·2 추첨·확률 경계·시즌 70/30·50/50, v1 마이그레이션, 중복→스페셜 업그레이드/교환, 보상 카운터 분리, omr `VocabCore.Poca` 교차 호환 |
 | `qa/test_poca_v2_study_hooks.py` | study.js ↔ Poca 통합 — 과학·국어 정답 지급, S2 조각·완성·여분 중복·재지급 차단 |
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
-| `sync.js` | ☁ GitHub 실시간 진척도 동기화 — 공개 읽기 `data/progress.json` + Contents API PUT(토큰 `omr.v1.pat`, OMR·english 공통) · 포카·시간·국어/과학·함보카 FSRS·암기 리스트 별표(`listStars`) 병합 · 상태 칩/토큰 모달 · `english/sync.js` 와 동일 사본 |
-| `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab, listStars }` (HTTPS 공개 읽기, 토큰 있으면 자동 PUT) |
+| `sync.js` | ☁ GitHub 실시간 진척도 동기화 — 데이터 브랜치 `sync-data` 의 `data/progress.json` 을 Contents API 로 공개 읽기(`GET …?ref=sync-data`, 무인증 60회/시·토큰 시 5000회/시) + Contents API PUT(`branch: "sync-data"`, 토큰 `omr.v1.pat`, OMR·english 공통) · 포카·시간·국어/과학·함보카 FSRS·암기 리스트 별표(`listStars`) 병합 · 상태 칩/토큰 모달 · `english/sync.js` 와 동일 사본 |
+| `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab, listStars, reward }` (데이터 브랜치 `sync-data` 가 원본, 토큰 있으면 자동 PUT) |
 | `qa/sync.test.js` | `sync.js` 병합 로직 Node 단위 테스트 |
 | `qa/qa_sync.py` | 360px + 동기화 QA (로컬 서버 + GitHub API 모의: 공개 pull · 토큰 auto-push · 409 재시도 · OMR 리다이렉트) |
 | `qa/qa_stars_sync.py` | 📖 별표(`hamboka.list.stars`) 두 기기 동기화 QA — 추가→push→pull · 해제 tombstone · `resetProgress` 초기화 후 부활 없음 · 포카/시간/보상 무손상 · 오류 0 |
 
 ## ☁ 진척도 동기화 — `sync.js` · `data/progress.json`
 
-- 읽기(토큰 불필요): <https://junhojay0102.github.io/study-lab/data/progress.json> — 페이지 로드·탭 복귀(`visibilitychange`) 때 `cache:'no-store'` 로 읽어·병합한다.
-- 쓰기(토큰 있을 때): GitHub Contents API `PUT /repos/junhojay0102/study-lab/contents/data/progress.json` — 로컬 변경을 1초 폴링으로 감지 → 1.5초 디바운스 → 원격 `sha` 로 PUT. `409 Conflict` 면 원격을 다시 읽고 재병합해 1회 재시도.
+- **데이터 브랜치 `sync-data`** — 진행 데이터 전용 고아(orphan) 브랜치(`data/progress.json` 만 포함). Pages 배포 브랜치 `gh-pages` 에는 sync 커밋이 더 이상 쌓이지 않아 Pages 빌드 취소(취소된 `pages build and deployment`)가 사라진다. `gh-pages` 의 `data/progress.json` 은 이관 시점 스냅샷으로 그대로 남겨 둔다(오라클 `/study/reward` 의 `github-check` 가 아직 `https://junhojay0102.github.io/study-lab/data/progress.json` 을 읽는다 — 새 데이터는 `sync-data` 에만 쌓인다).
+- 읽기(토큰 불필요, 있으면 인증으로 5000회/시) — GitHub Contents API <https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json?ref=sync-data> (응답 JSON `content` base64 디코딩 · `cache:'no-store'` · `Accept: application/vnd.github+json`). `api.github.com` 은 학습지원.apk `RESOURCE_HOSTS` 허용, `raw.githubusercontent.com` 은 차단이라 쓰지 않는다. 토큰이 401/403/404 면 토큰 없이 다시 읽는다. 페이지 로드·탭 복귀(`visibilitychange`) 때 읽어·병합한다.
+- 쓰기(토큰 있을 때): GitHub Contents API `PUT /repos/junhojay0102/study-lab/contents/data/progress.json` (`branch: "sync-data"`) — 로컬 변경을 1초 폴링으로 감지 → 1.5초 디바운스 → 원격 `sha` 로 PUT. `409 Conflict` 면 원격을 다시 읽고 재병합해 1회 재시도.
 - 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
 - 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음). 진행도는 유실되지 않는다.
 - 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py` · `python3 qa/qa_stars_sync.py`
