@@ -670,14 +670,26 @@
     if (!r) { r = document.createElement("div"); r.id = "poca-root"; document.body.appendChild(r); }
     return r;
   }
+  /* 모달(내부 스크롤)이 열려 있는 동안 문서 스크롤을 2px 유지 — Android WebView 당겨서 새로고침 차단.
+   * app.js 의 StudyLab.holdScroll/releaseScroll (없으면 무시). */
+  function setModalScrollHold(on) {
+    try {
+      const lab = window.StudyLab;
+      if (!lab) return;
+      if (on && typeof lab.holdScroll === "function") lab.holdScroll("poca");
+      if (!on && typeof lab.releaseScroll === "function") lab.releaseScroll("poca");
+    } catch (e) { /* */ }
+  }
   function renderLayer() {
     const root = ensureRoot();
-    if (!layer) { root.innerHTML = ""; return; }
+    if (!layer) { root.innerHTML = ""; setModalScrollHold(false); return; }
     const st = state();
     if (layer === "binder") root.innerHTML = binderHTML(st);
     else if (layer === "zoom") { const c = cardById(zoomId); root.innerHTML = c ? zoomHTML(st, c) : ""; }
     else if (layer === "exchange") root.innerHTML = exchangeModalHTML(st);
     else if (layer === "award") root.innerHTML = awardRes ? awardHTML(awardRes) : "";
+    if (root.querySelector(".modal-overlay")) setModalScrollHold(true);
+    else setModalScrollHold(false);
   }
   function focusClose() {
     try {

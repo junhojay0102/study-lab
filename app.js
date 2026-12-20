@@ -312,7 +312,41 @@
     if (app && /\bhome\b/.test(app.className || "")) renderHome();
   });
 
+  /* ── Android WebView 당겨서 새로고침(SwipeRefreshLayout) 대응 ──
+   * SwipeRefreshLayout 은 WebView.canScrollVertically(-1) 이 false 일 때(=문서가 맨 위일 때)
+   * 아래로 쓸어내리는 제스처를 가로채 webView.reload() 를 부른다. 이 값은 문서(root scroller)의
+   * 스크롤 오프셋만 보므로, 모달처럼 내부 div(overflow-y:auto)만 스크롤되는 화면에서는
+   * 문서가 0 인 동안 모달을 위로 올리려는 드래그가 새로고침으로 먹힌다(2026-12-20 제보).
+   * → 모달이 열려 있는 동안 문서를 2px 내려 둔 채 유지해 canScrollVertically(-1)=true 로 만들고,
+   *   닫을 때 원래 스크롤 위치로 되돌린다. 모달 경계의 스크롤 전파는 CSS overscroll-behavior-y 로 차단. */
+  const scrollHoldTokens = new Set();
+  let scrollHoldY = 0;
+  function holdScroll(token) {
+    const t = token || "modal";
+    if (scrollHoldTokens.has(t)) return;
+    if (scrollHoldTokens.size === 0) {
+      const se = document.scrollingElement || document.documentElement;
+      scrollHoldY = Math.max(0, Math.round(window.scrollY || se.scrollTop || 0));
+      document.documentElement.classList.add("modal-scroll-hold");
+      if ((window.scrollY || 0) < 2) window.scrollTo(0, 2);
+    }
+    scrollHoldTokens.add(t);
+  }
+  function releaseScroll(token) {
+    const t = token || "modal";
+    if (!scrollHoldTokens.has(t)) return;
+    scrollHoldTokens.delete(t);
+    if (scrollHoldTokens.size > 0) return;
+    const y = scrollHoldY;
+    scrollHoldY = 0;
+    document.documentElement.classList.remove("modal-scroll-hold");
+    window.scrollTo(0, y);
+  }
+
   window.StudyLab = {
+    holdScroll: holdScroll,
+    releaseScroll: releaseScroll,
+    isHoldingScroll: function () { return scrollHoldTokens.size > 0; },
     goHome: function () {
       renderHome();
       window.scrollTo(0, 0);

@@ -546,10 +546,22 @@
     </div>`;
   }
 
+  /* AI 모달도 내부 스크롤(.ask-modal overflow-y:auto) → 열려 있는 동안 문서 스크롤 2px 유지
+   * (Android WebView SwipeRefreshLayout 당겨서 새로고침 차단 · app.js StudyLab.holdScroll) */
+  function setAskScrollHold(on) {
+    try {
+      const lab = window.StudyLab;
+      if (!lab) return;
+      if (on && typeof lab.holdScroll === "function") lab.holdScroll("ask");
+      if (!on && typeof lab.releaseScroll === "function") lab.releaseScroll("ask");
+    } catch (e) { /* */ }
+  }
+
   function renderAskModal() {
     const root = document.getElementById("modal-root");
     if (!root) return;
     root.innerHTML = askModalHTML();
+    setAskScrollHold(!!root.querySelector(".ask-modal"));
     const ta = document.getElementById("ask-input");
     if (ta && ST.ask && !ST.ask.loading) {
       try { ta.focus(); } catch { /* */ }
@@ -560,6 +572,7 @@
     ST.ask = null;
     const root = document.getElementById("modal-root");
     if (root) root.innerHTML = "";
+    setAskScrollHold(false);
   }
 
   async function sendAsk() {
