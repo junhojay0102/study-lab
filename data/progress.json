@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:48:21.103Z",
+  "updated_at": "2026-12-20T13:48:24.396Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -276,12 +276,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 4563,
-    "bucket_seconds": 4563,
+    "total_seconds": 4568,
+    "bucket_seconds": 4568,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797774498310,
-    "updated_at": 1797774499049
+    "last_active": 1797774501676,
+    "updated_at": 1797774504048
   },
   "study_lab": {
     "science": {
@@ -1136,7 +1136,7 @@
       "clozeInput": "mc",
       "caseInsensitive": true,
       "typo": false,
-      "flashShowEx": false
+      "flashShowEx": true
     },
     "stats": {
       "answered": 0,
