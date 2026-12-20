@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:17:40.970Z",
+  "updated_at": "2026-12-20T14:17:42.282Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -336,12 +336,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 5489,
-    "bucket_seconds": 5489,
+    "total_seconds": 5494,
+    "bucket_seconds": 5494,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797776255950,
-    "updated_at": 1797776256253
+    "last_active": 1797776261050,
+    "updated_at": 1797776261269
   },
   "study_lab": {
     "science": {
@@ -468,7 +468,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797776258960
+      "korean": 1797776260271
     }
   },
   "vocab": {
@@ -1216,10 +1216,6 @@
     "stats": {
       "answered": 0,
       "correct": 0
-    },
-    "activeSession": {
-      "updatedAt": 0,
-      "data": null
     },
     "updatedAt": 1797775976467
   },
