@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:25:39.807Z",
+  "updated_at": "2026-12-20T14:26:57.174Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -1220,7 +1220,7 @@
       "correct": 0
     },
     "activeSession": {
-      "updatedAt": 1797776738544,
+      "updatedAt": 1797776814657,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -1297,7 +1297,7 @@
         "total": 24
       }
     },
-    "updatedAt": 1797776709200
+    "updatedAt": 1797776815199
   },
   "listStars": {
     "v": 1,
