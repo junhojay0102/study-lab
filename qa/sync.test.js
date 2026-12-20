@@ -321,10 +321,14 @@ test("branch: 공개 읽기·쓰기 모두 sync-data 브랜치(gh-pages Pages �
   assert.ok(/cache:\s*"no-store"/.test(a), "cache: no-store");
 });
 
-test("sync.js 사본이 study-lab 과 english 에서 동일한지", () => {
+test("sync.js 사본이 study-lab 과 english 에서 동일한지 (칩 위치 CSS 만 문서화된 의도적 차이)", () => {
+  const norm = (s) => s
+    .replace(/\/\* 동기화 상태 칩[\s\S]*?\*\//, "/* chip */")
+    .replace(/^.*'\.psync-chip\{position:fixed[^\n]*\n/gm, "")
+    .replace(/^.*'html\.psync-in-app \.psync-chip\{[^\n]*\n/gm, "");
   const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
   const eng = path.join(__dirname, "..", "..", "english", "sync.js");
-  if (fs.existsSync(eng)) assert.strictEqual(a, fs.readFileSync(eng, "utf8"), "sync.js copies identical");
+  if (fs.existsSync(eng)) assert.strictEqual(norm(a), norm(fs.readFileSync(eng, "utf8")), "sync.js copies identical except chip position CSS");
 });
 
 test("비밀값 없음: sync.js 에 토큰/hardcoded secret 없음", () => {
@@ -458,6 +462,27 @@ test("stars: mergeDocs 왕복 · dataOfDoc 에 listStars 포함 · 다른 필드
   assert.strictEqual(Core.stableStringify(Core.dataOfDoc(round)), Core.stableStringify(Core.dataOfDoc(merged)), "listStars round-trip");
   // dataOfLocal 도 listStars 포함
   assert.deepStrictEqual(Core.starsActiveIds(Core.dataOfLocal(local).listStars), { w901: 1 });
+});
+
+test("timeout: 요청 타임아웃 15초 · 자동 재시도 5→10초 · timeFlushMs 45000 유지", () => {
+  assert.strictEqual(Core.CFG.requestTimeoutMs, 15000);
+  assert.strictEqual(Core.CFG.retryBaseMs, 5000);
+  assert.strictEqual(Core.CFG.retryMaxMs, 10000);
+  assert.strictEqual(Core.CFG.timeFlushMs, 45000);
+  const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
+  assert.ok(/async function fetchWithTimeout\(url, options, timeoutMs\)/.test(a), "fetchWithTimeout helper");
+  assert.ok(/new AbortController\(\)/.test(a), "AbortController 사용");
+  assert.ok(a.indexOf("네트워크 응답 시간 초과 (") >= 0 && a.indexOf("초) — 잠시 후 다시 시도해요") >= 0, "친절한 타임아웃 메시지");
+  assert.ok(/await fetchWithTimeout\(CFG\.apiUrl \+ "\?ref="/.test(a), "apiGet 이 fetchWithTimeout 사용");
+  assert.ok(/await fetchWithTimeout\(CFG\.apiUrl, \{/.test(a), "apiPut 이 fetchWithTimeout 사용");
+  assert.ok(/await fetchWithTimeout\(CFG\.repoApiUrl/.test(a), "saveToken 확인 요청도 fetchWithTimeout 사용");
+  assert.strictEqual((a.match(/await fetch\(/g) || []).length, 1, "타임아웃 없는 raw fetch 는 fetchWithTimeout 내부 1곳뿐");
+  assert.ok(/finally \{ S\.pushing = false; \}/.test(a), "finally 에서 S.pushing 해제");
+  assert.ok(/finally \{ S\.pulling = false; \}/.test(a), "finally 에서 S.pulling 해제");
+  assert.ok(/function scheduleRetry\(\)/.test(a) && /pushNow\(\{ silent: !S\.dirty, background: true \}\)/.test(a), "자동 재시도는 오류 배지 유지(background pushNow)");
+  assert.ok(/if \(transient\) scheduleRetry\(\); else scheduleTimeFlush\(\)/.test(a) && /if \(transient\) scheduleRetry\(\);\n/.test(a), "시간 초과/네트워크 오류만 자동 재시도");
+  assert.ok(/isTransientError/.test(a), "transient 오류 판별");
+  assert.ok(/S\.retryCount = 0;\n      clearRetry\(\);/.test(a), "성공 시 재시도 백오프 초기화");
 });
 
 console.log(passed + " tests passed");

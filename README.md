@@ -131,6 +131,7 @@
 - 읽기(토큰 불필요, 있으면 인증으로 5000회/시) — GitHub Contents API <https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json?ref=sync-data> (응답 JSON `content` base64 디코딩 · `cache:'no-store'` · `Accept: application/vnd.github+json`). `api.github.com` 은 학습지원.apk `RESOURCE_HOSTS` 허용, `raw.githubusercontent.com` 은 차단이라 쓰지 않는다. 토큰이 401/403/404 면 토큰 없이 다시 읽는다. 페이지 로드·탭 복귀(`visibilitychange`) 때 읽어·병합한다.
 - 쓰기(토큰 있을 때): GitHub Contents API `PUT /repos/junhojay0102/study-lab/contents/data/progress.json` (`branch: "sync-data"`) — 로컬 변경을 1초 폴링으로 감지 → 1.5초 디바운스 → 원격 `sha` 로 PUT. `409 Conflict` 면 원격을 다시 읽고 재병합해 1회 재시도.
 - 공부 시간 타이머 틱 분리(2026-12-20): `study_lab_time_v1` 에서 `total_seconds`·`bucket_seconds`·`last_active`·`updated_at` 만 바뀐 경우(공부 중 타이머 틱)는 배지 `⏳ 저장 중`·1.5초 디바운스 타이머를 건드리지 않고 `timeFlushMs = 45000`(45초) 주기 플래시 하나에 묶어 조용히 PUT(이미 도는 타이머는 리셋 안 함). `reset_seq`·`spent_seq`·다른 키 변경은 중요 변경으로 `⏳ 저장 중` → 1.5초 뒤 PUT. `pull()` 병합 차이가 타이머 틱뿐이어도 배지 유지, `visibilitychange` hidden·`pagehide` 때 `dirty || timeDirty` 면 즉시 `pushNow()`.
+- 요청 타임아웃·자동 재시도(2026-12-20): 모든 GitHub 요청(GET·PUT·토큰 확인)을 `fetchWithTimeout`(AbortController, `requestTimeoutMs = 15000`)으로 감싸 연결이 멈춰도 15초 뒤 `네트워크 응답 시간 초과 (15초) — 잠시 후 다시 시도해요` 로 끝낸다. `pushNow()` 의 `finally { S.pushing = false; }` 로 배지가 `⏳ 저장 중` 에 고정되지 않고 `⚠️ 동기화 오류` 로 전환되며, 시간 초과·네트워크 오류(5xx/429 포함)면 5초 → 10초 간격 자동 재시도(`scheduleRetry`, 오류 배지 유지)로 회복 뒤 `☁ 동기화됨` 으로 복구한다.
 - 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
 - 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음). 진행도는 유실되지 않는다.
 - 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py` · `python3 qa/qa_stars_sync.py`
@@ -182,6 +183,18 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
   - **하단 탭 바 여백**: 학습지원.apk 하단 5탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)가 웹뷰 위에 겹쳐 있어, 맨 아래 버튼이 가려졌습니다. 모달 스크롤 영역(`.poca-binder`·`.poca-exchange`·`.ask-modal`) `padding-bottom: var(--modal-bottom-clear)` = `calc(124px + env(safe-area-inset-bottom))` → 맨 아래까지 스크롤하면 초록색 `닫기` 버튼이 탭 바(솟은 해설 원 포함) 위로 여유 있게 올라옴(실측 136px).
 - 남는 한계(웹으로 못 막음): 모달이 아닌 일반 페이지에서 문서가 진짜 맨 위(scrollY=0)일 때의 당겨서 새로고침은 앱 고유 기능 그대로. 다른 탭(C15·OMR·해설·영어)의 내부 스크롤 영역은 각 앱에서 같은 처리가 필요하며, 웹만으로 전 구간을 확실히 막으려면 APK `SwipeRefreshLayout.setOnChildScrollUpCallback` + JS 브리지가 필요하다.
 - 스크롤되지 않는 하단 정렬 모달(조각 팝업 `.poca-award`·확대 `.poca-zoom`·`openConfirm`)은 아직 탭 바 위로 올리지 않았다(이번 제보는 스크롤 모달의 맨 아래 버튼). 실기기에서 가려지면 같은 `--modal-bottom-clear` 방식으로 올리면 된다.
+
+### 🩹 요청 타임아웃·자동 재시도 — `⏳ 저장 중` 영구 고정 수정 (2026-12-20)
+
+- 증상: 함보카로 카드를 풀던 중(14/50, Wi-Fi 연결) 배지가 **`⏳ 저장 중`** 에 영구히 고정. `sync-data` 커밋이 `12:40:25Z`~`12:41:04Z` 7개 뒤 3분 넘게 끊김.
+- 원인: `apiGet`·`apiPut` 이 `fetch()` 를 **타임아웃 없이** 호출 — Wi-Fi 가 흔들리거나 연결이 멈추면 fetch 가 영원히 pending 으로 남아 `S.pushing` 이 풀리지 않았다. 이후 1초 폴링이 카드 변경을 감지할 때마다 `schedulePush()` → `⏳ 저장 중` + 타이머 재예약을 반복해 배지가 저장 중에 붙박임(재시도 PUT 은 `S.pushing` 가드에 막혀 나가지 못함).
+- 수정(`sync.js`, english 사본 동일):
+  - `fetchWithTimeout(url, options, timeoutMs)` — AbortController 로 15초(`CFG.requestTimeoutMs`) 제한, 응답 본문(`res.text()`)까지 같은 타이머로 끊는다. 시간 초과 `네트워크 응답 시간 초과 (15초) — 잠시 후 다시 시도해요`, 단절 `네트워크 연결 오류 — 인터넷 연결을 확인해 주세요`.
+  - `apiGet`·`apiPut`·`saveToken` 확인 요청 모두 `fetchWithTimeout` 사용. `finally { S.pushing = false; }`·`finally { S.pulling = false; }` 로 어떤 오류에도 대기 플래그는 항상 해제.
+  - 시간 초과·네트워크 오류(5xx·429 포함)면 `scheduleRetry()` — `⚠️ 동기화 오류` 배지는 유지한 채 5초 → 10초 간격으로 조용히 재시도(`pushNow({background:true})` 또는 `pull()`), 성공하면 `☁ 동기화됨` 으로 복구하고 밀린 변경을 함께 저장. `pull()` 실패도 같은 재시도로 회복.
+  - `getStatus()` 에 `pushing`·`pulling`·`retrying` 추가(기존 필드 유지). `timeFlushMs: 45000`·`sync-data`·`data/progress.json` 형식은 그대로.
+  - 캐시 버스터 `sync.js?v=20261220-timeoutfix`.
+- 검증: 360×800 로컬/라이브(API 모의 200/409/무한 대기, `sync-data` 무수정) — 정상 저장 ⏳→PUT 1회→☁ · K.time 1초 틱 ×5 ⏳ 0회·PUT 0회 · 응답 없는 GET/PUT 저장은 ~15.1초 뒤 `S.pushing=false`·`⚠️ 동기화 오류` → 회복 뒤 ~5초 자동 재시도로 `☁ 동기화됨`·변경분 저장 · 응답 없는 `pull()` 도 ~15초 뒤 `S.pulling=false`·오류 → 자동 재시도로 복귀 · 빠른 변경 4회(2초 간격)+느린 PUT(3초) PUT 2~3회·정착 후 추가 PUT 0회 · 콘솔 오류 0. 스크린샷 `downloads/sync-timeoutfix-qa/`.
 
 ### 🩹 공부 타이머 틱 분리 — `⏳ 저장 중` 붙박이 해결 (2026-12-20)
 
