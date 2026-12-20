@@ -181,6 +181,14 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 
 ## 360px QA (Playwright)
 
+### 🏷️ 포카 바인더 보상 카운터 '영어' 라벨·`ENG_RETRO` 집계 (2026-12-21)
+
+- 요청(사용자 2026-12-21): "영어 보너스 말고 그냥 영어로 이름 변경하고 영어 6개 넣어줘".
+- `poca.js`: `rewardCounts()` 의 영어 판별 정규식을 `/^ENG_(STREAK|RETRO)_\d+$/` 로 확장 — `ENG_RETRO_1`~`6`(영어 복습 보상 6개)까지 영어로 집계하고 `국어·과학`(SC·KR)과 분리. 바인더 보상 문항 표시 `영어 보너스 n개` → `영어 n개`(실제 화면 `국어·과학 16/62 · 영어 6개`), 홈 진입 카드 요약 `영어 +n` → `영어 n개`.
+- `index.html`: 캐시 버스터 `poca.js?v=20261221-englabel`(나머지 `style.css`·`study-korean.js`·`gemini.js`·`app.js`·`study.js` `?v=20261220-kr2` · `sync.js?v=20261220-resume` 유지). `sync-data` 브랜치·`data/progress.json` 무수정. kr2(930bf13/ceef266)·imefix(0f81c1c/c392a2e)·hidewithkey(06618c8/c51931b)·selfcheckhide(99e938e)·modalclear(4b07ebb) 유지.
+- `qa/qa_englabel_360.py` 추가(360×800, `api.github.com` 스텁, `awardedQuestions` = `KR101`~`KR116` + `ENG_RETRO_1`~`6`): 홈·바인더 `국어·과학 16/62 · 영어 6개` · `국어·과학 22`·`영어 보너스` 부재 · `rewardCounts()` 경계(ENG_STREAK/ENG_RETRO→영어, ENG_OTHER/SC→국어·과학) · 캐시 버스터·기존 수정 코드 보존 · 가로 넘침 0 · 콘솔 오류 0. `qa/test_poca_v2_logic.py`·`qa/qa_poca_360.py` 기대값 갱신.
+- 검증: 로컬 25/25 PASS · 라이브(`https://junhojay0102.github.io/study-lab/`, 커밋 `20fb19e`, Pages `built`) 25/25 PASS. 스크린샷 `downloads/study-lab-englabel-qa/study-lab-englabel-binder-360.png`.
+
 ### 📖 국어 탈내신 비문학 시즌 2 (`KR201`~`KR216`) + 💬 AI한테 바로 질문 (2026-12-20)
 
 - 요청(사용자 2026-12-20 23:46 KST): 시즌 1(`KR101`~`KR116`: 롤스·쿤·카너먼·벤야민)을 모두 푼 뒤 **`4세트 16제 + 서술형 근거 강화 (레테 약점 집중)`** 선택 → 23:48 KST 추가 요청 "그 서술형 첨삭에서 AI한테 바로 물어볼 수 있으면 좋겠어."
@@ -304,6 +312,7 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
   - 캐시 버스터: `style.css` `?v=20261220-chipfix` · `sync.js` `?v=20261220-chipfix`.
 - 참고: `english` 저장소의 `sync.js` 에도 같은 `.psync-chip` 스타일이 복사본으로 들어 있음(이번 수정은 study-lab 범위).
 
+- `qa/qa_englabel_360.py` — 포카 바인더 보상 카운터 '영어' 라벨·`ENG_RETRO` 집계 QA(360×800, 로컬/라이브): `KR101`~`KR116` + `ENG_RETRO_1`~`6` 시드 → 바인더 `국어·과학 16/62 · 영어 6개` · `영어 보너스`/`국어·과학 22` 부재 · `rewardCounts()` 경계 · 캐시 버스터(`poca.js?v=20261221-englabel`·`sync.js?v=20261220-resume`)·기존 수정 코드 보존 · 가로 넘침 0 · 콘솔 오류 0.
 - `qa/qa_hidewithkey_360.py` — Gemini 키 있을 때 국어 서술형 자가 체크·모범 답안 완전 숨김 QA(360×800, 로컬/라이브): 키 있음(4세트 AI 첨삭 전·후 자가 체크·모범 답안 화면·DOM 부재 · AI 첨삭·프롬프트 criteria·포카 1회·재첨삭 무재지급·답안 지우기) · 키 없음(자가 체크·모범 답안 토글 폴백) · AI 오류 시 폴백 없음 · 홈 키 패널 저장/삭제·StorageEvent·focus 실시간 반영 · 콘솔 오류 0 · 가로 넘침 0.
 - `qa/qa_kr2_360.py` — 📖 국어 탈내신 비문학 시즌 2(`KR201`~`KR216`) + `💬 AI한테 바로 질문` QA(360×800, 로컬/라이브, `api.github.com` 스텁·상태 모의 · 모의 Gemini): 8세트 32문항 렌더 · 홈 카드 8세트·32문항·시즌 1/2 구분 · 시즌 1 진도·포카 보존 · KR201 객관식 포카 1회·재지급 없음 · KR204 서술형 자가 채점(질문형 루브릭·모범 답안 기본 가림·IME 무손실) · AI 첨삭 결과 아래 `💬 AI한테 바로 질문` → `.ask-modal` 문맥(지문·문항·답안·첨삭 결과) · 모달 안 한글 IME·스크롤 유지 · 124px 하단 여백 · 모의 요청 문맥 검증 · 8개 서술형 버튼(키 있음)/폴백(키 없음) · 콘솔 오류 0 · 가로 넘침 0.
 - `qa/qa_study_360.py` — 공부 모드 QA: 홈(탭 없이 공부 카드 2개·진행률) → 과학 6단원(개념 카드·SVG·확인 5문항·힌트 게이팅·즉시 채점·다시 풀기·AI 질문 모달) → 국어 4세트(문단 번호·핵심어·하이라이트·메모·명제 O/X·서술형 자가 체크·모의 Gemini 응답으로 AI 첨삭/AI 질문 검증) → 새로고침 유지 → 테마 토글(자동/라이트/다크) → 키 패널(`keys.enc.json` 감지·틀린 비밀번호·붙여넣기 복호화·삭제) → 딥링크(`?code=SC101`, `?code=KR101`, `?study=`, `#`) → 데스크톱 뷰포트 → 360px 가로 넘침 0건. 정답 클릭 뒤에는 포카 조각 팝업을 `dismiss_poca()`로 닫는다.
