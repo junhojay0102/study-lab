@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:43:45.214Z",
+  "updated_at": "2026-12-20T14:43:51.328Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -336,12 +336,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6071,
-    "bucket_seconds": 6071,
+    "total_seconds": 6076,
+    "bucket_seconds": 6076,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797777817658,
-    "updated_at": 1797777818175
+    "last_active": 1797777826835,
+    "updated_at": 1797777828176
   },
   "study_lab": {
     "science": {
@@ -718,13 +718,13 @@
         "due": 1797821022484
       },
       "d23-27": {
-        "state": 3,
-        "S": 0.11494189221781577,
-        "D": 9.842818841986166,
-        "reps": 13,
+        "state": 2,
+        "S": 0.11502267118682731,
+        "D": 9.689315723069855,
+        "reps": 14,
         "lapses": 5,
-        "last": 1797777822487,
-        "due": 1797778422487
+        "last": 1797777828902,
+        "due": 1797821028902
       },
       "d23-28": {
         "state": 2,
@@ -1206,7 +1206,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 9
+      "streak": 10
     },
     "pref": {
       "quizDir": "en2ko",
@@ -1216,14 +1216,14 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 10,
-      "correct": 9
+      "answered": 11,
+      "correct": 10
     },
     "activeSession": {
       "updatedAt": 1797777683506,
       "data": null
     },
-    "updatedAt": 1797777823199
+    "updatedAt": 1797777829199
   },
   "listStars": {
     "v": 1,
