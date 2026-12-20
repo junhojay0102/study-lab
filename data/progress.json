@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T06:51:01.275Z",
+  "updated_at": "2026-12-20T06:51:06.337Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -34,12 +34,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 3267,
-    "bucket_seconds": 3267,
+    "total_seconds": 3272,
+    "bucket_seconds": 3272,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797749457865,
-    "updated_at": 1797749459297
+    "last_active": 1797749461864,
+    "updated_at": 1797749464298
   },
   "study_lab": {
     "science": {
@@ -252,12 +252,12 @@
       },
       "d23-21": {
         "state": 2,
-        "S": 0.7555988318595053,
-        "D": 8.925033436799666,
-        "reps": 4,
+        "S": 1.060443373104008,
+        "D": 8.79300649636472,
+        "reps": 5,
         "lapses": 1,
-        "last": 1797729553639,
-        "due": 1797772753639
+        "last": 1797749461927,
+        "due": 1797778799999
       },
       "d23-22": {
         "state": 2,
@@ -806,7 +806,7 @@
       "answered": 0,
       "correct": 0
     },
-    "updatedAt": 1797749458312
+    "updatedAt": 1797749463313
   },
   "listStars": {
     "v": 1,
