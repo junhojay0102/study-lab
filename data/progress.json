@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T07:03:04.665Z",
+  "updated_at": "2026-12-20T12:40:24.615Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -34,12 +34,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 3341,
-    "bucket_seconds": 3341,
+    "total_seconds": 3373,
+    "bucket_seconds": 3373,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797749659582,
-    "updated_at": 1797749663566
+    "last_active": 1797750503144,
+    "updated_at": 1797750581728
   },
   "study_lab": {
     "science": {
@@ -710,13 +710,13 @@
         "due": 1797750221278
       },
       "d24-32": {
-        "state": 2,
-        "S": 0.10145242037802148,
-        "D": 9.539404577136187,
-        "reps": 7,
-        "lapses": 4,
-        "last": 1797749096227,
-        "due": 1797778799999
+        "state": 3,
+        "S": 0.1,
+        "D": 9.842818841986166,
+        "reps": 8,
+        "lapses": 5,
+        "last": 1797750494077,
+        "due": 1797751094077
       },
       "d24-33": {
         "state": 3,
