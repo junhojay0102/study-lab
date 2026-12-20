@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:29:02.780Z",
+  "updated_at": "2026-12-20T13:29:07.061Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -8,7 +8,7 @@
       "taehyun": 1,
       "soobin": 0,
       "yeonjun": 0,
-      "hueningkai": 0,
+      "hueningkai": 1,
       "s2_beomgyu": 1,
       "s2_taehyun": 0,
       "s2_soobin": 0,
@@ -46,10 +46,30 @@
         "card": "s2_beomgyu",
         "season": "s2",
         "at": 1797773199846
+      },
+      "KR104": {
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "at": 1797773344122
       }
     },
     "completedCount": 0,
     "history": [
+      {
+        "code": "KR104",
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "grade": "SSR",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797773344122
+      },
       {
         "code": "KR103",
         "member": "beomgyu",
@@ -96,12 +116,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 3925,
-    "bucket_seconds": 3925,
+    "total_seconds": 3930,
+    "bucket_seconds": 3930,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797773340534,
-    "updated_at": 1797773340745
+    "last_active": 1797773342025,
+    "updated_at": 1797773345745
   },
   "study_lab": {
     "science": {
@@ -120,13 +140,40 @@
       "essays": {
         "KR104": "그 누구도 자신의 처지를 알지 못하는 상황에서 혹여나 특정 계층에 유리한 원칙을 골랐을 때 닥치는 불이익을 가정하여 최대한 중립적이고 누구나 납득할 수 있을 만한 원칙을 고르게 된다 "
       },
-      "grades": {},
+      "grades": {
+        "KR104": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": true,
+              "note": "자신의 처지를 알지 못하는 상황에 대해 언급함."
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "자신이 불리해질 수 있는 불이익을 가정하여 공정한 원칙을 고른다고 설명함."
+            },
+            {
+              "index": 3,
+              "met": false,
+              "note": "차등의 원칙이나 평등한 자유의 원칙 등 지문의 구체적인 개념 명칭을 직접 언급하지 않음."
+            }
+          ],
+          "feedback": "자신의 처지를 모르는 상태에서 불리함을 피하기 위해 공정한 원칙을 고른다는 점을 잘 짚어 주었어요. 다만, 지문에 등장하는 '차등의 원칙'이나 '평등한 자유의 원칙'과 같은 구체적인 개념 명칭을 함께 써 주었다면 더욱 완벽한 답안이 되었을 거예요. 다음에는 핵심 개념을 함께 활용해 서술해 보세요!",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797773344122
+        }
+      },
       "memos": {},
       "highlights": {}
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797773340776
+      "korean": 1797773344776
     }
   },
   "vocab": {
