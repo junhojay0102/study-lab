@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:15:48.076Z",
+  "updated_at": "2026-12-20T14:15:49.533Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -1205,6 +1205,10 @@
     "stats": {
       "answered": 0,
       "correct": 0
+    },
+    "activeSession": {
+      "updatedAt": 0,
+      "data": null
     },
     "updatedAt": 1797775976467
   },
