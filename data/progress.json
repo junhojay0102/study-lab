@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:45:34.402Z",
+  "updated_at": "2026-12-20T14:45:43.384Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -11,7 +11,7 @@
       "hueningkai": 1,
       "s2_beomgyu": 2,
       "s2_taehyun": 2,
-      "s2_soobin": 0,
+      "s2_soobin": 1,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
@@ -118,10 +118,30 @@
         "card": "beomgyu",
         "season": "s1",
         "at": 1797776064071
+      },
+      "KR116": {
+        "member": "soobin",
+        "card": "s2_soobin",
+        "season": "s2",
+        "at": 1797777940888
       }
     },
     "completedCount": 1,
     "history": [
+      {
+        "code": "KR116",
+        "member": "soobin",
+        "card": "s2_soobin",
+        "season": "s2",
+        "grade": "R",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797777940888
+      },
       {
         "code": "KR115",
         "member": "beomgyu",
@@ -336,12 +356,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6085,
-    "bucket_seconds": 6085,
+    "total_seconds": 6095,
+    "bucket_seconds": 6095,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797777930610,
-    "updated_at": 1797777931368
+    "last_active": 1797777941327,
+    "updated_at": 1797777941368
   },
   "study_lab": {
     "science": {
@@ -454,15 +474,30 @@
           "ts": 1797774066346
         },
         "KR116": {
-          "source": "self",
-          "met": [
-            false,
-            false,
-            false
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": true,
+              "note": "아우라를 시간과 공간, 장소 개념과 연결하여 의미를 서술함"
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "복제 기술의 발달로 원본의 아우라가 약해지고 대중이 작품을 쉽게 보게 된 변화를 기술함"
+            },
+            {
+              "index": 3,
+              "met": false,
+              "note": "영화의 감상 방식(분산된 몰입)을 지문과 다르게 잘못 이해하였고 정치의 미학화·정치화의 구체적 예시가 부정확함"
+            }
           ],
-          "score": 0,
-          "level": "하",
-          "ts": 1797776283467
+          "feedback": "아우라의 의미와 복제 기술로 인한 변화를 잘 파악해 주었어요. 다만 '분산된 몰입'의 개념을 영화 감상 방식에 맞게 정확히 이해하고, 정치의 미학화와 예술의 정치화라는 지문의 구체적 사례를 정확하게 연결해 쓰도록 보완해 보세요.",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797777940886
         }
       },
       "memos": {},
@@ -470,7 +505,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797777932459
+      "korean": 1797777941397
     }
   },
   "vocab": {
