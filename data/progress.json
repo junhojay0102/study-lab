@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:33:14.398Z",
+  "updated_at": "2026-12-20T13:33:19.265Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -12,7 +12,7 @@
       "s2_beomgyu": 2,
       "s2_taehyun": 0,
       "s2_soobin": 0,
-      "s2_yeonjun": 0,
+      "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
     "dup": {
@@ -70,10 +70,30 @@
         "card": "beomgyu",
         "season": "s1",
         "at": 1797773515522
+      },
+      "KR108": {
+        "member": "yeonjun",
+        "card": "s2_yeonjun",
+        "season": "s2",
+        "at": 1797773596292
       }
     },
     "completedCount": 0,
     "history": [
+      {
+        "code": "KR108",
+        "member": "yeonjun",
+        "card": "s2_yeonjun",
+        "season": "s2",
+        "grade": "SR",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797773596292
+      },
       {
         "code": "KR107",
         "member": "beomgyu",
@@ -176,12 +196,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 4175,
-    "bucket_seconds": 4175,
+    "total_seconds": 4180,
+    "bucket_seconds": 4180,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797773590555,
-    "updated_at": 1797773591263
+    "last_active": 1797773596077,
+    "updated_at": 1797773596253
   },
   "study_lab": {
     "science": {
@@ -230,6 +250,32 @@
           "model": "gemini-3.5-flash-lite",
           "fallback": false,
           "ts": 1797773344122
+        },
+        "KR108": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": true,
+              "note": "패러다임 안에서 과학자들이 공유하는 정상 과학 개념을 언급함."
+            },
+            {
+              "index": 2,
+              "met": false,
+              "note": "이상 현상 발생 시 이론을 버리지 않고 오류를 의심한다는 내용은 누락됨."
+            },
+            {
+              "index": 3,
+              "met": true,
+              "note": "이상 현상으로 인해 패러다임 전환과 과학 혁명이 일어난다고 설명함."
+            }
+          ],
+          "feedback": "정상과학과 과학 혁명의 전체적인 흐름을 잘 파악해 주었어요! 다만 정상과학 시기에는 이상 현상이 나타나도 이론을 곧바로 버리지 않고 오류를 먼저 의심한다는 구체적인 과정도 함께 적어주면 더욱 완벽한 답안이 될 거예요.",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797773596292
         }
       },
       "memos": {},
@@ -237,7 +283,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797773589271
+      "korean": 1797773597271
     }
   },
   "vocab": {
