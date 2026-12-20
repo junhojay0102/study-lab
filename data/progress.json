@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T23:40:20.935Z",
+  "updated_at": "2026-12-20T23:40:24.442Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -476,12 +476,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6297,
-    "bucket_seconds": 2531,
+    "total_seconds": 6302,
+    "bucket_seconds": 2536,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797810016326,
-    "updated_at": 1797810016933
+    "last_active": 1797810021050,
+    "updated_at": 1797810021938
   },
   "study_lab": {
     "science": {
@@ -1375,8 +1375,26 @@
       "correct": 121
     },
     "activeSession": {
-      "updatedAt": 1797810018917,
-      "data": null
+      "updatedAt": 1797810021177,
+      "data": {
+        "v": 1,
+        "mode": "flash",
+        "title": "D-DAY 최종 스캔 · 오답 재시험",
+        "source": "wrong",
+        "ids": [
+          "d24-30",
+          "d24-31",
+          "d24-27",
+          "d24-23",
+          "d24-22",
+          "d24-12"
+        ],
+        "idx": 0,
+        "correct": 0,
+        "wrong": 0,
+        "wrongIds": [],
+        "total": 0
+      }
     },
     "updatedAt": 1797810018960
   },
