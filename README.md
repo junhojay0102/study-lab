@@ -130,6 +130,7 @@
 - **데이터 브랜치 `sync-data`** — 진행 데이터 전용 고아(orphan) 브랜치(`data/progress.json` 만 포함). Pages 배포 브랜치 `gh-pages` 에는 sync 커밋이 더 이상 쌓이지 않아 Pages 빌드 취소(취소된 `pages build and deployment`)가 사라진다. `gh-pages` 의 `data/progress.json` 은 이관 시점 스냅샷으로 그대로 남겨 둔다(오라클 `/study/reward` 의 `github-check` 가 아직 `https://junhojay0102.github.io/study-lab/data/progress.json` 을 읽는다 — 새 데이터는 `sync-data` 에만 쌓인다).
 - 읽기(토큰 불필요, 있으면 인증으로 5000회/시) — GitHub Contents API <https://api.github.com/repos/junhojay0102/study-lab/contents/data/progress.json?ref=sync-data> (응답 JSON `content` base64 디코딩 · `cache:'no-store'` · `Accept: application/vnd.github+json`). `api.github.com` 은 학습지원.apk `RESOURCE_HOSTS` 허용, `raw.githubusercontent.com` 은 차단이라 쓰지 않는다. 토큰이 401/403/404 면 토큰 없이 다시 읽는다. 페이지 로드·탭 복귀(`visibilitychange`) 때 읽어·병합한다.
 - 쓰기(토큰 있을 때): GitHub Contents API `PUT /repos/junhojay0102/study-lab/contents/data/progress.json` (`branch: "sync-data"`) — 로컬 변경을 1초 폴링으로 감지 → 1.5초 디바운스 → 원격 `sha` 로 PUT. `409 Conflict` 면 원격을 다시 읽고 재병합해 1회 재시도.
+- 공부 시간 타이머 틱 분리(2026-12-20): `study_lab_time_v1` 에서 `total_seconds`·`bucket_seconds`·`last_active`·`updated_at` 만 바뀐 경우(공부 중 타이머 틱)는 배지 `⏳ 저장 중`·1.5초 디바운스 타이머를 건드리지 않고 `timeFlushMs = 45000`(45초) 주기 플래시 하나에 묶어 조용히 PUT(이미 도는 타이머는 리셋 안 함). `reset_seq`·`spent_seq`·다른 키 변경은 중요 변경으로 `⏳ 저장 중` → 1.5초 뒤 PUT. `pull()` 병합 차이가 타이머 틱뿐이어도 배지 유지, `visibilitychange` hidden·`pagehide` 때 `dirty || timeDirty` 면 즉시 `pushNow()`.
 - 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
 - 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음). 진행도는 유실되지 않는다.
 - 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py` · `python3 qa/qa_stars_sync.py`
@@ -181,6 +182,13 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
   - **하단 탭 바 여백**: 학습지원.apk 하단 5탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)가 웹뷰 위에 겹쳐 있어, 맨 아래 버튼이 가려졌습니다. 모달 스크롤 영역(`.poca-binder`·`.poca-exchange`·`.ask-modal`) `padding-bottom: var(--modal-bottom-clear)` = `calc(124px + env(safe-area-inset-bottom))` → 맨 아래까지 스크롤하면 초록색 `닫기` 버튼이 탭 바(솟은 해설 원 포함) 위로 여유 있게 올라옴(실측 136px).
 - 남는 한계(웹으로 못 막음): 모달이 아닌 일반 페이지에서 문서가 진짜 맨 위(scrollY=0)일 때의 당겨서 새로고침은 앱 고유 기능 그대로. 다른 탭(C15·OMR·해설·영어)의 내부 스크롤 영역은 각 앱에서 같은 처리가 필요하며, 웹만으로 전 구간을 확실히 막으려면 APK `SwipeRefreshLayout.setOnChildScrollUpCallback` + JS 브리지가 필요하다.
 - 스크롤되지 않는 하단 정렬 모달(조각 팝업 `.poca-award`·확대 `.poca-zoom`·`openConfirm`)은 아직 탭 바 위로 올리지 않았다(이번 제보는 스크롤 모달의 맨 아래 버튼). 실기기에서 가려지면 같은 `--modal-bottom-clear` 방식으로 올리면 된다.
+
+### 🩹 공부 타이머 틱 분리 — `⏳ 저장 중` 붙박이 해결 (2026-12-20)
+
+- 증상: 함보카 공부 중 배지가 계속 **`⏳ 저장 중`** 에 멈춰 있었음("지금 계속 저장 중").
+- 원인: 1초 폴링이 `sync.js` 스냅샷과 `study_lab_time_v1`(매 틱 `total_seconds`·`bucket_seconds`·`last_active`·`updated_at` 갱신)을 비교해 매번 `schedulePush()` → `setStatus("saving")` + 1.5초 디바운스 리셋을 반복 → PUT 이 나가지 못하고 배지가 저장 중에 붙박임(`sync-data` 커밋이 2초 간격으로 쌓임).
+- 수정(`sync.js` · english 사본 동일): 타이머 틱만 다른 변경은 `⏳ 저장 중` 없이 45초 주기 플래시(`timeFlushMs: 45000`, 이미 도는 타이머는 리셋 안 함)로 조용히 푸시. `reset_seq`/`spent_seq`·다른 키 변경은 기존처럼 즉시 `⏳ 저장 중` → 1.5초 디바운스 PUT. `pull()` 시간 틱 차이뿐이면 배지 유지, `visibilitychange` hidden·`pagehide` 시 `dirty || timeDirty` 면 즉시 `pushNow()`, `pushNow()` 성공 시 `dirty=false`·`timeDirty=false`(PUT 도중 중요 변경만 재예약), `getStatus()` 에 `dirty`·`timeDirty` 추가. `.psync-chip` 위치/스타일은 그대로. 캐시 버스터 `sync.js?v=20261220-timefix`.
+- 검증: 360×800 로컬/라이브(API 모의 200, `sync-data` 무수정) — 틱 8회 배지 `☁ 동기화됨` 유지·PUT 0회 · 45초 플러시 첫 틱 +45.9초 · 중요 변경(답안) ⏳→PUT 1회→☁ · reset_seq 증가 1.9초 PUT · pull 시간 틱 차이 PUT 0회 · hidden/pagehide 즉시 푸시 · 콘솔 오류 0. 스크린샷 `downloads/sync-timefix-qa/`.
 
 ### ☁ 동기화 상태 칩 위치·크기 수정 (2026-12-20)
 
