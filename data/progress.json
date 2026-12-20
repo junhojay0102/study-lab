@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T23:41:00.090Z",
+  "updated_at": "2026-12-20T23:41:03.531Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -476,12 +476,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6327,
-    "bucket_seconds": 2561,
+    "total_seconds": 6332,
+    "bucket_seconds": 2566,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797810057034,
-    "updated_at": 1797810058076
+    "last_active": 1797810062188,
+    "updated_at": 1797810063078
   },
   "study_lab": {
     "science": {
@@ -1189,21 +1189,21 @@
       },
       "d24-22": {
         "state": 2,
-        "S": 0.2810705743234096,
-        "D": 9.393001352017366,
-        "reps": 18,
+        "S": 0.2829643104406069,
+        "D": 9.250023962366326,
+        "reps": 19,
         "lapses": 14,
-        "last": 1797809932895,
-        "due": 1797831532895
+        "last": 1797810062279,
+        "due": 1797832799999
       },
       "d24-23": {
         "state": 2,
-        "S": 0.2810520498121103,
-        "D": 9.393001352017366,
-        "reps": 18,
+        "S": 0.282968038907942,
+        "D": 9.250023962366326,
+        "reps": 19,
         "lapses": 11,
-        "last": 1797809929456,
-        "due": 1797831529456
+        "last": 1797810060360,
+        "due": 1797832799999
       },
       "d24-24": {
         "state": 2,
@@ -1361,7 +1361,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 2
+      "streak": 4
     },
     "pref": {
       "quizDir": "en2ko",
@@ -1371,11 +1371,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 125,
-      "correct": 122
+      "answered": 127,
+      "correct": 124
     },
     "activeSession": {
-      "updatedAt": 1797810057147,
+      "updatedAt": 1797810062281,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -1389,14 +1389,14 @@
           "d24-22",
           "d24-12"
         ],
-        "idx": 3,
-        "correct": 1,
+        "idx": 5,
+        "correct": 3,
         "wrong": 2,
         "wrongIds": [
           "d24-30",
           "d24-27"
         ],
-        "total": 3
+        "total": 5
       }
     },
     "updatedAt": 1797810058107
