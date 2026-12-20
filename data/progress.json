@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T06:31:07.034Z",
+  "updated_at": "2026-12-20T06:31:09.209Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -806,7 +806,7 @@
       "answered": 0,
       "correct": 0
     },
-    "updatedAt": 1797748263001
+    "updatedAt": 1797748267004
   },
   "listStars": {
     "v": 1,
