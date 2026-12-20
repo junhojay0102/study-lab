@@ -172,6 +172,28 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 
 ## 360px QA (Playwright)
 
+### 🩹 국어 서술형 입력 씹힘·스크롤 튐 + 포카 바인더 스크롤 튐 수정 (2026-12-20)
+
+- 증상(사용자 2026-12-20 23:18·23:30 KST): ① 국어 서술형 textarea(`KR104`·`KR108`·`KR112`·`KR116`)에 한글을 치다 보면 화면이 계속 위로 올라가고 입력이 씹힘. ② 포카 바인더를 내리다 보다가도 계속 맨 위로 올라감.
+- 원인(재현 확인):
+  1. `app.js` `progresssync:applied` 핸들러가 **바뀐 키와 상관없이** `StudyMode.reload()` 를 불러 `loadAll()` + `renderKoreanView()` (`#app.innerHTML = …`) 로 화면을 통째로 갈아 끼움 — 다른 탭의 5초 공부 타이머 틱(`study_lab_time_v1` `storage` 이벤트)·함보카 vocab·별표·영수증 동기화에도 매번 실행됐다. 입력 중이던 textarea 가 DOM 에서 사라져 조합 중 한글이 유실되고 포커스·캐럿이 풀리며, 접어 둔 지문 `<details class="study-passage" open>` 이 다시 펼쳐져 화면이 위로 튐.
+  2. `StudyMode.reload()` 는 스크롤도 보존하지 않았고(예전 `renderKoreanView()` 직접 호출), `renderKoreanPreserve()` 역시 입력·조합 중에도 그대로 재렌더.
+  3. AI 첨삭 완료(`gradeKoreanEssay` 비동기 완료 → `renderKoreanPreserve()`), 키 변경(`maybeRefreshKey`)도 같은 경로로 입력 중 textarea 를 갈아 끼울 수 있었음.
+  4. `poca.js` `Poca.reload()` → `renderLayer()` 가 같은 내용이어도 `root.innerHTML` 을 매번 다시 써 `.modal.poca-binder` 의 `scrollTop` 이 0 으로 초기화 — `progresssync:applied` 마다 포카 바인더 스크롤이 맨 위로 튐.
+  5. 입력 핸들러(`onDocInput`)가 글자마다 `localStorage` 를 동기 저장 → 1초 동기화 폴링·1.5초 디바운스 푸시가 계속 깨어남.
+- 수정:
+  - `study.js`: `EDIT { composing, pendingSync, softTimer, blurAt }` 입력 보호 상태 + `compositionstart/compositionend`(캡처)·`focusout` 추적.
+    · 입력·조합 중에는 `StudyMode.reload()`·`renderKoreanPreserve()`·`renderSciencePreserve()`·`maybeRefreshKey()` 가 **DOM 을 건드리지 않고** `refreshStateKeepEditing()` 으로 메모리 상태만 최신화(입력 중인 textarea 값은 덮어쓰지 않음) + 진행률 막대·글자 수·포카 도감 배지만 제자리 갱신(`updateLiveBadges`).
+    · 입력이 끝나면(`blur` + 400ms 이상 — 버튼 클릭이 화면 교체에 먹히지 않게) `scheduleSoftRefresh()` 가 한 번 조용히 재렌더(스크롤·지문/메모 `<details>` 열림 상태 보존).
+    · `onDocInput` 은 글자 수 라벨(`#essay-count-*`)만 제자리 갱신하고 절대 렌더·`scrollTo`하지 않음. `localStorage` 저장은 300ms 묶음(`scheduleKorSave`, 조합 중이면 `compositionend`까지 미룸) + `compositionend`·`focusout`·`pagehide`·`visibilitychange(hidden)` 에서 즉시 플러시(`flushKorSave`).
+    · 다른 컨트롤(힌트·첨삭 버튼·자가 체크)을 누를 때 서술형 입력칸에 남은 포커스를 먼저 해제해 재렌더가 미뤄지지 않게.
+  - `app.js`: `progresssync:applied` 는 `detail.keys` 중 학습 화면 관련 키(`study_lab_study_korean_v1`·`study_lab_study_science_v1`·`study_lab_poca_v1`)만 반영. 타이머 틱(`study_lab_time_v1`)·vocab·별표·영수증만 바뀐 동기화로는 학습 화면·홈을 다시 그리지 않음. 홈에서도 키 입력·붙여넣기 칸에 포커스가 있으면 `renderHome()` 생략. `holdScroll()` 는 텍스트 입력칸에 포커스가 있으면 `window.scrollTo(0, 2)` 를 하지 않음.
+  - `poca.js`: `renderLayer()` 가 같은 레이어·같은 내용이면 DOM 을 다시 만들지 않고, 내용이 바뀌어 다시 그릴 때도 같은 레이어면 `.modal`/`.modal-overlay` 의 `scrollTop` 을 보존(바인더→확대 보기 같은 레이어 전환은 기존처럼 맨 위부터).
+  - 캐시 버스터: `app.js`·`study.js`·`poca.js` `?v=20261220-imefix` · `sync.js?v=20261220-resume` 유지(변경 없음) · `sync-data`/`data/progress.json` 무수정 · 06618c8·99e938e·4b07ebb 유지.
+- `qa/qa_imefix_360.py` 추가(360×800 · `api.github.com` 스텁/모의 서버): A) 한글을 글자마다 `Input.imeSetComposition`→`Input.insertText`(조합)로 치며 `progresssync:applied`·`storage` 이벤트·`scrollBy` 를 섞어 발사 → textarea `sameNode`·포커스·캐럿·입력 100% 무손실·`scrollTo` 0회·스크롤 유지·접어 둔 지문 유지·글자 수 라벨·300ms 묶음 저장·문단 메모. B) 토큰 + 상태 모의 `api.github.com`: 입력 중 원격 변경 pull/push 중에도 DOM·포커스·입력·스크롤 유지, 입력분 PUT 포함, blur 뒤에만 진행률 반영. C) 키 있음 + 모의 Gemini: AI 첨삭 정상 동작 + 첨삭 응답이 타이핑 중 도착해도 무손실·blur 뒤 결과 표시. D) 회귀: 자가 체크·포카 팝업 1회·포카 도감 배지·바인더 모달/하단 여백·모범 답안 토글·새로고침 유지. E) 포카 바인더를 `scrollTop>200` 으로 내린 채 `progresssync:applied`·타이머 `storage` 반복 → `scrollTop` 유지, 포카 데이터 변경 재렌더도 `scrollTop` 유지.
+- `qa/qa_study_360.py` 보정: `api.github.com` 스텁 추가(실제 사용자 진도로 테스트 상태가 오염되지 않게) · 서술형/메모 입력 저장 확인은 디바운스(300ms) 뒤 대기.
+- 검증: 로컬 `qa/qa_imefix_360.py` 82/82 PASS · `qa/qa_study_360.py` 127/127 PASS · `qa/qa_hidewithkey_360.py` 346/346 PASS · `qa/qa_selfcheck_360.py` 187/187 PASS · `qa/qa_modal_clear_360.py` 186/186 PASS · `qa/qa_poca_scroll_360.py` 64/64 PASS. 스크린샷 `downloads/study-lab-imefix-qa/`.
+
 ### ▶️ sync.js `vocab.activeSession` 병합 추가 — 함보카 이어하기 세션 동기화 (2026-12-20)
 
 - `english` 함보카 ▶ 이어하기 기능의 진행 중 학습 세션 스냅샷(`omr_vocab_v1.activeSession`)을 `sync.js` Core 가 보존·병합하도록 `defaultVocab`·`normalizeVocab`·`localIsEmpty`·`normalizeActiveSession`·`mergeActiveSession` 추가(english 사본과 Core 동일 · 칩 CSS 만 기존 차이 유지).

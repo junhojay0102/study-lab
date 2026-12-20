@@ -5,7 +5,7 @@
 - 데스크톱 뷰포트 · 콘솔/페이지 오류 0건
 - 실행: QA_OUT=... CHROME_PATH=... python3 qa/qa_study_360.py
 """
-import http.server, threading, functools, os, json
+import http.server, threading, functools, os, json, base64
 from playwright.sync_api import sync_playwright
 
 ROOT = os.environ.get("STUDY_LAB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,6 +53,16 @@ def make_ctx(b, init_script=None, width=360, height=780, mobile=True):
         ctx.add_init_script(init_script)
     return ctx
 
+def api_stub(route):
+    """api.github.com 고정 — 실제 sync-data/data/progress.json(사용자 진도)을 읽어 테스트 상태가 오염되지 않게."""
+    req = route.request
+    cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,PUT,POST,OPTIONS"}
+    if req.method == "OPTIONS":
+        route.fulfill(status=204, headers=cors); return
+    route.fulfill(status=200, content_type="application/json", headers=cors,
+                  body=json.dumps({"sha": "qa-stub", "encoding": "base64", "content": base64.b64encode(b'{"v":1}').decode()}))
+
+
 def bg(page):
     return page.evaluate("getComputedStyle(document.body).backgroundColor")
 
@@ -62,6 +72,7 @@ with sync_playwright() as p:
     # ═══════════════ 1) 홈(공부 전용) → 테마 토글 → 키 패널 ═══════════════
     ctx1 = make_ctx(b)
     page = ctx1.new_page()
+    page.route("https://api.github.com/**", api_stub)
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
@@ -270,7 +281,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(100)
     memo_inp = page.locator(".study-passage .para").nth(0).locator(".para-memo-input")
     memo_inp.fill("롤스: 자기 처지를 모르는 상태에서 규칙 고르기")
-    page.wait_for_timeout(100)
+    page.wait_for_timeout(450)  # 입력 저장 디바운스(300ms) + 여유
     saved_memo = page.evaluate("JSON.parse(localStorage.getItem('study_lab_study_korean_v1')||'{}').memos")
     check(saved_memo and saved_memo.get("KR1", {}).get("0", "").startswith("롤스:"), "국어: 문단 메모 localStorage 저장")
 
@@ -300,7 +311,7 @@ with sync_playwright() as p:
 
     essay_ans = "무지의 베일 뒤에서는 사람들이 자신이 부자인지 가난한지, 재능이 많은지 없는지 모른다. 그래서 자기 처지를 모르는 합리적인 사람은 가장 형편이 나쁜 사람에게도 이득이 되는 차등의 원칙과 평등한 자유의 원칙을 고르게 된다."
     page.locator("#essay-KR104").fill(essay_ans)
-    page.wait_for_timeout(120)
+    page.wait_for_timeout(450)  # 입력 저장 디바운스(300ms) + 여유
     check(page.evaluate("JSON.parse(localStorage.getItem('study_lab_study_korean_v1')||'{}').essays.KR104") == essay_ans, "KR104: 서술형 답안 localStorage 자동 저장")
     check("자" in page.inner_text("#essay-count-KR104"), "KR104: 글자 수 표시")
     page.locator('.q-item[data-code="KR104"] [data-st-action="kor-grade"]').click()
@@ -339,6 +350,7 @@ with sync_playwright() as p:
     fake_init = "try{localStorage.setItem('c15_gemini_key','AIzaSyFAKEKEYFORQATESTONLY_1234567890');}catch(e){}"
     ctx2 = make_ctx(b, init_script=fake_init)
     page2 = ctx2.new_page()
+    page2.route("https://api.github.com/**", api_stub)
     errs2 = []
     page2.on("pageerror", lambda e: errs2.append(str(e)))
     page2.on("console", lambda m: errs2.append(m.text) if m.type == "error" else None)
@@ -411,6 +423,7 @@ with sync_playwright() as p:
     # ═══════════════ 5) 딥링크 (?code=SC101 / ?code=KR101 / ?study= / # / ?keys=1) ═══════════════
     ctx3 = make_ctx(b)
     page3 = ctx3.new_page()
+    page3.route("https://api.github.com/**", api_stub)
     errs3 = []
     page3.on("pageerror", lambda e: errs3.append(str(e)))
     page3.on("console", lambda m: errs3.append(m.text) if m.type == "error" else None)
@@ -471,6 +484,7 @@ with sync_playwright() as p:
     # ═══════════════ 6) 데스크톱 뷰포트 (1280×900) ═══════════════
     ctx4 = make_ctx(b, width=1280, height=900, mobile=False)
     page4 = ctx4.new_page()
+    page4.route("https://api.github.com/**", api_stub)
     errs4 = []
     page4.on("pageerror", lambda e: errs4.append(str(e)))
     page4.on("console", lambda m: errs4.append(m.text) if m.type == "error" else None)

@@ -680,14 +680,42 @@
       if (!on && typeof lab.releaseScroll === "function") lab.releaseScroll("poca");
     } catch (e) { /* */ }
   }
+  let lastLayerHtml = null;
+  let lastLayerKey = null;
+  /* 모달(.modal)·오버레이의 스크롤 위치를 잡아 두었다 되돌린다.
+   * progresssync:applied 마다 Poca.reload() → renderLayer() 가 innerHTML 을 갈아 끼워
+   * 포카 바인더를 내리다가도 스크롤이 맨 위로 튀던 버그(2026-12-20) 수정. */
+  function captureLayerScroll(root) {
+    const ov = root.querySelector(".modal-overlay");
+    const md = root.querySelector(".modal");
+    return { overlay: ov ? (ov.scrollTop || 0) : 0, modal: md ? (md.scrollTop || 0) : 0 };
+  }
+  function restoreLayerScroll(root, sc) {
+    if (!sc) return;
+    const ov = root.querySelector(".modal-overlay");
+    if (ov && sc.overlay > 0) ov.scrollTop = sc.overlay;
+    const md = root.querySelector(".modal");
+    if (md && sc.modal > 0) md.scrollTop = sc.modal;
+  }
   function renderLayer() {
     const root = ensureRoot();
-    if (!layer) { root.innerHTML = ""; setModalScrollHold(false); return; }
+    if (!layer) { root.innerHTML = ""; lastLayerHtml = ""; lastLayerKey = null; setModalScrollHold(false); return; }
     const st = state();
-    if (layer === "binder") root.innerHTML = binderHTML(st);
-    else if (layer === "zoom") { const c = cardById(zoomId); root.innerHTML = c ? zoomHTML(st, c) : ""; }
-    else if (layer === "exchange") root.innerHTML = exchangeModalHTML(st);
-    else if (layer === "award") root.innerHTML = awardRes ? awardHTML(awardRes) : "";
+    let html = "";
+    if (layer === "binder") html = binderHTML(st);
+    else if (layer === "zoom") { const c = cardById(zoomId); html = c ? zoomHTML(st, c) : ""; }
+    else if (layer === "exchange") html = exchangeModalHTML(st);
+    else if (layer === "award") html = awardRes ? awardHTML(awardRes) : "";
+    const key = layer + ":" + (layer === "zoom" ? zoomId : "");
+    /* 내용이 그대로면 DOM 을 다시 만들지 않는다 — 스크롤·포커스·관성 스크롤 유지 */
+    if (html === lastLayerHtml && root.firstChild) { lastLayerKey = key; return; }
+    /* 같은 레이어를 다시 그릴 때만 스크롤 위치를 보존한다(바인더→크게 보기 같은 레이어 전환은 맨 위부터) */
+    const sameLayer = key === lastLayerKey;
+    const sc = sameLayer ? captureLayerScroll(root) : null;
+    root.innerHTML = html;
+    lastLayerHtml = html;
+    lastLayerKey = key;
+    restoreLayerScroll(root, sc);
     if (root.querySelector(".modal-overlay")) setModalScrollHold(true);
     else setModalScrollHold(false);
   }

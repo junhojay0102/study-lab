@@ -313,13 +313,42 @@
     }
   }
 
-  /* ── ☁ GitHub 진척도 동기화 반영 (sync.js → progresssync:applied) ── */
-  window.addEventListener("progresssync:applied", function () {
+  /* ── ☁ GitHub 진척도 동기화 반영 (sync.js → progresssync:applied) ──
+   * 바뀐 키(detail.keys) 중 학습 화면을 실제로 바꾸는 키(국어·과학 진행도·포카)만 반영한다.
+   * 공부 시간(study_lab_time_v1) 타이머 틱·함보카 vocab·별표·영수증만 바뀐 동기화
+   * (예: 다른 탭에서 5초마다 올라가는 타이머 틱 → storage 이벤트)로는
+   * 보고 있는 학습 화면을 다시 그리지 않는다 — 서술형 textarea 입력 중 화면이 통째로
+   * 갈아끼워져 한글 입력이 씹히고 포커스·스크롤이 튀던 원인(2026-12-20). */
+  var STUDY_SYNC_KEYS = ["study_lab_study_korean_v1", "study_lab_study_science_v1", "study_lab_poca_v1"];
+  function isTextInputFocused(root) {
+    var ae = document.activeElement;
+    if (!ae) return false;
+    if (root && !root.contains(ae)) return false;
+    var tag = String(ae.tagName || "").toUpperCase();
+    if (tag === "TEXTAREA") return true;
+    if (tag === "INPUT") {
+      var type = String(ae.getAttribute("type") || "text").toLowerCase();
+      return ["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image", "hidden"].indexOf(type) < 0;
+    }
+    return ae.isContentEditable === true;
+  }
+  window.addEventListener("progresssync:applied", function (ev) {
+    var keys = ev && ev.detail && Array.isArray(ev.detail.keys) ? ev.detail.keys : null;
     try { if (window.StudyReward && typeof window.StudyReward.reload === "function") window.StudyReward.reload(); } catch (e) { /* */ }
     try { if (window.Poca && typeof window.Poca.reload === "function") window.Poca.reload(); } catch (e) { /* */ }
-    try { if (window.StudyMode && typeof window.StudyMode.reload === "function") window.StudyMode.reload(); } catch (e) { /* */ }
     var app = document.getElementById("app");
-    if (app && /\bhome\b/.test(app.className || "")) renderHome();
+    var cls = app ? (app.className || "") : "";
+    var studyRelevant = !keys || keys.some(function (k) { return STUDY_SYNC_KEYS.indexOf(k) >= 0; });
+    if (!studyRelevant) return;
+    if (/\bstudy\b/.test(cls)) {
+      try { if (window.StudyMode && typeof window.StudyMode.reload === "function") window.StudyMode.reload(); } catch (e) { /* */ }
+      return;
+    }
+    if (/\bhome\b/.test(cls)) {
+      /* 홈에서도 Gemini 키·붙여넣기 칸에 입력 중이면 통째로 다시 그리지 않는다 */
+      if (isTextInputFocused(app)) return;
+      renderHome();
+    }
   });
 
   /* ── Android WebView 당겨서 새로고침(SwipeRefreshLayout) 대응 ──
@@ -338,7 +367,9 @@
       const se = document.scrollingElement || document.documentElement;
       scrollHoldY = Math.max(0, Math.round(window.scrollY || se.scrollTop || 0));
       document.documentElement.classList.add("modal-scroll-hold");
-      if ((window.scrollY || 0) < 2) window.scrollTo(0, 2);
+      /* 텍스트 입력칸(textarea·input)에 포커스가 있으면 문서 스크롤을 건드리지 않는다 —
+       * 모바일에서 입력 중 화면이 위로 튀는 원인. */
+      if ((window.scrollY || 0) < 2 && !isTextInputFocused()) window.scrollTo(0, 2);
     }
     scrollHoldTokens.add(t);
   }

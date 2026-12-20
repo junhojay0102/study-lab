@@ -71,8 +71,53 @@
       essays: dk.essays || {}, grades: dk.grades || {}, memos: dk.memos || {}, highlights: dk.highlights || {}
     };
   }
+
+  /* ── ✍️ 입력 보호(2026-12-20) ──
+   * 서술형·문단 메모 textarea 를 타이핑(한글 조합 포함)하는 동안에는 #app 을 통째로 다시 그리지 않는다.
+   * (동기화 progresssync:applied · AI 첨삭 완료 · 키 변경 등이 텍스트를 입력 중인 textarea DOM 을
+   *  지워 버리면 조합 중이던 한글이 씹히고 포커스·스크롤·접어 둔 지문이 초기화되던 버그) */
+  const EDIT = { composing: false, pendingSync: false, softTimer: null, blurAt: 0 };
+  let korSaveTimer = null;
+
+  function isTextEditingEl(el) {
+    if (!el) return false;
+    const tag = String(el.tagName || "").toUpperCase();
+    if (tag === "TEXTAREA") return true;
+    if (tag === "INPUT") {
+      const type = String(el.getAttribute("type") || "text").toLowerCase();
+      return ["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image", "hidden"].indexOf(type) < 0;
+    }
+    return el.isContentEditable === true;
+  }
+  function appEditingEl() {
+    const ae = document.activeElement;
+    const app = document.getElementById("app");
+    if (ae && app && app.contains(ae) && isTextEditingEl(ae)) return ae;
+    return null;
+  }
+  function isEditingOrComposing() {
+    return EDIT.composing || !!appEditingEl();
+  }
+
   function saveSci() { saveJSON(KEY_SCI, ST.sci); }
-  function saveKor() { saveJSON(KEY_KOR, ST.kor); }
+  /* 입력 이벤트마다 localStorage 를 동기로 쓰지 않고 300ms 묶음 저장(조합 중이면 조합이 끝날 때까지 미룸).
+   * 입력 핸들러는 글자 수만 갱신하고, 저장은 compositionend·blur·pagehide·hidden 에서 바로 플러시한다. */
+  function saveKor() {
+    if (korSaveTimer) { clearTimeout(korSaveTimer); korSaveTimer = null; }
+    saveJSON(KEY_KOR, ST.kor);
+  }
+  function scheduleKorSave() {
+    if (korSaveTimer) clearTimeout(korSaveTimer);
+    korSaveTimer = setTimeout(function () {
+      korSaveTimer = null;
+      if (EDIT.composing) { scheduleKorSave(); return; }
+      saveJSON(KEY_KOR, ST.kor);
+    }, 300);
+  }
+  function flushKorSave() {
+    if (korSaveTimer) { clearTimeout(korSaveTimer); korSaveTimer = null; }
+    saveJSON(KEY_KOR, ST.kor);
+  }
   loadAll();
 
   /* ── data lookup ── */
@@ -503,11 +548,17 @@
   function maybeRefreshKey() {
     if (ST.view !== "korean") return;
     if (geminiKey() === ST.keySeen) return;
+    if (isEditingOrComposing()) { EDIT.pendingSync = true; scheduleSoftRefresh(); return; }
     renderKoreanPreserve();
   }
 
   /* ── 공통 렌더 ── */
+  function cancelPendingRefresh() {
+    EDIT.pendingSync = false;
+    if (EDIT.softTimer) { clearTimeout(EDIT.softTimer); EDIT.softTimer = null; }
+  }
   function rerender(keepScroll) {
+    cancelPendingRefresh();
     const y = keepScroll ? window.scrollY : 0;
     if (ST.view === "science") renderScienceView();
     else if (ST.view === "korean") renderKoreanView();
@@ -695,11 +746,134 @@
     pocaShow(pocaRes);
   }
 
+  /* 재렌더 때 접어 둔 지문·메모 <details> 가 다시 펼쳐져 화면이 위로 튀지 않게 열림 상태를 보존한다. */
+  function captureKoreanUiState() {
+    const st = { passage: null, memos: {} };
+    const app = document.getElementById("app");
+    if (!app) return st;
+    const p = app.querySelector("details.study-passage");
+    if (p) st.passage = p.open;
+    app.querySelectorAll("details.para-memo").forEach((d) => {
+      const ta = d.querySelector(".para-memo-input");
+      if (ta) st.memos[ta.dataset.set + ":" + ta.dataset.para] = d.open;
+    });
+    return st;
+  }
+  function restoreKoreanUiState(st) {
+    if (!st) return;
+    const app = document.getElementById("app");
+    if (!app) return;
+    if (st.passage !== null) {
+      const p = app.querySelector("details.study-passage");
+      if (p) p.open = st.passage;
+    }
+    app.querySelectorAll("details.para-memo").forEach((d) => {
+      const ta = d.querySelector(".para-memo-input");
+      if (!ta) return;
+      const k = ta.dataset.set + ":" + ta.dataset.para;
+      if (Object.prototype.hasOwnProperty.call(st.memos, k)) d.open = st.memos[k];
+    });
+  }
+
+  /* 스크롤 위치를 지키며 국어 화면을 다시 그린다. 단, textarea 에 입력(조합) 중이면 절대 DOM 을 갈아 끼우지 않고
+   * 입력이 끝난 뒤(blur 뒤)로 미룬다 — 입력 씹힘·포커스·스크롤·지문 접힘 상태 유지. */
   function renderKoreanPreserve() {
     if (ST.view !== "korean") return;
+    if (isEditingOrComposing()) { EDIT.pendingSync = true; scheduleSoftRefresh(); return; }
+    EDIT.pendingSync = false;
     const y = window.scrollY;
+    const ui = captureKoreanUiState();
     renderKoreanView();
+    restoreKoreanUiState(ui);
     window.scrollTo(0, y);
+  }
+  function renderSciencePreserve() {
+    if (ST.view !== "science") return;
+    if (isEditingOrComposing()) { EDIT.pendingSync = true; scheduleSoftRefresh(); return; }
+    EDIT.pendingSync = false;
+    const y = window.scrollY;
+    renderScienceView();
+    window.scrollTo(0, y);
+  }
+
+  /* 입력이 끝난 뒤(포커스 해제 + 최소 400ms — 버튼 클릭이 화면 교체에 먹히지 않게) 미뤄 둔 새로고침을 한 번 한다. */
+  function scheduleSoftRefresh() {
+    if (EDIT.softTimer) return;
+    EDIT.softTimer = setTimeout(function () {
+      EDIT.softTimer = null;
+      if (!EDIT.pendingSync) return;
+      if (ST.view !== "korean" && ST.view !== "science") { EDIT.pendingSync = false; return; }
+      if (isEditingOrComposing()) { scheduleSoftRefresh(); return; }
+      if (Date.now() - EDIT.blurAt < 400) { scheduleSoftRefresh(); return; }
+      EDIT.pendingSync = false;
+      if (ST.view === "korean") renderKoreanPreserve();
+      else renderSciencePreserve();
+    }, 450);
+  }
+
+  function updateEssayCount(code, value) {
+    const c = document.getElementById("essay-count-" + code);
+    if (c) c.textContent = String(value || "").trim().length + "자";
+  }
+
+  /* 입력 중에도 안전한 표시(진행률 막대·글자 수·포카 도감 배지)만 DOM 제자리 갱신 */
+  function updateLiveBadges() {
+    const row = document.querySelector("#app .study-progress-row");
+    if (!row) return;
+    if (ST.view === "korean") {
+      const data = korData();
+      let choiceOkAll = 0, essaysAll = 0;
+      data.sets.forEach((s) => {
+        s.questions.forEach((q) => {
+          if (q.type === "choice") { if (ST.kor.choice[q.code] === q.answer) choiceOkAll += 1; }
+          else if (ST.kor.grades[q.code]) essaysAll += 1;
+        });
+      });
+      const spr = row.querySelector(".spr-text");
+      if (spr) spr.textContent = `객관식 ${choiceOkAll}/12 정답 · 서술형 첨삭 ${essaysAll}/4`;
+      const fill = row.querySelector(".sp-fill");
+      if (fill) fill.style.width = Math.round(((choiceOkAll + essaysAll) / 16) * 100) + "%";
+    } else if (ST.view === "science") {
+      const data = sciData();
+      const ans = ST.sci.answers;
+      let allAnswered = 0, allCorrect = 0;
+      data.questions.forEach((q) => {
+        if (ans[q.code] !== undefined && ans[q.code] !== null) allAnswered += 1;
+        if (ans[q.code] === q.answer) allCorrect += 1;
+      });
+      const spr = row.querySelector(".spr-text");
+      if (spr) spr.textContent = `전체 ${allAnswered}/${data.questions.length} 풀이 · ${allCorrect} 맞힘`;
+      const fill = row.querySelector(".sp-fill");
+      if (fill) fill.style.width = Math.round((allCorrect / data.questions.length) * 100) + "%";
+    }
+    const oldBadge = row.querySelector(".poca-head-btn");
+    const badgeHtml = pocaBadgeHTML();
+    if (oldBadge && badgeHtml) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = badgeHtml;
+      const fresh = tmp.firstElementChild;
+      if (fresh && oldBadge.parentNode) oldBadge.parentNode.replaceChild(fresh, oldBadge);
+    }
+  }
+
+  /* 입력 중에 동기화가 반영됐을 때 — 메모리 상태(ST)만 최신으로 맞추되 지금 입력 중인 textarea 값은
+   * 그대로 덮어쓰지 않는다(최신 원격/다른 탭 데이터로 덮어쓰기 방지). 화면 DOM 은 건드리지 않는다. */
+  function refreshStateKeepEditing() {
+    if (korSaveTimer) flushKorSave();
+    const ae = appEditingEl();
+    let essayCode = null, memoSet = null, memoPara = null, val = null;
+    if (ae && ae.matches) {
+      if (ae.matches('[data-st-input="essay"]')) { essayCode = ae.dataset.code; val = ae.value; }
+      else if (ae.matches('[data-st-input="para-memo"]')) { memoSet = ae.dataset.set; memoPara = ae.dataset.para; val = ae.value; }
+    }
+    loadAll();
+    if (essayCode) ST.kor.essays[essayCode] = val;
+    if (memoSet != null) {
+      if (!ST.kor.memos[memoSet]) ST.kor.memos[memoSet] = {};
+      ST.kor.memos[memoSet][memoPara] = val;
+    }
+    updateLiveBadges();
+    if (essayCode) updateEssayCount(essayCode, val);
   }
 
   /* ══════════════════════════════════════════════
@@ -724,8 +898,15 @@
     }
     const action = el.dataset.stAction;
 
+    /* 다른 컨트롤(힌트·첨삭 버튼·탭 등)을 눌렀는데 서술형 입력칸에 포커스가 남아 있으면 먼저 놓아준다 —
+     * 모바일에서 버튼이 포커스를 가져가지 않아 '입력 중'으로 오인해 재렌더가 미뤄지는 것을 방지. */
+    const editingNow = appEditingEl();
+    if (editingNow && editingNow !== el && !(el.contains && el.contains(editingNow))) {
+      try { editingNow.blur(); } catch (e2) { /* */ }
+    }
+
     /* ── 홈/모달 공통 ── */
-    if (action === "home") { closeAsk(); ST.view = null; if (window.StudyLab && window.StudyLab.goHome) window.StudyLab.goHome(); return; }
+    if (action === "home") { closeAsk(); cancelPendingRefresh(); ST.view = null; if (window.StudyLab && window.StudyLab.goHome) window.StudyLab.goHome(); return; }
     if (action === "ask-close") { closeAsk(); return; }
     if (action === "ask-send") { sendAsk(); return; }
     if (action === "ask-chip") {
@@ -855,21 +1036,21 @@
     }
   }
 
+  /* 입력 핸들러 — 절대 전체 렌더·scrollTo 를 하지 않는다. 글자 수만 제자리 갱신 + 저장은 300ms 묶음 저장. */
   function onDocInput(e) {
     const t = e.target;
     if (!t || !t.matches) return;
     if (t.matches('[data-st-input="essay"]')) {
       const code = t.dataset.code;
       ST.kor.essays[code] = t.value;
-      saveKor();
-      const c = document.getElementById("essay-count-" + code);
-      if (c) c.textContent = String(t.value || "").trim().length + "자";
+      updateEssayCount(code, t.value);
+      scheduleKorSave();
     } else if (t.matches('[data-st-input="para-memo"]')) {
       const setId = t.dataset.set;
       const idx = t.dataset.para;
       if (!ST.kor.memos[setId]) ST.kor.memos[setId] = {};
       ST.kor.memos[setId][idx] = t.value;
-      saveKor();
+      scheduleKorSave();
     } else if (t.id === "ask-input") {
       if (ST.ask) ST.ask.questionText = t.value;
     }
@@ -880,6 +1061,8 @@
     if (!t || !t.matches) return;
     if (t.matches('[data-st-change="kor-self"]')) {
       if (geminiKey()) return;   // 키가 있으면 자가 체크는 UI·DOM에 없다
+      const editingNow = appEditingEl();
+      if (editingNow && editingNow !== t) { try { editingNow.blur(); } catch (e2) { /* */ } }
       const code = t.dataset.code;
       const ci = Number(t.dataset.ci);
       const found = findKorQuestion(code);
@@ -912,11 +1095,45 @@
     document.addEventListener("input", onDocInput);
     document.addEventListener("change", onDocChange);
     document.addEventListener("keydown", onDocKey);
+    /* 한글 IME 조합 추적 — 조합 중에는 어떤 경로로도 학습 화면 DOM 을 갈아 끼우지 않는다 */
+    document.addEventListener("compositionstart", function (e) {
+      const t = e.target;
+      const app = document.getElementById("app");
+      if (t && app && app.contains(t)) EDIT.composing = true;
+    }, true);
+    document.addEventListener("compositionend", function (e) {
+      const t = e.target;
+      const app = document.getElementById("app");
+      if (!t || !app || !app.contains(t)) return;
+      EDIT.composing = false;
+      if (t.matches && t.matches('[data-st-input="essay"]')) {
+        ST.kor.essays[t.dataset.code] = t.value;
+        updateEssayCount(t.dataset.code, t.value);
+        flushKorSave();
+      } else if (t.matches && t.matches('[data-st-input="para-memo"]')) {
+        if (!ST.kor.memos[t.dataset.set]) ST.kor.memos[t.dataset.set] = {};
+        ST.kor.memos[t.dataset.set][t.dataset.para] = t.value;
+        flushKorSave();
+      }
+    }, true);
+    /* 서술형·메모 입력칸에서 포커스가 빠지면 묶어 둔 저장을 바로 플러시하고, 미뤄 둔 새로고침이 있으면 예약 */
+    document.addEventListener("focusout", function (e) {
+      const t = e.target;
+      if (t && t.matches && t.matches('#app [data-st-input="essay"], #app [data-st-input="para-memo"]')) {
+        flushKorSave();
+        EDIT.blurAt = Date.now();
+        if (EDIT.pendingSync) scheduleSoftRefresh();
+      }
+    }, true);
     if (window.addEventListener) {
       window.addEventListener("storage", function (e) { if (!e || e.key === "c15_gemini_key") maybeRefreshKey(); });
       window.addEventListener("focus", maybeRefreshKey);
+      window.addEventListener("pagehide", function () { if (korSaveTimer) flushKorSave(); });
     }
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) maybeRefreshKey(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { if (korSaveTimer) flushKorSave(); return; }
+      maybeRefreshKey();
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
@@ -926,10 +1143,21 @@
     open: open,
     progressOf: progressOf,
     refreshKey: refreshKey,
+    /* ☁ 동기화 반영(progresssync:applied) — 예전에는 무조건 loadAll()+전체 innerHTML 재렌더라서
+     * 서술형 textarea 에 한글을 치는 도중에도 화면이 통째로 갈아 끼워졌다(입력 씹힘·포커스·스크롤·지문 접힘 초기화).
+     * 이제는 입력·조합 중이면 DOM 을 유지한 채 상태만 맞추고, 입력이 끝난 뒤에 조용히 다시 그린다. */
     reload: function () {
+      if (ST.view !== "korean" && ST.view !== "science") return;
+      if (isEditingOrComposing()) {
+        refreshStateKeepEditing();
+        EDIT.pendingSync = true;
+        scheduleSoftRefresh();
+        return;
+      }
+      if (korSaveTimer) flushKorSave();
       loadAll();
-      if (ST.view === "science") renderScienceView();
-      else if (ST.view === "korean") renderKoreanView();
+      if (ST.view === "korean") renderKoreanPreserve();
+      else renderSciencePreserve();
     }
   };
 })();
