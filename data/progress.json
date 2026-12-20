@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:27:47.938Z",
+  "updated_at": "2026-12-20T13:27:53.739Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -96,12 +96,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 3851,
-    "bucket_seconds": 3851,
+    "total_seconds": 3856,
+    "bucket_seconds": 3856,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797773265228,
-    "updated_at": 1797773265745
+    "last_active": 1797773270682,
+    "updated_at": 1797773270745
   },
   "study_lab": {
     "science": {
@@ -118,7 +118,7 @@
       "hints": {},
       "explains": {},
       "essays": {
-        "KR104": "그 누구도 자신의 처진"
+        "KR104": "그 누구도 자신의 처지를 "
       },
       "grades": {},
       "memos": {},
@@ -126,7 +126,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797773266776
+      "korean": 1797773271776
     }
   },
   "vocab": {
