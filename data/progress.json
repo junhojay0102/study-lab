@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T23:41:22.162Z",
+  "updated_at": "2026-12-20T23:41:26.086Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -476,12 +476,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6347,
-    "bucket_seconds": 2581,
+    "total_seconds": 6352,
+    "bucket_seconds": 2586,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797810077013,
-    "updated_at": 1797810078078
+    "last_active": 1797810081811,
+    "updated_at": 1797810083078
   },
   "study_lab": {
     "science": {
@@ -1234,12 +1234,12 @@
       },
       "d24-27": {
         "state": 2,
-        "S": 0.1,
-        "D": 9.689315723069855,
-        "reps": 18,
+        "S": 0.10010259647220698,
+        "D": 9.539404577136187,
+        "reps": 19,
         "lapses": 8,
-        "last": 1797810078519,
-        "due": 1797831678519
+        "last": 1797810085675,
+        "due": 1797832799999
       },
       "d24-28": {
         "state": 2,
@@ -1261,12 +1261,12 @@
       },
       "d24-30": {
         "state": 2,
-        "S": 0.1,
-        "D": 9.539404577136187,
-        "reps": 20,
+        "S": 0.10019091828474187,
+        "D": 9.393001352017366,
+        "reps": 21,
         "lapses": 13,
-        "last": 1797810071852,
-        "due": 1797831671852
+        "last": 1797810083956,
+        "due": 1797832799999
       },
       "d24-31": {
         "state": 2,
@@ -1361,7 +1361,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 5
+      "streak": 7
     },
     "pref": {
       "quizDir": "en2ko",
@@ -1371,28 +1371,14 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 130,
-      "correct": 125
+      "answered": 132,
+      "correct": 127
     },
     "activeSession": {
-      "updatedAt": 1797810079688,
-      "data": {
-        "v": 1,
-        "mode": "flash",
-        "title": "D-DAY 최종 스캔 · 오답 재시험 · 오답 재시험 · 오답 재시험",
-        "source": "wrong",
-        "ids": [
-          "d24-30",
-          "d24-27"
-        ],
-        "idx": 0,
-        "correct": 0,
-        "wrong": 0,
-        "wrongIds": [],
-        "total": 0
-      }
+      "updatedAt": 1797810085678,
+      "data": null
     },
-    "updatedAt": 1797810080121
+    "updatedAt": 1797810084119
   },
   "listStars": {
     "v": 1,
