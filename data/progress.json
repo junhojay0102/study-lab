@@ -1,11 +1,11 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T13:13:04.791Z",
+  "updated_at": "2026-12-20T13:13:17.260Z",
   "poca": {
     "v": 2,
     "pieces": {
       "beomgyu": 0,
-      "taehyun": 0,
+      "taehyun": 1,
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
@@ -28,18 +28,40 @@
       "s2_hueningkai": 0
     },
     "special": {},
-    "awardedQuestions": {},
+    "awardedQuestions": {
+      "KR101": {
+        "member": "taehyun",
+        "card": "taehyun",
+        "season": "s1",
+        "at": 1797772395170
+      }
+    },
     "completedCount": 0,
-    "history": []
+    "history": [
+      {
+        "code": "KR101",
+        "member": "taehyun",
+        "card": "taehyun",
+        "season": "s1",
+        "grade": "N+",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1797772395170
+      }
+    ]
   },
   "time": {
     "v": 1,
-    "total_seconds": 3762,
-    "bucket_seconds": 3762,
+    "total_seconds": 3772,
+    "bucket_seconds": 3772,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797772383308,
-    "updated_at": 1797772384153
+    "last_active": 1797772394013,
+    "updated_at": 1797772394152
   },
   "study_lab": {
     "science": {
@@ -48,7 +70,9 @@
       "explains": {}
     },
     "korean": {
-      "choice": {},
+      "choice": {
+        "KR101": 3
+      },
       "hints": {},
       "explains": {},
       "essays": {},
@@ -58,7 +82,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 0
+      "korean": 1797772395290
     }
   },
   "vocab": {
