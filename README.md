@@ -182,7 +182,7 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 - 문구: 키 있을 때 홈 국어 카드 안내·키 패널 설명·서술형 가이드에서도 `자가 체크`·`모범 답안` 문구 제거.
 - `sync.js`·`sync-data`·`data/progress.json` 무변경 · `sync.js?v=20261220-examtime` 유지 · 99e938e·4b07ebb 유지. 캐시 버스터 `app.js`·`study.js` `?v=20261220-hidewithkey`.
 - `qa/qa_hidewithkey_360.py` 추가(360×800, `api.github.com` 스텁 · Gemini 모의): 키 있음 — 4세트 AI 첨삭 전·후 자가 체크·모범 답안 화면·DOM 부재, AI 첨삭 피드백·점수·기준 ✓3·포카 1회·재첨삭 무재지급·프롬프트 `criteria` 포함·답안 지우기; 키 없음 — 자가 체크 2개(0.5점·포카 1회)·모범 답안 토글 보기/가리기; AI 오류 시 폴백 없음; 홈 키 패널 저장/삭제·`StorageEvent`·`focus` 실시간 반영; 콘솔 오류 0·가로 넘침 0.
-- 검증: 로컬 346/346 PASS · `qa/qa_selfcheck_360.py` 187/187 PASS · `qa/qa_study_360.py` 127/127 PASS(api 스텁) · `qa/test_poca_v2_study_hooks.py` 18/18 PASS. 스크린샷 `downloads/study-lab-hidewithkey-qa/`.
+- 검증: 로컬 346/346 PASS · 라이브(배포 후 `LIVE_URL=https://junhojay0102.github.io/study-lab/`) 346/346 PASS · `qa/qa_selfcheck_360.py` 로컬 187/187·라이브 187/187 PASS · `qa/qa_study_360.py` 127/127 PASS(api 스텁) · `qa/test_poca_v2_study_hooks.py` 18/18 PASS. 스크린샷 `downloads/study-lab-hidewithkey-qa/`.
 
 ### 🙈 국어 서술형 자가 체크 — 모범 답안 기본 가림 + 채점 기준 질문형 루브릭 (2026-12-20)
 
