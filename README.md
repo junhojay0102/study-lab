@@ -115,7 +115,7 @@
 | `qa/qa_study_360.py` | 공부 모드 360px QA — 홈·과학·국어·AI 모의 응답·딥링크·테마·키 패널·데스크톱 뷰포트 |
 | `qa/qa_font_360.py` | 셀프 호스팅 폰트 360px QA — 외부 CDN 차단 상태에서 `document.fonts` 로드(`Noto Sans KR` 100 900) · 400/700/900 체크 · 오류 0건 |
 | `qa/qa_poca_360.py` | 🃏 포카 v2 360px QA — 빈 바인더 10장·시즌 탭 → 스페셜/업그레이드/교환 상태 바인더 → 스페셜 확대 모달(홀로그램 링·★ SPECIAL) → 업그레이드·교환 흐름 → 다크 모드 → S2 조각/완성/여분 중복 팝업 → omr 함보카 S2 팝업 → 콘솔 오류 0·외부 요청 0·360px 넘침 0 |
-| `qa/qa_poca_scroll_360.py` | 🃏 모달 스크롤·당겨서 새로고침 대응 QA(360×800·390×844) — 바인더 열기 직후 문서 scrollTop>=2 · 헤더/×/시즌 탭 노출 · overscroll-behavior computed style · 맨 아래→맨 위에서 모달 scrollTop 0 & 문서 scrollTop 유지 · overscroll/배경 드래그 체이닝 없음 · 닫으면 원래 스크롤 복원 · AI 질문 모달 · 콘솔 오류 0 |
+| `qa/qa_poca_scroll_360.py` | 🃏 모달 스크롤·당겨서 새로고침 대응 QA(360×800·390×844) — 바인더 열기 직후 문서 scrollTop>=2 · 헤더/×/시즌 탭 노출 · overscroll-behavior computed style · 맨 아래→맨 위에서 모달 scrollTop 0 & 문서 scrollTop 유지 · 맨 아래 닫기 버튼이 화면 아래끝에서 >=112px(padding-bottom>=124px) 떴는지 · overscroll/배경 드래그 체이닝 없음 · 닫으면 원래 스크롤 복원 · AI 질문 모달 · 콘솔 오류 0 |
 | `qa/test_poca_v2_logic.py` | 포카 v2 단위 로직(quickjs) — 시즌 1·2 추첨·확률 경계·시즌 70/30·50/50, v1 마이그레이션, 중복→스페셜 업그레이드/교환, 보상 카운터 분리, omr `VocabCore.Poca` 교차 호환 |
 | `qa/test_poca_v2_study_hooks.py` | study.js ↔ Poca 통합 — 과학·국어 정답 지급, S2 조각·완성·여분 중복·재지급 차단 |
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
@@ -177,12 +177,14 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
   - 모달(바인더·교환·확대·조각 팝업·AI 질문)이 열려 있는 동안 문서를 **2px 내려 둔 채 유지** → `canScrollVertically(-1)=true` → 새로고침 가로채기 없음. `window.StudyLab.holdScroll(token)`/`releaseScroll(token)`(app.js · 참조 카운트식, 닫으면 원래 scrollY 복원), 문서가 짧으면 `html.modal-scroll-hold body { min-height: 100dvh + 8px }` 로 8px 여지 확보.
   - `html, body` · 모달 스크롤러(`.poca-binder`, `.poca-exchange`, `.ask-modal`)에 `overscroll-behavior-y: none`, `.modal-overlay` 에 `contain` + `overflow-y: auto` → 모달 경계·배경 드래그가 문서로 번지거나 문서 scrollTop 을 0 으로 떨어뜨리지 않음.
   - `.modal-overlay` 는 `align-items: flex-start` + `.modal { margin-top: auto }` 로 하단 정렬을 유지하면서 내용이 화면보다 길면 오버레이가 스크롤돼 맨 위까지 닿는다.
-  - 캐시 버스터: `style.css` · `poca.js` · `app.js` · `study.js` `?v=20261220-scrollhold`.
+  - 캐시 버스터: `style.css` `?v=20261220-scrollhold2` · `poca.js`·`app.js`·`study.js` `?v=20261220-scrollhold`.
+  - **하단 탭 바 여백**: 학습지원.apk 하단 5탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)가 웹뷰 위에 겹쳐 있어, 맨 아래 버튼이 가려졌습니다. 모달 스크롤 영역(`.poca-binder`·`.poca-exchange`·`.ask-modal`) `padding-bottom: var(--modal-bottom-clear)` = `calc(124px + env(safe-area-inset-bottom))` → 맨 아래까지 스크롤하면 초록색 `닫기` 버튼이 탭 바(솟은 해설 원 포함) 위로 여유 있게 올라옴(실측 136px).
 - 남는 한계(웹으로 못 막음): 모달이 아닌 일반 페이지에서 문서가 진짜 맨 위(scrollY=0)일 때의 당겨서 새로고침은 앱 고유 기능 그대로. 다른 탭(C15·OMR·해설·영어)의 내부 스크롤 영역은 각 앱에서 같은 처리가 필요하며, 웹만으로 전 구간을 확실히 막으려면 APK `SwipeRefreshLayout.setOnChildScrollUpCallback` + JS 브리지가 필요하다.
+- 스크롤되지 않는 하단 정렬 모달(조각 팝업 `.poca-award`·확대 `.poca-zoom`·`openConfirm`)은 아직 탭 바 위로 올리지 않았다(이번 제보는 스크롤 모달의 맨 아래 버튼). 실기기에서 가려지면 같은 `--modal-bottom-clear` 방식으로 올리면 된다.
 
 - `qa/qa_study_360.py` — 공부 모드 QA: 홈(탭 없이 공부 카드 2개·진행률) → 과학 6단원(개념 카드·SVG·확인 5문항·힌트 게이팅·즉시 채점·다시 풀기·AI 질문 모달) → 국어 4세트(문단 번호·핵심어·하이라이트·메모·명제 O/X·서술형 자가 체크·모의 Gemini 응답으로 AI 첨삭/AI 질문 검증) → 새로고침 유지 → 테마 토글(자동/라이트/다크) → 키 패널(`keys.enc.json` 감지·틀린 비밀번호·붙여넣기 복호화·삭제) → 딥링크(`?code=SC101`, `?code=KR101`, `?study=`, `#`) → 데스크톱 뷰포트 → 360px 가로 넘침 0건. 정답 클릭 뒤에는 포카 조각 팝업을 `dismiss_poca()`로 닫는다.
 - `qa/qa_poca_360.py` — 포카 v2 QA: 홈 한 줄 제목·진입 카드 → 빈 바인더(10카드·40잠금·시즌 탭) → 시즌 2 탭 → 스페셜(타일·확대 모달 홀로그램 링·★ SPECIAL) → 업그레이드(중복 4) → 중복 4조각 교환 모달 → 다크 모드 → 과학 정답 S2 조각/완성/여분 중복 팝업 → prefers-reduced-motion → omr/vocab.html S2 팝업(같은 오리진 공유, `QA_SERVE_ROOT`로 study-lab·omr 형제 폴더 서빙).
-- `qa/qa_poca_scroll_360.py` — 모달 스크롤·당겨서 새로고침 대응 QA(360×800 · 390×844): 바인더 열기 직후 문서 scrollTop>=2(hold) · 모달 scrollTop 0 · 헤더·×·시즌 탭 노출/터치 · overscroll-behavior-y computed style · 맨 아래→맨 위 휠 스크롤에서 모달 scrollTop 0 & 문서 scrollTop 유지 · 모달 맨 위 overscroll·배경 드래그 체이닝 없음 · 닫기 후 scrollTop 복원 · 스크롤된 공부 화면에서 열기/닫기 · AI 질문 모달 · 콘솔 오류 0 · 가로 넘침 0.
+- `qa/qa_poca_scroll_360.py` — 모달 스크롤·당겨서 새로고침 대응 QA(360×800 · 390×844): 바인더 열기 직후 문서 scrollTop>=2(hold) · 모달 scrollTop 0 · 헤더·×·시즌 탭 노출/터치 · overscroll-behavior-y computed style · padding-bottom>=124px · 맨 아래에서 닫기 버튼이 화면 아래끝에서 >=112px(탭 바·솟은 해설 원에 안 가려짐) · 맨 아래→맨 위 휠 스크롤에서 모달 scrollTop 0 & 문서 scrollTop 유지 · 모달 맨 위 overscroll·배경 드래그 체이닝 없음 · 닫기 후 scrollTop 복원 · 스크롤된 공부 화면에서 열기/닫기 · AI 질문 모달 · 콘솔 오류 0 · 가로 넘침 0.
 - `qa/test_poca_v2_logic.py` — 단위 로직(quickjs, Node 불필요) 110체크: 카탈로그·확률 경계·시즌 70/30·50/50·v1 마이그레이션·중복/업그레이드/교환·보상 카운터 분리·바인더/확대/교환/팝업 HTML·omr `VocabCore.Poca` 교차 호환.
 - `qa/test_poca_v2_study_hooks.py` — study.js 통합 18체크: 과학·국어 정답 지급·재지급 차단·S2/여분 중복 팝업.
 

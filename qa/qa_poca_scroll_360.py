@@ -10,13 +10,14 @@
   2) 헤더·닫기(×)·시즌 탭이 화면 안에 온전히 보임(상단 잘림 없음)
   3) overscroll-behavior computed style 확인
   4) 맨 아래 → 맨 위로 스크롤: 모달 scrollTop == 0, 그동안 문서 scrollTop 은 계속 >= 2 (0 으로 돌아가지 않음)
+     · 맨 아래에서 초록색 닫기 버튼이 하단 탭 바(+솟은 해설 원)에 안 가리도록 화면 아래끝에서 112px 이상 떠 있음 · padding-bottom >= 124px
   5) 모달 맨 위에서 더 위로(overscroll) · 배경(오버레이) 쓸어내림 → 문서 scrollTop 유지(체이닝 없음)
   6) 닫기 → 문서 scrollTop 원래대로(0), hold 해제
   7) 스크롤된 공부 화면에서 열기 → 문서 위치 보존 · 닫으면 복원 / AI 질문 모달(.ask-modal)도 동일
   8) 콘솔/페이지 오류 0 · 360px 가로 넘침 0
 실행: QA_OUT=/workspace/downloads/study-lab-poca-scroll-qa CHROME_PATH=... python3 qa/qa_poca_scroll_360.py
 """
-import http.server, threading, functools, os, json, sys
+import http.server, threading, functools, os, json, sys, base64
 from playwright.sync_api import sync_playwright
 
 ROOT = os.environ.get("STUDY_LAB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,9 +56,11 @@ def bind_state(page):
         const at = document.elementFromPoint(x, y); return !!at && (at === el || el.contains(at)); };
       const cs = getComputedStyle(m), co = getComputedStyle(ov);
       const h3 = m.querySelector('.poca-head h3'), x = m.querySelector('.poca-x'), tabs = m.querySelector('.poca-tabs');
+      const closeBtn = m.querySelector('.poca-close-btn');
       return {
         doc: document.scrollingElement.scrollTop, m: m.scrollTop,
         mMax: m.scrollHeight - m.clientHeight,
+        padBottom: parseFloat(cs.paddingBottom),
         held: !!(window.StudyLab && window.StudyLab.isHoldingScroll()),
         cls: document.documentElement.className,
         htmlOS: getComputedStyle(document.documentElement).overscrollBehaviorY,
@@ -65,6 +68,7 @@ def bind_state(page):
         modalOS: cs.overscrollBehaviorY, ovOS: co.overscrollBehaviorY, ovOverflowY: co.overflowY,
         innerH: innerHeight, innerW: innerWidth,
         h3: r(h3), h3Hit: hit(h3), x: r(x), xHit: hit(x), tabs: r(tabs), tabsHit: hit(tabs),
+        closeBtn: closeBtn ? r(closeBtn) : null, closeBtnHit: closeBtn ? hit(closeBtn) : false,
         modal: r(m)
       };
     }""")
@@ -76,6 +80,11 @@ def run_viewport(browser, env, w, h):
     errs = []
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
+    # sync.js 는 api.github.com(무인증 60회/시)을 불러온다 — 스크롤 검증과 무관한 속도제한 403 콘솔 오류를 막기 위해 QA 에서는 고정 응답
+    page.route("https://api.github.com/**", lambda route: route.fulfill(
+        status=200, content_type="application/json",
+        headers={"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*"},
+        body=json.dumps({"sha": "qa-stub", "encoding": "base64", "content": base64.b64encode(b'{"v":1}').decode()})))
     page.goto(LAB, wait_until="networkidle")
     page.wait_for_timeout(400)
 
@@ -97,6 +106,7 @@ def run_viewport(browser, env, w, h):
     check(s["htmlOS"] == "none" and s["bodyOS"] == "none", f"[{tag}] html/body overscroll-behavior-y=none ({s['htmlOS']}/{s['bodyOS']})")
     check(s["modalOS"] == "none", f"[{tag}] .poca-binder overscroll-behavior-y=none ({s['modalOS']})")
     check(s["ovOS"] == "contain" and s["ovOverflowY"] == "auto", f"[{tag}] .poca-overlay overscroll-behavior-y=contain · overflow-y=auto ({s['ovOS']}/{s['ovOverflowY']})")
+    check(s["padBottom"] >= 124, f"[{tag}] 모달 padding-bottom={s['padBottom']:.0f}px (>=124px + safe-area → 하단 탭 바 여백)")
     shot(page, f"poca-scroll-{tag}-01-open.png")
 
     # 4) 맨 아래 → 다시 맨 위
@@ -105,6 +115,12 @@ def run_viewport(browser, env, w, h):
     sb = page.evaluate("({doc: document.scrollingElement.scrollTop, m: document.querySelector('.poca-binder').scrollTop, max: document.querySelector('.poca-binder').scrollHeight - document.querySelector('.poca-binder').clientHeight})")
     check(abs(sb["m"] - sb["max"]) <= 1, f"[{tag}] 맨 아래 스크롤 도달 (scrollTop={sb['m']:.0f}/{sb['max']:.0f})")
     check(sb["doc"] >= 2, f"[{tag}] 맨 아래에서도 문서 scrollTop={sb['doc']} 유지(>=2) → 위로 올릴 때 새로고침 가로채기 없음")
+    sb2 = bind_state(page)
+    cb = sb2["closeBtn"]
+    clearance = (sb2["innerH"] - cb["bottom"]) if cb else 0
+    check(cb is not None and clearance >= 112, f"[{tag}] 맨 아래: 닫기 버튼이 화면 아래끝에서 {clearance:.0f}px 떠 있음 (>=112px → 탭 바·솟은 해설 원에 안 가려짐, bottom={cb['bottom']:.0f}/innerH={sb2['innerH']})")
+    check(cb is not None and cb["top"] >= 0 and sb2["closeBtnHit"], f"[{tag}] 맨 아래: 닫기 버튼 온전히 보이고 터치 가능 (top={cb['top']:.0f})")
+    check(sb2["m"] >= sb2["mMax"] - 1, f"[{tag}] 맨 아래 끝까지 스크롤됨 (scrollTop={sb2['m']:.0f}/{sb2['mMax']:.0f})")
     shot(page, f"poca-scroll-{tag}-02-bottom.png")
     # 위로 스크롤 (실제 휠 제스처 여러 번)
     box = page.locator(".poca-binder").bounding_box()
@@ -170,8 +186,10 @@ def run_viewport(browser, env, w, h):
         page.wait_for_timeout(150)
         ah = page.evaluate("""() => { const m = document.querySelector('.ask-modal');
             return {doc: document.scrollingElement.scrollTop, held: window.StudyLab.isHoldingScroll(),
-                    os: getComputedStyle(m).overscrollBehaviorY, h3top: m.querySelector('.ask-head h3').getBoundingClientRect().top}; }""")
+                    os: getComputedStyle(m).overscrollBehaviorY, padBottom: parseFloat(getComputedStyle(m).paddingBottom),
+                    h3top: m.querySelector('.ask-head h3').getBoundingClientRect().top}; }""")
         check(ah["doc"] >= 2 and ah["held"] and ah["os"] == "none", f"[{tag}] AI 질문 모달 hold: doc={ah['doc']} held={ah['held']} overscroll={ah['os']}")
+        check(ah["padBottom"] >= 124, f"[{tag}] AI 질문 모달 padding-bottom={ah['padBottom']:.0f}px (>=124px)")
         check(ah["h3top"] >= 0, f"[{tag}] AI 질문 모달 헤더 노출 (top={ah['h3top']:.0f})")
         page.locator('.ask-modal [data-st-action="ask-close"]').first.click()
         page.wait_for_timeout(150)

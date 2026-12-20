@@ -78,6 +78,9 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); ov
 /* 모달(내부 스크롤) 이 열려 있는 동안 문서를 2px 내려 둔 채 유지 — app.js holdScroll()/releaseScroll() 참고.
  * (문서가 짧아 스크롤할 수 없을 때도 8px 스크롤 여지를 만든다.) */
 html.modal-scroll-hold body { min-height: calc(100vh + 8px); min-height: calc(100dvh + 8px); }
+/* 모달 스크롤 영역 하단 여백 — 학습지원.apk 오버레이 하단 탭 바(56dp 바탕 + 가운데 솟은 해설 원 74dp)
+ * 에 가려지지 않도록 맨 아래 버튼이 충분히 올라오게 한다(2026-12-20 추가 제보). */
+:root { --modal-bottom-clear: calc(124px + env(safe-area-inset-bottom)); }
 body {
   font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
   font-size: 15px;
@@ -457,7 +460,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .q-item.flash { animation: qflash 1.6s ease; }
 
 /* ─────────── AI에게 더 물어보기 모달 ─────────── */
-.modal.ask-modal { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }
+.modal.ask-modal { max-height: 88vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding-bottom: var(--modal-bottom-clear); }
 .ask-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .ask-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
 .ask-close { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
@@ -539,7 +542,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 /* ── 바인더 ── */
 .modal.poca-binder {
   max-width: 480px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none;
-  padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px;
+  padding: 15px 14px var(--modal-bottom-clear); border-radius: 22px;
 }
 .poca-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding-right: 34px; }
 .poca-head-main { min-width: 0; }
@@ -821,7 +824,7 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-exchange-panel.locked .pxp-title { color: var(--muted); }
 .pxp-sub { font-size: 10.5px; font-weight: 700; }
 
-.modal.poca-exchange { max-width: 440px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding: 15px 14px calc(14px + env(safe-area-inset-bottom)); border-radius: 22px; position: relative; }
+.modal.poca-exchange { max-width: 440px; max-height: 93vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; padding: 15px 14px var(--modal-bottom-clear); border-radius: 22px; position: relative; }
 .poca-exchange h3 { margin: 1px 0 6px; font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; padding-right: 30px; }
 .poca-ex-lead { margin: 0 0 9px; font-size: 11px; line-height: 1.6; color: var(--muted); }
 .poca-ex-lead b { color: var(--ink); }
