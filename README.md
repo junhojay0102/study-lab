@@ -182,6 +182,17 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 - 남는 한계(웹으로 못 막음): 모달이 아닌 일반 페이지에서 문서가 진짜 맨 위(scrollY=0)일 때의 당겨서 새로고침은 앱 고유 기능 그대로. 다른 탭(C15·OMR·해설·영어)의 내부 스크롤 영역은 각 앱에서 같은 처리가 필요하며, 웹만으로 전 구간을 확실히 막으려면 APK `SwipeRefreshLayout.setOnChildScrollUpCallback` + JS 브리지가 필요하다.
 - 스크롤되지 않는 하단 정렬 모달(조각 팝업 `.poca-award`·확대 `.poca-zoom`·`openConfirm`)은 아직 탭 바 위로 올리지 않았다(이번 제보는 스크롤 모달의 맨 아래 버튼). 실기기에서 가려지면 같은 `--modal-bottom-clear` 방식으로 올리면 된다.
 
+### ☁ 동기화 상태 칩 위치·크기 수정 (2026-12-20)
+
+- 증상: `STUDY MODE · 과학 개념 1회독` 화면에서 오른쪽에 떠 있던 **`⏳ 저장 중` / `☁ 동기화됨` 배지**(`sync.js` `.psync-chip`)가 본문 설명(`척추동물`·`무척추동물`) 위로 올라와 글자를 덮음("동기화됨이 위로 올라온 문제" 제보).
+- 원인: `.psync-chip { position: fixed; right: 10px; bottom: calc(74px + env(safe-area-inset-bottom)); padding: 6px 10px; font: 800 11px }` — 탭 바가 웹뷰 바닥을 덮는다고 보고 `bottom` 을 74px 로 크게 잡았는데, 실제로는 (v1.4.x 레이아웃은 웹뷰가 이미 탭 영역 위에서 끝나고, v1.5.0+ 오버레이 레이아웃도 웹뷰 바닥을 20dp 만 덮어서) 배지가 본문 한가운데쯤 떴다.
+- 수정(`sync.js` 인젝 스타일만, 동기화 로직·`sync-data` 무관):
+  - 배지를 **오른쪽 아래 모서리, 탭 바 바로 위**로 낼리고 더 작게: `right: 8px`, `bottom: calc(10px + env(safe-area-inset-bottom))`, `padding: 3px 8px`, `font-size: 10px`, `gap: 3px`, `opacity: .86`.
+  - 학습지원 앱(UA 에 `StudySupport/`)은 `html.psync-in-app .psync-chip` → `bottom: 36px + safe-area` (오버레이 탭 바가 덮는 20dp + 모서리 곡선 위로).
+  - `#app.study { padding-bottom: 64px + safe-area }` — 마지막 내용이 배지 밑에 깔리지 않게.
+  - 캐시 버스터: `style.css` `?v=20261220-chipfix` · `sync.js` `?v=20261220-chipfix`.
+- 참고: `english` 저장소의 `sync.js` 에도 같은 `.psync-chip` 스타일이 복사본으로 들어 있음(이번 수정은 study-lab 범위).
+
 - `qa/qa_study_360.py` — 공부 모드 QA: 홈(탭 없이 공부 카드 2개·진행률) → 과학 6단원(개념 카드·SVG·확인 5문항·힌트 게이팅·즉시 채점·다시 풀기·AI 질문 모달) → 국어 4세트(문단 번호·핵심어·하이라이트·메모·명제 O/X·서술형 자가 체크·모의 Gemini 응답으로 AI 첨삭/AI 질문 검증) → 새로고침 유지 → 테마 토글(자동/라이트/다크) → 키 패널(`keys.enc.json` 감지·틀린 비밀번호·붙여넣기 복호화·삭제) → 딥링크(`?code=SC101`, `?code=KR101`, `?study=`, `#`) → 데스크톱 뷰포트 → 360px 가로 넘침 0건. 정답 클릭 뒤에는 포카 조각 팝업을 `dismiss_poca()`로 닫는다.
 - `qa/qa_poca_360.py` — 포카 v2 QA: 홈 한 줄 제목·진입 카드 → 빈 바인더(10카드·40잠금·시즌 탭) → 시즌 2 탭 → 스페셜(타일·확대 모달 홀로그램 링·★ SPECIAL) → 업그레이드(중복 4) → 중복 4조각 교환 모달 → 다크 모드 → 과학 정답 S2 조각/완성/여분 중복 팝업 → prefers-reduced-motion → omr/vocab.html S2 팝업(같은 오리진 공유, `QA_SERVE_ROOT`로 study-lab·omr 형제 폴더 서빙).
 - `qa/qa_poca_scroll_360.py` — 모달 스크롤·당겨서 새로고침 대응 QA(360×800 · 390×844): 바인더 열기 직후 문서 scrollTop>=2(hold) · 모달 scrollTop 0 · 헤더·×·시즌 탭 노출/터치 · overscroll-behavior-y computed style · padding-bottom>=124px · 맨 아래에서 닫기 버튼이 화면 아래끝에서 >=112px(탭 바·솟은 해설 원에 안 가려짐) · 맨 아래→맨 위 휠 스크롤에서 모달 scrollTop 0 & 문서 scrollTop 유지 · 모달 맨 위 overscroll·배경 드래그 체이닝 없음 · 닫기 후 scrollTop 복원 · 스크롤된 공부 화면에서 열기/닫기 · AI 질문 모달 · 콘솔 오류 0 · 가로 넘침 0.

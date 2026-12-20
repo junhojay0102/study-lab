@@ -351,7 +351,9 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .study-home-foot { margin: 14px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
 
 /* ─────────── 공부 모드 공통 ─────────── */
-#app.study { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+/* 하단 오른쪽 동기화 상태 칩(sync.js .psync-chip, 높이 ≈ 20px)이 마지막 내용을 가리지 않도록 아래 여유를 둔다.
+ * 학습지원 앱에서는 칩이 탭 바 위 36px 에 뜨므로 36+20 보다 큰 64px. */
+#app.study { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .study-head { display: flex; align-items: center; gap: 8px; padding: 2px 0 8px; }
 .study-head-main { flex: 1 1 auto; min-width: 0; }
 .study-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: 0.05em; color: var(--muted); }

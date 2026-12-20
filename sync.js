@@ -498,11 +498,16 @@
     if (!document.getElementById("psyncStyle")) {
       var st = document.createElement("style");
       st.id = "psyncStyle";
+      /* 동기화 상태 칩 — 화면 오른쪽 아래 모서리, 탭 바 바로 위에 작게 둔다.
+         (예전 bottom:74px 은 본문 설명 위로 너무 올라와 글자를 덮었다 — 2026-12-20)
+         학습지원 앱(WebView)은 UA 에 StudySupport/ 가 붙고, 하단 탭 바가 웹뷰 아래 20dp 를 덮으므로
+         html.psync-in-app 에서 36px 띄운다. 일반 모바일 브라우저는 10px + safe-area. */
       st.textContent =
-        '.psync-chip{position:fixed;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:46;display:inline-flex;align-items:center;gap:4px;margin:0;padding:6px 10px;border-radius:999px;border:1px solid rgba(120,130,150,.35);background:rgba(255,253,248,.94);color:#3b4252;font:800 11px/1.2 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 2px 8px rgba(15,20,30,.14);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:.94}' +
-        '.psync-chip.saving{opacity:.8}' +
+        '.psync-chip{position:fixed;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:46;display:inline-flex;align-items:center;gap:3px;margin:0;padding:3px 8px;border-radius:999px;border:1px solid rgba(120,130,150,.35);background:rgba(255,253,248,.92);color:#3b4252;font:800 10px/1.2 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;box-shadow:0 1px 5px rgba(15,20,30,.16);cursor:pointer;-webkit-tap-highlight-color:transparent;opacity:.86}' +
+        'html.psync-in-app .psync-chip{bottom:calc(36px + env(safe-area-inset-bottom))}' +
+        '.psync-chip.saving{opacity:.7}' +
         '.psync-chip.error{border-color:#d97706;color:#b45309}' +
-        '@media (prefers-color-scheme:dark){.psync-chip{background:rgba(27,30,38,.94);color:#e6e9f0;border-color:rgba(150,160,180,.3)}.psync-chip.error{color:#fbbf24}}' +
+        '@media (prefers-color-scheme:dark){.psync-chip{background:rgba(27,30,38,.92);color:#e6e9f0;border-color:rgba(150,160,180,.3)}.psync-chip.error{color:#fbbf24}}' +
         '.psync-modal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(12,15,22,.55)}' +
         '.psync-modal.open{display:flex}' +
         '.psync-card{width:100%;max-width:360px;background:#fffdf8;color:#1e2430;border-radius:20px;padding:16px 16px 14px;box-shadow:0 12px 40px rgba(0,0,0,.28);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}' +
@@ -525,6 +530,9 @@
     }
 
     if (!S.chip) {
+      try {
+        if (/StudySupport\//.test(navigator.userAgent || "")) document.documentElement.classList.add("psync-in-app");
+      } catch (e) { /* */ }
       var chip = document.createElement("button");
       chip.type = "button";
       chip.id = "progressSyncChip";
