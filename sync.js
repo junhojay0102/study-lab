@@ -10,6 +10,7 @@
  *      time      : total_seconds 최댓값 · reset_seq/spent_seq 최댓값 · bucket_seconds 는 reset_seq 높은 쪽 우선
  *      study_lab : 문항별 합집합 · 충돌 시 updatedAt 이 최신인 쪽(같으면 로컬) · 힌트/해설은 OR
  *      vocab     : FSRS 카드는 last(최근 복습)가 최신인 쪽 · 나머지는 updatedAt 최신 쪽 + 합집합
+ *                  examDate·examTime(시험일·시험 시간 "HH:MM" KST)은 updatedAt 최신 쪽 · 한쪽만 있으면 있는 쪽(빈 값으로 덮어쓰지 않음)
  *                  resetAt(학습 기록 초기화 시각)보다 오래된 카드(last <= resetAt)와 리셋 이전 상태는 되살리지 않는다
  *      stars     : 📖 암기 리스트 별표(hamboka.list.stars) 단어별 {v:1|0, t:ms} 최신 우선 (해제는 tombstone)
  *                  resetAt(학습 기록 초기화 시각) 이하의 별표·해제는 되살리지 않는다 · FSRS/포카/시간/시청권과 분리
@@ -122,7 +123,7 @@
     }
     if (k === K.vocab) {
       var v = Core.normalizeVocab(val);
-      return !Object.keys(v.cards).length && !v.selected.length && !v.customSets.length && !v.examDate &&
+      return !Object.keys(v.cards).length && !v.selected.length && !v.customSets.length && !v.examDate && !v.examTime &&
         !v.poca.streak && !v.stats.answered && !v.stats.correct && !v.resetAt;
     }
     if (k === K.reward) {
@@ -1080,6 +1081,7 @@
       v: 1,
       resetAt: 0,
       examDate: "",
+      examTime: "",
       selected: [],
       cards: {},
       customSets: [],
@@ -1093,6 +1095,8 @@
     if (!isObj(raw)) return d;
     d.resetAt = Math.max(0, Math.floor(num(raw.resetAt)));
     d.examDate = typeof raw.examDate === "string" ? raw.examDate : "";
+    /* 시험 시간 "HH:MM" KST — 없거나(구 기록) 잘못된 값이면 ""(미설정 · 계산할 땐 00:00) */
+    d.examTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(str(raw.examTime).trim()) ? str(raw.examTime).trim() : "";
     if (Array.isArray(raw.selected)) d.selected = raw.selected.filter(function (x) { return typeof x === "string"; });
     if (isObj(raw.cards)) {
       Object.keys(raw.cards).forEach(function (id) { if (isObj(raw.cards[id])) d.cards[id] = clone(raw.cards[id]); });
@@ -1150,6 +1154,7 @@
       var W = preferB ? B : A;
       out.selected = W.selected.slice();
       out.examDate = W.examDate;
+      out.examTime = W.examTime;
       out.poca = { streak: W.poca.streak };
       out.stats = { answered: W.stats.answered, correct: W.stats.correct };
     } else {
@@ -1158,6 +1163,8 @@
       else out.selected = (preferB ? B.selected : A.selected).slice();
 
       out.examDate = !A.examDate ? B.examDate : !B.examDate ? A.examDate : (preferB ? B.examDate : A.examDate);
+      /* examTime 도 examDate 와 같은 규칙 — 한쪽이 비어 있으면(미설정·구 기록) 있는 쪽을 살리고, 둘 다 있으면 updatedAt 최신 쪽 */
+      out.examTime = !A.examTime ? B.examTime : !B.examTime ? A.examTime : (preferB ? B.examTime : A.examTime);
       out.poca = { streak: preferB ? B.poca.streak : A.poca.streak };
       out.stats = {
         answered: Math.max(A.stats.answered, B.stats.answered),

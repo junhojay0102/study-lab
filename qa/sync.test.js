@@ -136,6 +136,43 @@ test("vocab: 한쪽에만 데이터가 있으면 빈 쪽이 덮지 않음", () =
   assert.strictEqual(m.stats.answered, 3);
 });
 
+/* ── 3.4 examTime: 시험 시간("HH:MM" KST) 보존·정규화·LWW 병합 ── */
+test("vocab examTime: 없음(구 기록)→빈 문자열 · 잘못된 값→빈 문자열 · '09:00' 유지 · defaultVocab/emptyDoc 에 examTime 포함", () => {
+  assert.strictEqual(Core.normalizeVocab({ examDate: "2026-12-21" }).examTime, "", "missing examTime → empty (backward compat)");
+  assert.strictEqual(Core.normalizeVocab({ examTime: "9:00" }).examTime, "", "unpadded invalid → empty");
+  assert.strictEqual(Core.normalizeVocab({ examTime: "25:00" }).examTime, "", "out of range → empty");
+  assert.strictEqual(Core.normalizeVocab({ examTime: "09:00" }).examTime, "09:00");
+  assert.strictEqual(Core.normalizeVocab({ examTime: " 09:00 " }).examTime, "09:00", "trimmed");
+  assert.strictEqual(Core.defaultVocab().examTime, "", "defaultVocab has examTime");
+  assert.strictEqual(Core.emptyDoc().vocab.examTime, "", "emptyDoc.vocab has examTime");
+  assert.strictEqual(Core.normalizeDoc({ vocab: { examTime: "09:00" } }).vocab.examTime, "09:00", "normalizeDoc keeps examTime");
+  assert.strictEqual(Core.dataOfDoc(Core.normalizeDoc({ vocab: { examTime: "09:00" } })).vocab.examTime, "09:00", "dataOfDoc keeps examTime");
+});
+
+test("vocab examTime: updatedAt 이 최신인 쪽 우선(둘 다 있을 때) · 한쪽이 비면(미설정·구 기록) 있는 쪽 유지", () => {
+  const local = { v: 1, examDate: "2026-12-21", examTime: "09:00", updatedAt: 300, selected: ["day23"], cards: {}, poca: { streak: 0 }, stats: { answered: 0, correct: 0 } };
+  const remote = { v: 1, examDate: "2026-12-21", examTime: "10:00", updatedAt: 200, selected: ["day23"], cards: {}, poca: { streak: 0 }, stats: { answered: 0, correct: 0 } };
+  assert.strictEqual(Core.mergeVocab(local, remote).examTime, "09:00", "local newer wins");
+  assert.strictEqual(Core.mergeVocab(remote, local).examTime, "09:00", "order-independent: newer still wins");
+  const localOlder = Object.assign({}, local, { updatedAt: 100 });
+  assert.strictEqual(Core.mergeVocab(localOlder, remote).examTime, "10:00", "remote newer wins");
+  const localSet = Object.assign({}, local); delete localSet.examTime;
+  assert.strictEqual(Core.mergeVocab(localSet, remote).examTime, "10:00", "empty local does not wipe remote examTime");
+  const remoteSet = Object.assign({}, remote); delete remoteSet.examTime;
+  assert.strictEqual(Core.mergeVocab(local, remoteSet).examTime, "09:00", "empty remote does not wipe local examTime");
+});
+
+test("vocab examTime: resetAt 초기화 시 examTime 도 비워짐 · mergeDocs→dataOfDoc 경로에서 보존", () => {
+  const T1 = 1000, T2 = 2000;
+  const localReset = { v: 1, resetAt: T2, updatedAt: T2, examDate: "", examTime: "", selected: [], cards: {}, customSets: [], poca: { streak: 0 }, stats: { answered: 0, correct: 0 } };
+  const remoteOld = { v: 1, updatedAt: T1, examDate: "2026-12-21", examTime: "09:00", selected: ["day23"], cards: {}, poca: { streak: 0 }, stats: { answered: 0, correct: 0 } };
+  assert.strictEqual(Core.mergeVocab(localReset, remoteOld).examTime, "", "reset clears examTime");
+  assert.strictEqual(Core.mergeVocab(remoteOld, localReset).examTime, "", "reset clears examTime (reverse)");
+  const merged = Core.mergeDocs({ vocab: { v: 1, examDate: "2026-12-21", examTime: "09:00", selected: ["day23"], cards: {} }, ts: { science: 0, korean: 0, vocab: T1 } }, Core.emptyDoc(), "2026-12-20T13:00:00.000Z");
+  assert.strictEqual(merged.vocab.examTime, "09:00", "mergeDocs keeps examTime");
+  assert.strictEqual(Core.dataOfDoc(merged).vocab.examTime, "09:00", "dataOfDoc keeps examTime");
+});
+
 /* ── 3.5 resetAt: 학습 기록 초기화 후 좀비 카드 부활 방지 ── */
 test("vocab resetAt: 로컬 초기화(resetAt=T2, cards={}) + 원격 옛 카드(last=T1<T2) → {} 유지 (부활 없음)", () => {
   const T1 = 1000, T2 = 2000;
