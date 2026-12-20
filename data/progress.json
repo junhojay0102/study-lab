@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T14:13:03.572Z",
+  "updated_at": "2026-12-20T14:13:05.766Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -414,7 +414,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797775981516
+      "korean": 1797775982278
     }
   },
   "vocab": {
@@ -1162,10 +1162,6 @@
     "stats": {
       "answered": 0,
       "correct": 0
-    },
-    "activeSession": {
-      "updatedAt": 0,
-      "data": null
     },
     "updatedAt": 1797775976467
   },
