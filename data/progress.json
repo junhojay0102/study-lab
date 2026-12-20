@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-20T06:38:24.105Z",
+  "updated_at": "2026-12-20T06:41:23.574Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -34,12 +34,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 2879,
-    "bucket_seconds": 2879,
+    "total_seconds": 2884,
+    "bucket_seconds": 2884,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797748701375,
-    "updated_at": 1797748701969
+    "last_active": 1797748704204,
+    "updated_at": 1797748706967
   },
   "study_lab": {
     "science": {
@@ -816,34 +816,34 @@
   },
   "reward": {
     "v": 1,
-    "seq": 4,
+    "seq": 8,
     "receipt": {
       "payload": {
-        "v": 1,
-        "typ": "reward-receipt",
-        "iss": "study-gate-oracle",
         "alg": "RS256",
-        "receipt_id": "rcpt_05fc2aef4d0c776a",
-        "seq": 4,
-        "event_id": "ev_mxujeo7n_68f246bb91e55b3a6671",
-        "kind": "study",
-        "issued_at": "2026-12-19T23:53:31+09:00",
-        "event_at": "2026-12-19T23:53:29+09:00",
+        "bucket_study_seconds": 2884,
         "completed_cards": 0,
-        "total_study_seconds": 2182,
-        "bucket_study_seconds": 2182,
+        "enabled": true,
+        "event_at": "2026-12-20T15:41:19+09:00",
+        "event_id": "ev_mxvh9kw0_8e2008e424290a48d787",
+        "iss": "study-gate-oracle",
+        "issued_at": "2026-12-20T15:41:19+09:00",
+        "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
+        "kind": "study",
+        "prev_hash": "7fadd187b29507706b54873c75b18296c015fdc19ae7738869706145f891b456",
+        "receipt_id": "rcpt_c7382595c358a3a3",
+        "redemption_seq": 0,
+        "seq": 8,
+        "tickets_balance": 0,
         "tickets_earned": 0,
         "tickets_spent": 0,
-        "tickets_balance": 0,
-        "redemption_seq": 0,
-        "enabled": true,
-        "prev_hash": "d6a6764767b4625f026577ba477b18a45716158d30078fd3e54d11edda68200e",
-        "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1"
+        "total_study_seconds": 2884,
+        "typ": "reward-receipt",
+        "v": 1
       },
-      "signature": "leXWAhormtRvjrGlBtHUEYm+fjtLzhDbTKKoIju7U5B7Aqm5fZaEQSLvkw6ncNVTho9mH6Dn2kUgXc6PXUBwGEKc3Q67MX3M6kA4ri0C81yDB9iRQdJVRcfcyxgw9kHdoy8f7t9fVAh8oFJTBla81UiTqqKsuugHqiwzC3uwjLViOr7P4bzL9/TOh6ii6tE8tll989+7loL1KD3fRW96awWcGUnWlD8au3Gpktv7EzWlkHqQUk8iFlJUwZHUV2hTGzKGOTY5stZkl2ong9O1ULNCP4fOi/0bHIk+Gk+X/PEgCAnmJZPIoaOQqC5l9n5kTN1rCBVFXSz7oDMzc/7z1A=="
+      "signature": "UQ9b7bMagDfVkBYEC14houRtstzclf3dpRSni4tzdqd2gVWMdb2He6JC1BbVLa8Fg68xYZvO4YHPUTUyTOVK9pXLnyRPMALv4j7qq4byMvoC77bxOEC1j+T3Bi0iDUVDVHktW9WP4F/5SyNOVTLrLzYb8i8iY49ZMAre/jgzRou+LZJ4eFFjAe8yRAQfTaCLjJb9FfvAlf6f83e3cvjLxJkoFAIDwiybbtxTIrWOHC6fW7yeVaJwn+8ye36okmcppYITQFSS40EgVUqA4ebzFl7rcimShrafZVdV2zTE7wd3t/NEbR32cnNoB+F9HKNWnJjspL+pg521sxpl3rSGnw=="
     },
     "verified": true,
-    "verified_at": 1797692073067,
+    "verified_at": 1797748880550,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
