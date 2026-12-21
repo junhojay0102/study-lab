@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T12:52:13.698Z",
+  "updated_at": "2026-12-21T12:52:17.609Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -17,7 +17,7 @@
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 1,
+      "beomgyu": 2,
       "taehyun": 1,
       "soobin": 0,
       "yeonjun": 0,
@@ -29,7 +29,7 @@
       "s2_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 5,
+      "beomgyu": 6,
       "taehyun": 1,
       "soobin": 0,
       "yeonjun": 0,
@@ -281,10 +281,30 @@
         "card": "s2_beomgyu",
         "season": "s2",
         "at": 1797857436292
+      },
+      "KR208": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797857535390
       }
     },
     "completedCount": 5,
     "history": [
+      {
+        "code": "KR208",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1797857535390
+      },
       {
         "code": "KR207",
         "member": "beomgyu",
@@ -831,12 +851,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6718,
-    "bucket_seconds": 6718,
+    "total_seconds": 6723,
+    "bucket_seconds": 6723,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797857528955,
-    "updated_at": 1797857529600
+    "last_active": 1797857530906,
+    "updated_at": 1797857534601
   },
   "study_lab": {
     "science": {
@@ -1009,6 +1029,32 @@
           "model": "gemini-3.5-flash-lite",
           "fallback": false,
           "ts": 1797856491044
+        },
+        "KR208": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": false,
+              "note": "하딘의 해결책인 사유화나 국가의 강제 관리에 대한 언급이 누락됨."
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "감시, 단계적 제재, 함께 정하는 참여 등 오스트롬의 원칙을 지문 근거로 잘 포함함."
+            },
+            {
+              "index": 3,
+              "met": true,
+              "note": "하딘의 관점과 오스트롬의 자치 규칙 관점을 비교하여 서술함."
+            }
+          ],
+          "feedback": "하딘이 제시한 해결책인 '사유화'나 '국가의 강제 관리' 내용이 빠져 있어 아쉬워요. 다음에는 두 학자의 해결 방식이나 관리 주체의 차이를 조금 더 구체적으로 비교해 주면 완벽한 답이 될 거예요!",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797857535390
         }
       },
       "memos": {},
@@ -1016,7 +1062,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797857531628
+      "korean": 1797857535628
     }
   },
   "vocab": {
