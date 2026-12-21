@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T09:57:53.815Z",
+  "updated_at": "2026-12-21T10:00:27.520Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -8,7 +8,7 @@
       "taehyun": 4,
       "soobin": 2,
       "yeonjun": 0,
-      "hueningkai": 2,
+      "hueningkai": 3,
       "s2_beomgyu": 4,
       "s2_taehyun": 4,
       "s2_soobin": 2,
@@ -236,6 +236,20 @@
     },
     "completedCount": 4,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "grade": "SSR",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "at": 1797847224534
+      },
       {
         "code": "HYP",
         "member": "beomgyu",
