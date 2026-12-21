@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T12:34:48.812Z",
+  "updated_at": "2026-12-21T12:34:53.642Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -22,7 +22,7 @@
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 1,
+      "s2_beomgyu": 2,
       "s2_taehyun": 2,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
@@ -34,7 +34,7 @@
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 3,
+      "s2_beomgyu": 4,
       "s2_taehyun": 2,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
@@ -257,10 +257,30 @@
         "card": "hueningkai",
         "season": "s1",
         "at": 1797855966948
+      },
+      "KR204": {
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "at": 1797856491047
       }
     },
     "completedCount": 5,
     "history": [
+      {
+        "code": "KR204",
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1797856491047
+      },
       {
         "code": "KR202",
         "member": "hueningkai",
@@ -751,12 +771,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6519,
-    "bucket_seconds": 6519,
+    "total_seconds": 6524,
+    "bucket_seconds": 6524,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797856484422,
-    "updated_at": 1797856484599
+    "last_active": 1797856489057,
+    "updated_at": 1797856489600
   },
   "study_lab": {
     "science": {
@@ -899,6 +919,32 @@
           "model": "gemini-3.5-flash-lite",
           "fallback": false,
           "ts": 1797777940886
+        },
+        "KR204": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": true,
+              "note": "행복의 총량을 기준으로 판단한다고 서술함"
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "정원 명령(정언명령)을 언급하며 수단이 될 수 없다고 설명함"
+            },
+            {
+              "index": 3,
+              "met": true,
+              "note": "공리주의와 의무론의 결론 차이를 5명을 살리는 선택과 수단의 문제로 연결함"
+            }
+          ],
+          "feedback": "공리주의와 의무론의 기준과 결론의 차이를 핵심 키워드를 잘 활용하여 훌륭하게 서술했어요. 다만 '정원 명령' 같은 오탈자를 조금 더 신경 쓰고, 두 입장의 근거를 지문의 표현에 맞춰 조금 더 명확하게 다듬으면 완벽한 답안이 될 거예요!",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1797856491044
         }
       },
       "memos": {},
@@ -906,7 +952,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797856486630
+      "korean": 1797856491628
     }
   },
   "vocab": {
