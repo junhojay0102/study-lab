@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T09:57:39.526Z",
+  "updated_at": "2026-12-21T09:57:46.865Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -16,7 +16,7 @@
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 2,
+      "beomgyu": 3,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
@@ -205,10 +205,36 @@
         "source": "hyp100",
         "slot": 1,
         "exam_key": "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E"
+      },
+      "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E_P2": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797847063478,
+        "source": "hyp100",
+        "slot": 2,
+        "exam_key": "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E"
       }
     },
     "completedCount": 4,
     "history": [
+      {
+        "code": "HYP",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 3,
+        "special": false,
+        "at": 1797847063478,
+        "source": "hyp100",
+        "exam_key": "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E",
+        "slot": 2
+      },
       {
         "code": "HYP",
         "member": "taehyun",
@@ -1518,25 +1544,25 @@
   },
   "reward": {
     "v": 1,
-    "seq": 13,
+    "seq": 14,
     "receipt": {
       "payload": {
         "alg": "RS256",
-        "bonus_pieces_total": 5,
+        "bonus_pieces_total": 6,
         "bucket_study_seconds": 2884,
         "completed_cards": 0,
         "enabled": true,
         "event_at": "2026-09-22T00:00:00+09:00",
-        "event_id": "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E:P1",
-        "hyp_claims_count": 5,
+        "event_id": "HYP_100_2026-09-22_3E1712EC-892D-81E8-AD0C-EBEA44BA230E:P2",
+        "hyp_claims_count": 6,
         "iss": "study-gate-oracle",
-        "issued_at": "2026-12-21T18:57:37+09:00",
+        "issued_at": "2026-12-21T18:57:43+09:00",
         "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
         "kind": "hyp100",
-        "prev_hash": "98b0591bf49e6c7cd750202fb087afc516866046fa183f97498721feaeeff7a2",
-        "receipt_id": "rcpt_25b22a3ddc227fcb",
+        "prev_hash": "16f5c3f742359eb9dc46e0318d888c45914fbd8b250fd9f18b697702178a1ee2",
+        "receipt_id": "rcpt_caa05223e29be00c",
         "redemption_seq": 0,
-        "seq": 13,
+        "seq": 14,
         "tickets_balance": 0,
         "tickets_earned": 0,
         "tickets_spent": 0,
@@ -1544,10 +1570,10 @@
         "typ": "reward-receipt",
         "v": 1
       },
-      "signature": "fsjX877bmKDbTJMEZfCBPosfkUOkEcieC8cYnFOYX5k5Hbq0ObqHwaEcosqLj7TIKD4bRFa56Qpek0K8O7OUCrJ5j7IavC57lWqFn3vDfV2b9dhfA16Df2K7HJxB33XzKu29cMdDnkyT9/tf+Jxh+eZSuAki4GSqXlrQiIipTrjRKeUQ9dyt8n+0+lCiJzPryWGj6v5wBvkzDCIjK1Zy5Tk3XUhvD4TZ30tx+5AwEsOXtpyZo3zYZyGKKfZiytMN61Li/AM5D0xJmDtyAqXltlvgNu9ibTfbN+uQpNyZVX7DFLCPbuV3BgDEBWkLIR1wdH5dLLGuZpdkY+JJ5Ab8Dw=="
+      "signature": "Pyf3FQm7/3yUAkvt1kGC30g1ZbSJQsDNYr+Nwy2MuQ9oHUTvo323r0B9piSSvhes0vDTWfzNNb7GonjZlbFyVjfzWTf2BxqKVDVldaegby5b1s5kKvt9s/5KIU554RtlcH5JMjA6iF7Udp6SbUQA55zoXtrCV/i9w81Bl0Dx34xUDjcBBNtZ9nlkG7MyVvR1JVF2oKyetlhapbPHq/8Ai9ALOzKUSi9FaC1Eti8AuCIJs7NomNnP6+PR3/N4GEoAgSuvfXcX9tDDYdKgw+3c0eC6TjXiClvdl7G04tNYqqz09NK8ewpeZ3eP/wCOjX1cePjQBOBIcm+bwGyUBjTX+Q=="
     },
     "verified": true,
-    "verified_at": 1797847056767,
+    "verified_at": 1797847063556,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
