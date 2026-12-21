@@ -97,12 +97,12 @@ with sync_playwright() as p:
 
     # ── 1) 캐시 버스터 · 기존 수정 보존 ──
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
-    check("poca.js?v=20261221-englabel" in srcs, f"index.html: poca.js?v=20261221-englabel 적용 — {[s for s in srcs if s.startswith('poca.js')]}")
+    check("poca.js?v=20261221-exchangestay" in srcs, f"index.html: poca.js?v=20261221-exchangestay 적용 — {[s for s in srcs if s.startswith('poca.js')]}")
     check("sync.js?v=20261220-resume" in srcs, f"index.html: sync.js?v=20261220-resume 유지 — {[s for s in srcs if s.startswith('sync.js')]}")
-    for s in ("style.css?v=20261220-kr2", "study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261220-kr2"):
+    for s in ("style.css?v=20261221-exchangestay", "study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261220-kr2"):
         check(any(x.endswith(s) for x in srcs) or s in page.content(), f"index.html: {s} 유지")
     poca_js = page.evaluate("fetch('poca.js').then(r => r.text())")
-    check("/^ENG_(STREAK|RETRO)_\\d+$/" in poca_js and "영어 보너스" not in poca_js, "배포 poca.js: ENG_(STREAK|RETRO) 정규식 적용 · '영어 보너스' 문자열 제거")
+    check("/^(ENG_(STREAK|RETRO)_\\d+|HYP_100_)/" in poca_js and "영어 보너스" not in poca_js, "배포 poca.js: ENG_(STREAK|RETRO)·HYP_100_ 정규식 적용 · '영어 보너스' 문자열 제거")
     check("captureLayerScroll" in poca_js and "restoreLayerScroll" in poca_js, "배포 poca.js: imefix 스크롤 보존(0f81c1c) 유지")
     study_js = page.evaluate("fetch(document.querySelector('script[src^=\"study.js\"]').src).then(r => r.text())")
     check("kor-ask" in study_js and "self-check" in study_js, "배포 study.js: kr2 · hidewithkey · selfcheckhide 코드 유지")

@@ -108,6 +108,7 @@
   let awardRes = null;     // 마지막 획득 결과
   let seasonFilter = "all"; // 바인더 탭: "all" | "s1" | "s2"
   let flash = null;        // 바인더 상단 1회 안내(교환/업그레이드 결과)
+  let exResult = null;     // 교환 창에서 방금 교환한 결과(창을 직접 닫을 때까지 유지)
 
   function emptyState() {
     const pieces = {}, dup = {};
@@ -568,17 +569,51 @@
     </div>`;
   }
 
+  /* 방금 교환한 결과 인라인 배너 — ① 받은 조각 프리뷰(+완성이면 🎊) ② 카드 진행도 */
+  function exResultHTML(res) {
+    const card = res && cardById(res.target);
+    if (!card) return "";
+    const justDone = !!res.completed;
+    const dupGained = !!res.duplicate;
+    const lit = justDone || dupGained ? PER_CARD : res.pieces;
+    const fresh = justDone ? PER_CARD - 1 : (dupGained ? -1 : res.pieces - 1);
+    let sub;
+    if (justDone) sub = "4/4 완성! 도감에 등록됐어 🎊";
+    else if (dupGained) sub = `완성 카드 여분 중복 → 총 ${res.dupCount}개`;
+    else sub = `${res.pieces}/4 조각 · ${PER_CARD - res.pieces}조각 더 모으면 완성`;
+    return `<div class="poca-ex-result${justDone ? " is-complete" : ""}${dupGained ? " is-dup" : ""} g-${card.cls}">`
+      + `<span class="poca-ex-res-art${justDone || dupGained ? " complete" : ""}${dupGained && isSpecial(state(), card) ? " special" : ""}" aria-hidden="true">`
+      + quadHTML(card, lit, fresh)
+      + (justDone || dupGained ? `<span class="poca-holo" aria-hidden="true"></span>` : "")
+      + `</span>`
+      + `<span class="poca-ex-res-main">`
+      + `<span class="poca-ex-res-kicker">${justDone ? "🎊 방금 교환 — 포카 완성!" : dupGained ? "🔁 방금 교환 — 여분 중복 +1" : "🔁 방금 교환 — 조각 +1"}</span>`
+      + `<span class="poca-ex-res-name"><b>${esc(card.name)}</b><span class="poca-season-chip ${card.season} mini">${esc(card.seasonTag)}</span><span class="poca-grade-badge g-${card.cls} mini">${esc(card.grade)}</span></span>`
+      + `<span class="poca-ex-res-sub">${esc(sub)}</span>`
+      + `</span></div>`;
+  }
+
   function exchangeModalHTML(st) {
     const dup = totalDup(st);
+    const can = dup >= DUP_EXCHANGE_COST;
+    const times = Math.floor(dup / DUP_EXCHANGE_COST);
+    /* 결과 배너 자리(미교환 시 안내)를 항상 같은 높이로 두어, 첫 교환 뒤에도 버튼 위치가 튀지 않게 한다 */
+    const resHtml = exResult
+      ? exResultHTML(exResult)
+      : `<div class="poca-ex-result is-idle"><span class="poca-ex-res-idle">👇 카드를 누르면 방금 받은 조각 결과가 여기에 바로 표시돼 · 창은 그대로 열려 있어!</span></div>`;
+    const emptyHtml = !can
+      ? `<div class="poca-ex-empty"><b>여분 중복을 모두 교환했어요</b><span>${dup > 0 ? `여분 중복 ${dup}개 남음 · ${DUP_EXCHANGE_COST - dup}개 더 모이면 다시 교환할 수 있어.` : "여분 중복 0개 · 완성 카드에서 여분 중복 조각이 나오면 다시 모여!"}</span></div>`
+      : "";
     const groups = SEASONS.map((sea) => {
       const rows = seasonCards(sea.id).map((c) => {
         const p = pieceCount(st, c), done = p >= PER_CARD, d = dupCountOf(st, c), sp = done && isSpecial(st, c);
         const effect = done ? `완성 · 여분 중복 ${d} → <b>여분 중복 +1</b>` : `${p}/4 조각 → <b>${p + 1}/4${p === 3 ? " (자동 완성!)" : ""}</b>`;
-        return `<button type="button" class="poca-ex-row g-${c.cls}${done ? " is-done" : ""}${sp ? " is-special" : ""}" data-poca-action="exchange-pick" data-c="${c.id}">`
+        const last = !!(exResult && exResult.target === c.id);
+        return `<button type="button" class="poca-ex-row g-${c.cls}${done ? " is-done" : ""}${sp ? " is-special" : ""}${last ? " is-last" : ""}${can ? "" : " is-locked"}" data-poca-action="exchange-pick" data-c="${c.id}"${can ? "" : ` disabled aria-disabled="true"`}>`
           + `<span class="poca-ex-thumb" style="background-image:url('${c.img}')" aria-hidden="true"></span>`
           + `<span class="poca-ex-main"><span class="poca-ex-name"><b>${esc(c.name)}</b><span class="poca-grade-badge g-${c.cls} mini">${esc(c.grade)}</span>${sp ? `<span class="poca-ex-star">★</span>` : ""}</span>`
           + `<span class="poca-ex-eff">${effect}</span></span>`
-          + `<span class="poca-ex-go">교환</span></button>`;
+          + `<span class="poca-ex-go">${can ? "교환" : "여분 부족"}</span></button>`;
       }).join("");
       return `<div class="poca-ex-group"><div class="poca-ex-group-title"><span class="poca-season-chip ${sea.id}">${sea.tag}</span> ${esc(sea.label)} · ${esc(sea.title)}</div>${rows}</div>`;
     }).join("");
@@ -587,6 +622,15 @@
         <button type="button" class="ask-close poca-x" data-poca-action="close" aria-label="교환 닫기">✕</button>
         <div class="poca-kicker">DUPLICATE EXCHANGE</div>
         <h3>🔁 중복 4조각 → 원하는 멤버 1조각 교환</h3>
+        <div class="poca-ex-top" role="status" aria-live="polite">
+          <div class="poca-ex-counts">
+            <span class="poca-ex-dup">여분 중복 <b>${dup}개</b></span>
+            <span class="poca-ex-sep">·</span>
+            <span class="poca-ex-times${can ? "" : " is-zero"}">${can ? `지금 <b>${times}회</b> 교환 가능` : "교환 가능 0회"}</span>
+          </div>
+          ${resHtml}
+          ${emptyHtml}
+        </div>
         <p class="poca-ex-lead">여분 중복 <b>${dup}개</b> 중 <b>4개</b>를 차감하고, 고른 카드 1장에 조각을 넣어. <b>미완성 카드</b>는 조각 +1(4/4가 되면 자동 완성!), <b>완성 카드</b>는 여분 중복 +1(스페셜 업그레이드용). 차감은 중복이 많은 카드부터!</p>
         ${groups}
         <button type="button" class="btn ghost poca-close-btn" data-poca-action="close">닫기</button>
@@ -727,14 +771,15 @@
       if (btn && btn.focus) btn.focus({ preventScroll: true });
     } catch (e) { /* */ }
   }
-  function openBinder() { layer = "binder"; zoomId = null; flash = null; renderLayer(); focusClose(); }
-  function openZoom(id, keepFlash) { if (!keepFlash) flash = null; layer = "zoom"; zoomId = id; renderLayer(); focusClose(); }
-  function openExchange() { if (!canExchange(state())) { toast(`여분 중복이 ${DUP_EXCHANGE_COST - totalDup(state())}개 부족해!`); return; } layer = "exchange"; flash = null; renderLayer(); focusClose(); }
-  function showAward(res) { if (!res) return; awardRes = res; layer = "award"; zoomId = null; flash = null; renderLayer(); focusClose(); }
+  function openBinder() { layer = "binder"; zoomId = null; flash = null; exResult = null; renderLayer(); focusClose(); }
+  function openZoom(id, keepFlash) { if (!keepFlash) flash = null; exResult = null; layer = "zoom"; zoomId = id; renderLayer(); focusClose(); }
+  function openExchange() { if (!canExchange(state())) { toast(`여분 중복이 ${DUP_EXCHANGE_COST - totalDup(state())}개 부족해!`); return; } layer = "exchange"; zoomId = null; flash = null; exResult = null; renderLayer(); focusClose(); }
+  function showAward(res) { if (!res) return; awardRes = res; layer = "award"; zoomId = null; flash = null; exResult = null; renderLayer(); focusClose(); }
   function closeLayer() {
-    flash = null;
-    if (layer === "zoom") { layer = "binder"; zoomId = null; renderLayer(); focusClose(); return; }   // 크게 보기 닫기 → 바인더로
-    if (layer === "exchange") { layer = "binder"; renderLayer(); focusClose(); return; }               // 교환 닫기 → 바인더로
+    if (layer === "zoom") { flash = null; exResult = null; layer = "binder"; zoomId = null; renderLayer(); focusClose(); return; }   // 크게 보기 닫기 → 바인더로
+    /* 교환 창 닫기 → 바인더로 (마지막 교환 결과 flash 는 바인더 상단에 남긴다) */
+    if (layer === "exchange") { exResult = null; layer = "binder"; zoomId = null; renderLayer(); focusClose(); return; }
+    flash = null; exResult = null;
     layer = null; zoomId = null; awardRes = null; renderLayer();
   }
 
@@ -765,13 +810,20 @@
     if (!res.ok) {
       if (res.reason === "not_enough_dup") toast(`여분 중복이 ${res.need}개 부족해!`);
       else toast("교환할 수 없어.");
+      if (layer === "exchange") renderLayer();   // 남은 여분이 바뀌었으면 버튼 비활성 상태를 즉시 반영
       return;
     }
-    const target = cardById(res.target);
     const what = res.completed ? `🎊 ${res.name} ${res.seasonTag} 포카 완성!` : res.duplicate ? `${res.name} ${res.seasonTag} 여분 중복 +1` : `${res.name} ${res.seasonTag} 조각 ${res.pieces}/4`;
     flash = `🔁 중복 4조각 교환 완료 → ${what} (남은 여분 중복 ${res.totalDupLeft}개)`;
     toast(`🔁 교환 완료 → ${what}`);
-    layer = "binder"; zoomId = null; renderLayer(); focusClose();
+    exResult = res;
+    if (layer === "exchange") {
+      /* 교환 창은 그대로 유지 — 같은 레이어라 스크롤 위치도 보존되고 결과·남은 여분·버튼 상태만 즉시 갱신된다 */
+      renderLayer();
+    } else {
+      /* 확대 모달에서 교환한 경우에도 교환 창으로 넘어가 결과 배너와 함께 연달아 교환할 수 있게 */
+      layer = "exchange"; zoomId = null; renderLayer(); focusClose();
+    }
   }
 
   /* ── 이벤트 ── */

@@ -222,12 +222,42 @@ clickAction({ 'data-poca-action': 'exchange-open' });
 var xh = document.getElementById('poca-root').innerHTML;
 ok(xh.indexOf('중복 4조각 → 원하는 멤버 1조각 교환') >= 0 && (xh.match(/poca-ex-row/g) || []).length === 10, '교환 모달: 카드 10장 선택지');
 ok(xh.indexOf('여분 중복 <b>4개</b> 중 <b>4개</b>') >= 0 && xh.indexOf('미완성 카드') >= 0 && xh.indexOf('완성 카드') >= 0, '교환 모달 안내 문구(차감 4 · 미완성/완성 규칙)');
+ok(xh.indexOf('지금 <b>1회</b> 교환 가능') >= 0 && !/poca-ex-row[^>]*\sdisabled/.test(xh), '교환 모달: 교환 가능 1회 · 버튼 활성');
 clickAction({ 'data-poca-action': 'exchange-pick', 'data-c': 's2_hueningkai' });
-var bh5 = document.getElementById('poca-root').innerHTML;
+var xh2 = document.getElementById('poca-root').innerHTML;
 ok(P.getState().pieces.s2_hueningkai === 1 && P.getState().dup.beomgyu === 0, '교환 탭 → 휴닝카이 S2 조각 +1 · 중복 4 차감');
-ok(bh5.indexOf('포카 바인더') >= 0 && bh5.indexOf('중복 4조각 교환 완료') >= 0 && bh5.indexOf('휴닝카이 S2 조각 1/4') >= 0, '교환 후 바인더: 완료 플래시 표시');
+ok(xh2.indexOf('poca-exchange') >= 0 && xh2.indexOf('포카 바인더') < 0, '교환 1회 후에도 교환 창 유지(바인더로 바로 닫히지 않음)');
+ok(xh2.indexOf('poca-ex-result') >= 0 && xh2.indexOf('방금 교환 — 조각 +1') >= 0 && xh2.indexOf('휴닝카이') >= 0 && xh2.indexOf('1/4 조각') >= 0, '교환 직후 결과 배너: 휴닝카이 조각 +1 · 1/4');
+ok(xh2.indexOf('여분 중복 <b>0개</b>') >= 0 && xh2.indexOf('교환 가능 0회') >= 0 && xh2.indexOf('여분 중복을 모두 교환했어요') >= 0, '남은 여분 0 · 교환 가능 0회 · 모두 교환 안내');
+ok((xh2.match(/poca-ex-row[^>]*\sdisabled/g) || []).length === 10, '0회 → 교환 버튼 10개 비활성(disabled)');
+clickAction({ 'data-poca-action': 'exchange-pick', 'data-c': 'beomgyu' });
+ok(P.getState().pieces.beomgyu === 4 && P.getState().dup.beomgyu === 0 && P.totalDup() === 0, '0회 상태에서 교환 시도 → 상태 불변');
+clickAction({ 'data-poca-action': 'close' });
+var bh5 = document.getElementById('poca-root').innerHTML;
+ok(bh5.indexOf('포카 바인더') >= 0 && bh5.indexOf('중복 4조각 교환 완료') >= 0 && bh5.indexOf('휴닝카이 S2 조각 1/4') >= 0, '교환 창 닫기 → 바인더: 완료 플래시 표시');
 P.closeLayer();
 ok(document.getElementById('poca-root').innerHTML === '', '바인더 닫기 → 레이어 비움');
+
+/* ── 8b) 연속 교환: dup 12 → 3회 연달아 교환해도 창 유지 · 완성 배너 🎊 · 0회 도달 시 비활성 ── */
+setRaw({ v: 2, pieces: { s2_soobin: 3 }, dup: { beomgyu: 6, taehyun: 6 }, special: {} });
+P.openBinder();
+clickAction({ 'data-poca-action': 'exchange-open' });
+var cx0 = document.getElementById('poca-root').innerHTML;
+ok(cx0.indexOf('지금 <b>3회</b> 교환 가능') >= 0 && cx0.indexOf('is-idle') >= 0, '연속 교환: dup 12 → 지금 3회 교환 가능 · 결과 자리 안내');
+clickAction({ 'data-poca-action': 'exchange-pick', 'data-c': 's2_soobin' });
+var cx1 = document.getElementById('poca-root').innerHTML;
+ok(P.getState().pieces.s2_soobin === 4 && cx1.indexOf('poca-exchange') >= 0, '연속 1회: 수빈 S2 4/4 완성 · 창 유지');
+ok(cx1.indexOf('🎊 방금 교환 — 포카 완성!') >= 0 && cx1.indexOf('is-complete') >= 0, '완성 교환 → 결과 배너 🎊 포카 완성');
+ok(cx1.indexOf('여분 중복 <b>8개</b>') >= 0 && cx1.indexOf('지금 <b>2회</b> 교환 가능') >= 0, '1회 후: 여분 8개 · 2회 교환 가능');
+clickAction({ 'data-poca-action': 'exchange-pick', 'data-c': 'beomgyu' });
+clickAction({ 'data-poca-action': 'exchange-pick', 'data-c': 'taehyun' });
+var cx3 = document.getElementById('poca-root').innerHTML;
+ok(P.getState().pieces.beomgyu === 1 && P.getState().pieces.taehyun === 1 && P.getState().dup.beomgyu === 0 && P.getState().dup.taehyun === 0, '연속 3회: 범규 1/4 · 태현 1/4 · dup 0');
+ok(cx3.indexOf('poca-exchange') >= 0 && cx3.indexOf('여분 중복 <b>0개</b>') >= 0 && cx3.indexOf('교환 가능 0회') >= 0 && cx3.indexOf('여분 중복을 모두 교환했어요') >= 0, '3회 후: 창 유지 · 여분 0개 · 0회 · 모두 교환 안내');
+ok((cx3.match(/poca-ex-row[^>]*\sdisabled/g) || []).length === 10, '3회 후: 교환 버튼 10개 비활성');
+clickAction({ 'data-poca-action': 'close' });
+ok(document.getElementById('poca-root').innerHTML.indexOf('포카 바인더') >= 0, '교환 창 닫기 → 바인더');
+P.closeLayer();
 
 /* ── 9) 획득 팝업: 시즌 배지 · 중복/완성 안내 ── */
 reset();

@@ -7,7 +7,7 @@
 - 360px 가로 넘침 0 · 콘솔/페이지 오류 0 · 외부 요청 0
 실행: QA_OUT=/workspace/downloads/poca-s2-qa CHROME_PATH=... python3 qa/qa_poca_360.py
 """
-import http.server, threading, functools, os, json
+import http.server, threading, functools, os, json, base64
 from playwright.sync_api import sync_playwright
 
 ROOT = os.environ.get("STUDY_LAB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -101,7 +101,16 @@ with sync_playwright() as p:
     errs, external = [], []
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    page.on("request", lambda r: external.append(r.url) if not (r.url.startswith(BASE) or r.url.startswith("data:") or r.url.startswith("blob:")) else None)
+    page.on("request", lambda r: external.append(r.url) if not (r.url.startswith(BASE) or r.url.startswith("data:") or r.url.startswith("blob:") or r.url.startswith("https://api.github.com/")) else None)
+    # api.github.com(sync-data)는 QA 스텁 — 실제 진행 데이터가 시드를 덮어쓰지 않게
+    def _api_stub(route):
+        req = route.request
+        cors = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,PUT,POST,OPTIONS"}
+        if req.method == "OPTIONS":
+            route.fulfill(status=204, headers=cors); return
+        route.fulfill(status=200, content_type="application/json", headers=cors,
+                      body=json.dumps({"sha": "qa-stub", "encoding": "base64", "content": base64.b64encode(b'{"v":1}').decode()}))
+    page.route("https://api.github.com/**", _api_stub)
 
     # ── 1) 홈 (빈 상태) ──
     page.goto(LAB, wait_until="networkidle")
@@ -230,12 +239,21 @@ with sync_playwright() as p:
     page.locator('.poca-ex-row[data-c="s2_soobin"]').click()
     page.wait_for_timeout(200)
     st = poca_state(page)
-    bh = page.inner_text(".poca-binder")
     check(st["pieces"]["s2_soobin"] == 1 and st["dup"]["s2_taehyun"] == 0 and st["dup"]["beomgyu"] == 1, "교환 저장: 수빈 S2 0→1/4 · dup 차감(태현 3→0, 범규 2→1)")
-    check(page.locator(".poca-flash").count() == 1 and "중복 4조각 교환 완료 → 수빈 S2 조각 1/4" in bh, "교환 후 바인더: 완료 플래시 표시")
+    check(page.locator(".poca-exchange").count() == 1 and page.locator(".poca-binder").count() == 0, "교환 1회 후에도 교환 창 유지(바인더로 바로 닫히지 않음)")
+    xh2 = page.inner_text(".poca-exchange")
+    check("방금 교환 — 조각 +1" in xh2 and "수빈" in xh2 and "1/4 조각" in xh2, "교환 직후 결과 배너: 수빈 S2 조각 +1 · 1/4")
+    check("여분 중복 1개" in xh2 and "교환 가능 0회" in xh2 and "여분 중복을 모두 교환했어요" in xh2, "남은 여분 1개 · 교환 가능 0회 · 모두 교환 안내")
+    check(page.locator(".poca-ex-row[disabled]").count() == 10 and page.locator(".poca-ex-go").first.inner_text().strip() == "여분 부족", "0회 → 교환 버튼 10개 비활성 · '여분 부족'")
+    no_overflow(page, "교환 후 교환 창")
+    shot(page, "p12-exchange-after-exchange-360.png")
+    page.locator(".poca-exchange .poca-close-btn").click()
+    page.wait_for_timeout(160)
+    bh = page.inner_text(".poca-binder")
+    check(page.locator(".poca-flash").count() == 1 and "중복 4조각 교환 완료 → 수빈 S2 조각 1/4" in bh, "교환 창 닫기 → 바인더: 완료 플래시 표시")
     check("수빈" in page.inner_text('.poca-card[data-m="s2_soobin"]') and "1/4 조각" in page.inner_text('.poca-card[data-m="s2_soobin"]'), "교환 대상 카드 진행도 1/4 반영")
     no_overflow(page, "교환 후 바인더")
-    shot(page, "p12-binder-after-exchange-360.png")
+    shot(page, "p13-binder-after-exchange-360.png")
     close_poca(page)
     page.wait_for_timeout(2100)
 
