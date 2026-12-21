@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T10:15:12.151Z",
+  "updated_at": "2026-12-21T10:15:13.858Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -12,7 +12,7 @@
       "s2_beomgyu": 4,
       "s2_taehyun": 4,
       "s2_soobin": 4,
-      "s2_yeonjun": 3,
+      "s2_yeonjun": 4,
       "s2_hueningkai": 0
     },
     "dup": {
@@ -234,8 +234,22 @@
         "exam_key": "HYP_100_2026-12-21_43D712EC-892D-81C1-BB51-C5CD3B747201"
       }
     },
-    "completedCount": 7,
+    "completedCount": 8,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "yeonjun",
+        "card": "s2_yeonjun",
+        "season": "s2",
+        "grade": "SR",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "at": 1797848113623
+      },
       {
         "type": "exchange",
         "code": "교환",
