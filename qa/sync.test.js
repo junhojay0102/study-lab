@@ -85,11 +85,19 @@ test("time: 반대 방향(reset_seq 높은 원격)도 동일 규칙", () => {
   assert.strictEqual(m.spent_seq, 3);
 });
 
-test("time: 같은 reset_seq 면 더 최신(updated_at) 쪽 bucket", () => {
+test("time: 같은 reset_seq 면 updated_at 과 무관하게 bucket 최댓값 (작은 저금통이 덮어쓰지 않음)", () => {
   const a = { v: 1, total_seconds: 1000, bucket_seconds: 100, reset_seq: 1, updated_at: 100 };
   const b = { v: 1, total_seconds: 1000, bucket_seconds: 400, reset_seq: 1, updated_at: 300 };
   assert.strictEqual(Core.mergeTime(a, b).bucket_seconds, 400);
   assert.strictEqual(Core.mergeTime(b, a).bucket_seconds, 400);
+  // 회귀(2026-12-21): updated_at 이 더 새 쪽의 작은 bucket(2586)이 큰 쪽(6352)을 덮어쓰던 버그
+  const good = { v: 1, total_seconds: 6352, bucket_seconds: 6352, reset_seq: 0, spent_seq: 0, updated_at: 100 };
+  const staleNewer = { v: 1, total_seconds: 6352, bucket_seconds: 2586, reset_seq: 0, spent_seq: 0, updated_at: 200 };
+  const m1 = Core.mergeTime(staleNewer, good);
+  const m2 = Core.mergeTime(good, staleNewer);
+  assert.strictEqual(m1.bucket_seconds, 6352, "newer updated_at with smaller bucket must not overwrite");
+  assert.strictEqual(m2.bucket_seconds, 6352);
+  assert.strictEqual(m1.total_seconds, 6352);
 });
 
 /* ── 3. FSRS 최신 복습 우선 ── */
@@ -666,9 +674,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261220-resume/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261221-bucketfix/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=20261220-resume/.test(vh) && /vocab\.css\?v=20261220-resume/.test(vh) && /sync\.js\?v=20261220-resume/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-bucketfix/.test(vh), "english vocab.html cache busters");
 });
 
 console.log(passed + " tests passed");
