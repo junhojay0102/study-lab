@@ -98,7 +98,8 @@ with sync_playwright() as p:
     # ── 1) 캐시 버스터 · 기존 수정 보존 ──
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     check("poca.js?v=20261221-exchangestay" in srcs, f"index.html: poca.js?v=20261221-exchangestay 적용 — {[s for s in srcs if s.startswith('poca.js')]}")
-    check("sync.js?v=20261220-resume" in srcs, f"index.html: sync.js?v=20261220-resume 유지 — {[s for s in srcs if s.startswith('sync.js')]}")
+    sync_src = [s for s in srcs if s.startswith("sync.js?v=")]
+    check(len(sync_src) == 1 and not sync_src[0].endswith("20261220-resume"), f"index.html: sync.js 캐시 버스터 최신 유지 — {sync_src}")
     for s in ("style.css?v=20261221-exchangestay", "study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261220-kr2"):
         check(any(x.endswith(s) for x in srcs) or s in page.content(), f"index.html: {s} 유지")
     poca_js = page.evaluate("fetch('poca.js').then(r => r.text())")
