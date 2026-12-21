@@ -325,3 +325,9 @@ gh api -X POST repos/junhojay0102/study-lab/pages \
 ```bash
 CHROME_PATH=... QA_OUT=downloads/study-lab-qa python3 qa/qa_study_360.py
 ```
+
+### 🎓 포카 바인더 '영어' 카운터 — HYP 영어 100점 보상(`HYP_100_…`) 포함 (2026-12-21)
+
+- `poca.js` `rewardCounts()`: `/^(ENG_(STREAK|RETRO)_\d+|HYP_100_)/` — english 함보카의 HYP 영어 100점 보상 조각(`HYP_100_{date}_{examId}_P1/_P2`)도 '영어' 보너스로 집계(국어·과학과 분리, `영어 보너스` 표기 없음).
+- 캐시 버스터 `poca.js?v=20261221-hypbonus` (`sync.js?v=20261220-resume` 등 기존 유지 · `sync-data` 무수정 — 서버 데이터 형식 변화 없음).
+- 검증(라이브 360×800 Playwright **14/14 PASS** · 실제 sync-data 스냅샷 모의 · sha 무수정 확인): 기준선 `국어·과학 16/62 · 영어 6개` → HYP 2조각 반영 `영어 8개`(홈 진입 카드·바인더 `.pr-bonus`·`Poca.rewardCounts` main 16/bonus 8/total 24) · 경계(`ENG_STREAK_7`·`HYP_100_` 슬롯 없는 키 → bonus 9, `HYP_OTHER_1`·`SC101` → main) · 최근 뽑은 조각 HYP 2개 렌더링 · 열린 바인더에서 새 HYP 조각 + `Poca.reload()` → 즉시 `영어 9개` · 콘솔 오류 0 · 가로 넘침 0. 스크린샷 `downloads/hyp-roulette-qa/live-10-studylab-binder-hyp-english8.png` · `live-11-studylab-binder-hyp-english9.png`.
