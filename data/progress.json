@@ -699,7 +699,7 @@
   "time": {
     "v": 1,
     "total_seconds": 6352,
-    "bucket_seconds": 2586,
+    "bucket_seconds": 6352,
     "reset_seq": 0,
     "spent_seq": 0,
     "last_active": 1797810081811,
