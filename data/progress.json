@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T10:15:09.903Z",
+  "updated_at": "2026-12-21T10:15:12.151Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -12,7 +12,7 @@
       "s2_beomgyu": 4,
       "s2_taehyun": 4,
       "s2_soobin": 4,
-      "s2_yeonjun": 2,
+      "s2_yeonjun": 3,
       "s2_hueningkai": 0
     },
     "dup": {
@@ -236,6 +236,20 @@
     },
     "completedCount": 7,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "yeonjun",
+        "card": "s2_yeonjun",
+        "season": "s2",
+        "grade": "SR",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "at": 1797848111670
+      },
       {
         "type": "exchange",
         "code": "교환",
