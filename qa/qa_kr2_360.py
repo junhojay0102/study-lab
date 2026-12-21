@@ -453,9 +453,10 @@ with sync_playwright() as p:
     last = api_state["put_docs"][-1] if api_state["put_docs"] else {}
     kord = (last.get("study_lab", {}) or {}).get("korean", {}) or {}
     check(api_state["puts"] >= 1, f"B2: KR201 답안 자동 PUT {api_state['puts']}회 (모의 GitHub · 실제 sync-data 무수정)")
-    check(sorted(kord.keys()) == ["choice", "essays", "grades", "highlights", "hints", "explains", "memos"] or
-          set(kord.keys()) == {"choice", "hints", "explains", "essays", "grades", "memos", "highlights"},
-          f"B2: study_lab.korean 스키마 7필드 그대로 — {sorted(kord.keys())}")
+    legacy7 = {"choice", "hints", "explains", "essays", "grades", "memos", "highlights"}
+    at7 = {"choiceAt", "hintAt", "explainAt", "essayAt", "gradeAt", "memoAt", "highlightAt"}
+    check(set(kord.keys()) == legacy7 | at7,
+          f"B2: study_lab.korean 스키마 — 기존 7필드 + 문항별 타임스탬프 7필드(resetsync) — {sorted(kord.keys())}")
     check(kord.get("choice", {}).get("KR201") == kr201 and kord.get("choice", {}).get("KR101") == 3 and kord.get("choice", {}).get("KR105") == 2,
           "B2: PUT 문서 choice — KR201 추가 + 원격 시즌1 KR101·KR105 값 유지")
     check(kord.get("essays", {}).get("KR104") == "원격 시즌1 답안" and kord.get("grades", {}).get("KR104", {}).get("feedback") == "원격 피드백",

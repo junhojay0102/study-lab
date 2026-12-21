@@ -366,14 +366,13 @@ test("branch: 공개 읽기·쓰기 모두 sync-data 브랜치(gh-pages Pages �
   assert.ok(/cache:\s*"no-store"/.test(a), "cache: no-store");
 });
 
-test("sync.js 사본이 study-lab 과 english 에서 동일한지 (칩 위치 CSS 만 문서화된 의도적 차이)", () => {
-  const norm = (s) => s
-    .replace(/\/\* 동기화 상태 칩[\s\S]*?\*\//, "/* chip */")
-    .replace(/^.*'\.psync-chip\{position:fixed[^\n]*\n/gm, "")
-    .replace(/^.*'html\.psync-in-app \.psync-chip\{[^\n]*\n/gm, "");
+test("sync.js 사본이 study-lab 과 english 에서 바이트 동일(칩 위치는 CSS 변수 --psync-in-app-bottom 으로 앱별 설정)", () => {
   const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
   const eng = path.join(__dirname, "..", "..", "english", "sync.js");
-  if (fs.existsSync(eng)) assert.strictEqual(norm(a), norm(fs.readFileSync(eng, "utf8")), "sync.js copies identical except chip position CSS");
+  if (fs.existsSync(eng)) assert.strictEqual(a, fs.readFileSync(eng, "utf8"), "sync.js copies byte-identical");
+  assert.ok(a.indexOf("var(--psync-in-app-bottom,36px)") >= 0, "칩 위치 CSS 변수 기본 36px(study-lab)");
+  const vc = path.join(__dirname, "..", "..", "english", "vocab.css");
+  if (fs.existsSync(vc)) assert.ok(/--psync-in-app-bottom:\s*82px/.test(fs.readFileSync(vc, "utf8")), "english vocab.css html.in-app 82px");
 });
 
 test("비밀값 없음: sync.js 에 토큰/hardcoded secret 없음", () => {
@@ -674,9 +673,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-rollbackrev/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261221-resetsync/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-rollbackrev/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-resetsync/.test(vh), "english vocab.html cache busters");
 });
 
 /* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
@@ -755,6 +754,233 @@ test("poca rev: 롤백 세대(rev 높은 쪽)가 정본 — 부푼 옛 기기 �
   const a = { v: 2, rev: 1, pieces: { soobin: 1 }, dup: {}, dupSeq: {}, special: {}, awardedQuestions: {}, history: [] };
   const b = { v: 2, rev: 1, pieces: { soobin: 2 }, dup: {}, dupSeq: {}, special: {}, awardedQuestions: {}, history: [] };
   assert.strictEqual(Core.mergePoca(a, b).pieces.soobin, 2, "같은 rev 면 조각 최댓값");
+});
+
+
+/* ── 2026-12-21: 다시 풀기 · 핵심 표시 취소 tombstone — 삭제·취소가 동기화 합집합으로 되살아나던 버그 ── */
+test("study_lab 다시 풀기(science): 로컬 리셋(tombstone) + 구 원격 답안·힌트·해설 → 되살아나지 않는다", () => {
+  const T2 = 2000;
+  const local = { answers: {}, hints: {}, explains: {}, answerAt: { SC101: T2 }, hintAt: { SC101: T2 }, explainAt: { SC101: T2 } };
+  const remote = { answers: { SC101: 3, SC102: 1 }, hints: { SC101: true }, explains: { SC101: true } };
+  for (const [a, b, lt, rt] of [[local, remote, 100, 50], [local, remote, 50, 100]]) {
+    const m = Core.mergeSci(a, b, lt, rt);
+    assert.strictEqual(m.answers.SC101, undefined, "다시 푼 SC101 답안 부활 없음");
+    assert.strictEqual(m.hints.SC101, undefined, "힌트 부활 없음");
+    assert.strictEqual(m.explains.SC101, undefined, "해설 부활 없음");
+    assert.strictEqual(m.answers.SC102, 1, "다른 문항 원격 답안은 유지");
+    assert.strictEqual(m.answerAt.SC101, T2, "tombstone 시각 유지");
+    assert.strictEqual(m.hintAt.SC101, T2);
+    assert.strictEqual(m.explainAt.SC101, T2);
+  }
+  /* mergeDocs 왕복: 로컬 리셋 + 옛 원격 문서 → 병합 결과에도 SC101 없음 · 재병합 멱등 · dataOfDoc 에 tombstone 유지 */
+  const remoteDoc = Core.emptyDoc();
+  remoteDoc.study_lab.science = { answers: { SC101: 3, SC102: 1 }, hints: { SC101: true }, explains: { SC101: true } };
+  remoteDoc.study_lab.updated_at.science = 50;
+  const merged = Core.mergeDocs({ sci: local, ts: { science: 100, korean: 0, vocab: 0 } }, remoteDoc, "2026-12-21T12:00:00.000Z");
+  assert.strictEqual(merged.study_lab.science.answers.SC101, undefined);
+  assert.strictEqual(merged.study_lab.science.hints.SC101, undefined);
+  assert.strictEqual(merged.study_lab.science.answers.SC102, 1);
+  assert.strictEqual(merged.study_lab.science.answerAt.SC101, T2);
+  const again = Core.mergeDocs({ sci: merged.study_lab.science, ts: { science: 100, korean: 0, vocab: 0 } }, Core.normalizeDoc(merged), "2026-12-21T12:00:01.000Z");
+  assert.strictEqual(Core.stableStringify(again.study_lab.science), Core.stableStringify(merged.study_lab.science), "재병합 멱등");
+});
+
+test("study_lab 다시 풀기 후 새 답안: 리셋 시각보다 새 답안(T3)은 유지 — tombstone 원격 · 옛 원격 모두에 이긴다", () => {
+  const T2 = 2000, T3 = 3000;
+  const resetDoc = { answers: {}, hints: {}, explains: {}, answerAt: { SC101: T2 }, hintAt: { SC101: T2 }, explainAt: { SC101: T2 } };
+  const answered = { answers: { SC101: 1 }, hints: {}, explains: {}, answerAt: { SC101: T3 }, hintAt: { SC101: T2 }, explainAt: { SC101: T3 } };
+  const m1 = Core.mergeSci(answered, resetDoc, 3000, 2000);
+  assert.strictEqual(m1.answers.SC101, 1, "tombstone(T2) 위에 새 답안(T3)");
+  const legacyOld = { answers: { SC101: 3 }, hints: { SC101: true }, explains: {} };
+  const m2 = Core.mergeSci(answered, legacyOld, 3000, 0);
+  assert.strictEqual(m2.answers.SC101, 1, "옛 원격 답안(3)을 새 답안(1)이 덮는다");
+  assert.strictEqual(m2.hints.SC101, undefined, "리셋된 힌트는 옛 원격에서 안 온다");
+  assert.strictEqual(Core.mergeSci(answered, legacyOld, 0, 999999).answers.SC101, 1, "원격 updatedAt 이 커도 문항 타임스탬프가 우선");
+});
+
+test("study_lab 다시 풀기(korean): choice·서술형·채점 리셋 tombstone 이 옛 원격을 이긴다 (시즌 1·2)", () => {
+  const T2 = 5000;
+  const local = {
+    choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {},
+    choiceAt: { KR101: T2, KR201: T2 }, hintAt: { KR101: T2, KR201: T2 }, explainAt: { KR101: T2, KR201: T2 },
+    essayAt: { KR104: T2, KR204: T2 }, gradeAt: { KR104: T2, KR204: T2 }
+  };
+  const remote = {
+    choice: { KR101: 3, KR102: 0, KR201: 2 }, hints: { KR101: true, KR201: true }, explains: { KR101: true, KR201: true },
+    essays: { KR104: "옛 답안", KR204: "시즌2 옛 답안" },
+    grades: { KR104: { source: "ai", score: 0.5, ts: 100 }, KR204: { source: "ai", score: 1, ts: 100 } }
+  };
+  for (const [lt, rt] of [[100, 50], [50, 100]]) {
+    const m = Core.mergeKor(local, remote, lt, rt);
+    assert.strictEqual(m.choice.KR101, undefined, "시즌1 다시 푼 객관식 부활 없음");
+    assert.strictEqual(m.choice.KR201, undefined, "시즌2 다시 푼 객관식 부활 없음");
+    assert.strictEqual(m.choice.KR102, 0, "다른 문항 유지");
+    assert.strictEqual(m.hints.KR101, undefined); assert.strictEqual(m.hints.KR201, undefined);
+    assert.strictEqual(m.explains.KR101, undefined); assert.strictEqual(m.explains.KR201, undefined);
+    assert.strictEqual(m.essays.KR104, undefined, "시즌1 서술형 답안 부활 없음");
+    assert.strictEqual(m.essays.KR204, undefined, "시즌2 서술형 답안 부활 없음");
+    assert.strictEqual(m.grades.KR104, undefined, "시즌1 채점 부활 없음");
+    assert.strictEqual(m.grades.KR204, undefined, "시즌2 채점 부활 없음");
+    assert.strictEqual(m.choiceAt.KR101, T2); assert.strictEqual(m.essayAt.KR204, T2); assert.strictEqual(m.gradeAt.KR104, T2);
+  }
+  /* 리셋 후 새 서술형 답안(T3) + 새 채점(T4) → 유지 */
+  const T3 = 6000, T4 = 7000;
+  const again = Object.assign({}, local, {
+    essays: { KR104: "새 답안" }, grades: { KR104: { source: "self", score: 1, met: [true, true, true] } },
+    essayAt: { KR104: T3, KR204: T2 }, gradeAt: { KR104: T4, KR204: T2 }
+  });
+  const m2 = Core.mergeKor(again, Core.normalizeKor(remote), 6000, 100);
+  assert.strictEqual(m2.essays.KR104, "새 답안");
+  assert.strictEqual(m2.grades.KR104.score, 1);
+  assert.strictEqual(m2.essays.KR204, undefined);
+  /* mergeDocs 왕복에서 memoAt·highlightAt·각 At 맵 보존 */
+  const merged = Core.mergeDocs({ kor: local, ts: { science: 0, korean: 100, vocab: 0 } }, Core.emptyDoc(), "2026-12-21T12:10:00.000Z");
+  assert.strictEqual(merged.study_lab.korean.choiceAt.KR101, T2);
+  assert.ok("memoAt" in merged.study_lab.korean && "highlightAt" in merged.study_lab.korean && "gradeAt" in merged.study_lab.korean);
+  const round = Core.dataOfDoc(Core.normalizeDoc(merged));
+  assert.strictEqual(Core.stableStringify(round.study_lab), Core.stableStringify(Core.dataOfDoc(merged).study_lab));
+});
+
+test("study_lab 힌트·해설 숨기기(off): tombstone — 옛 원격 true 가 되살아나지 않는다", () => {
+  const T2 = 2000;
+  const sciLocal = { answers: {}, hints: {}, explains: {}, answerAt: {}, hintAt: { SC101: T2 }, explainAt: { SC102: T2 } };
+  const sciRemote = { answers: {}, hints: { SC101: true, SC103: true }, explains: { SC102: true } };
+  const ms = Core.mergeSci(sciLocal, sciRemote, 100, 200);
+  assert.strictEqual(ms.hints.SC101, undefined, "숨긴 힌트 부활 없음");
+  assert.strictEqual(ms.explains.SC102, undefined, "접은 해설 부활 없음");
+  assert.strictEqual(ms.hints.SC103, true, "다른 문항 힌트는 유지");
+  const korLocal = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {}, choiceAt: {}, hintAt: { KR105: T2 }, explainAt: { KR105: T2 }, essayAt: {}, gradeAt: {} };
+  const korRemote = { choice: {}, hints: { KR105: true }, explains: { KR105: true }, essays: {}, grades: {}, memos: {}, highlights: {} };
+  const mk = Core.mergeKor(korLocal, korRemote, 100, 200);
+  assert.strictEqual(mk.hints.KR105, undefined); assert.strictEqual(mk.explains.KR105, undefined);
+  /* 다시 켜기(T3)는 tombstone 보다 새 시각이라 유지 */
+  const korOn = Object.assign({}, korLocal, { hints: { KR105: true }, hintAt: { KR105: 3000 } });
+  assert.strictEqual(Core.mergeKor(korOn, Core.normalizeKor(korRemote), 3000, 0).hints.KR105, true);
+});
+
+test("study_lab 핵심 표시(highlights): ON → 취소(OFF) tombstone — 구 서버 ON 이 되살아나지 않는다 · 다른 문단 ON 유지", () => {
+  const T2 = 2000;
+  const local = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {}, highlightAt: { "KR7:0": T2 } };
+  const remote = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: { KR7: [0, 2] } };
+  for (const [lt, rt] of [[100, 50], [50, 100]]) {
+    const m = Core.mergeKor(local, remote, lt, rt);
+    assert.deepStrictEqual(m.highlights.KR7, [2], "취소한 문단 0 은 OFF · 다른 문단 2 는 옛 원격에서 유지");
+    assert.strictEqual(m.highlightAt["KR7:0"], T2, "OFF tombstone 유지");
+    assert.strictEqual(m.highlightAt["KR7:2"], undefined, "옛 데이터 문단 2 는 타임스탬프 없음");
+  }
+  /* 로컬이 2개 다 켰다가 하나 취소: {0,2} → {2} */
+  const local2 = Object.assign({}, local, { highlights: { KR7: [2] }, highlightAt: { "KR7:0": T2, "KR7:2": T2 } });
+  const m2 = Core.mergeKor(local2, Core.normalizeKor(remote), 100, 999999);
+  assert.deepStrictEqual(m2.highlights.KR7, [2]);
+  /* 취소 뒤 다시 켜기(T3 > T2) → ON 유지 · mergeDocs 왕복 */
+  const on = Object.assign({}, local, { highlights: { KR7: [0] }, highlightAt: { "KR7:0": 3000 } });
+  const m3 = Core.mergeKor(on, Core.normalizeKor({ highlights: { KR7: [] }, highlightAt: { "KR7:0": T2 } }), 3000, 2000);
+  assert.deepStrictEqual(m3.highlights.KR7, [0], "다시 켠 핵심 표시 유지");
+  const merged = Core.mergeDocs({ kor: local, ts: { science: 0, korean: 100, vocab: 0 } }, Core.emptyDoc(), "2026-12-21T12:20:00.000Z");
+  assert.strictEqual(merged.study_lab.korean.highlights.KR7, undefined);
+  assert.strictEqual(merged.study_lab.korean.highlightAt["KR7:0"], T2);
+  const again = Core.mergeDocs({ kor: merged.study_lab.korean, ts: { science: 0, korean: 100, vocab: 0 } }, Core.normalizeDoc(merged), "2026-12-21T12:20:01.000Z");
+  assert.strictEqual(Core.stableStringify(again.study_lab.korean), Core.stableStringify(merged.study_lab.korean), "재병합 멱등");
+});
+
+test("study_lab 메모(memos): 지운 메모(빈 문자열) tombstone — 옛 원격 메모가 되살아나지 않는다", () => {
+  const T2 = 2000;
+  const local = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, highlights: {}, memos: {}, memoAt: { "KR1:0": T2 } };
+  const remote = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, highlights: {}, memos: { KR1: { 0: "옛 메모", 1: "남긴 메모" } } };
+  for (const [lt, rt] of [[100, 50], [50, 100]]) {
+    const m = Core.mergeKor(local, remote, lt, rt);
+    assert.strictEqual(m.memos.KR1 && m.memos.KR1["0"], undefined, "지운 메모 부활 없음");
+    assert.strictEqual(m.memos.KR1["1"], "남긴 메모", "다른 문단 메모 유지");
+    assert.strictEqual(m.memoAt["KR1:0"], T2);
+  }
+  const edited = Object.assign({}, local, { memos: { KR1: { 0: "새 메모" } }, memoAt: { "KR1:0": 3000 } });
+  const m2 = Core.mergeKor(edited, Core.normalizeKor(remote), 3000, 999999);
+  assert.strictEqual(m2.memos.KR1["0"], "새 메모", "지운 뒤 새로 쓴 메모가 이긴다");
+  assert.strictEqual(m2.memos.KR1["1"], "남긴 메모");
+});
+
+test("mergeDocs 통합: 구 서버 문서(옛 답안·핵심 표시 ON·별표 ON)를 강제 pull 해도 로컬 리셋/취소가 유지되고 병합이 멱등", () => {
+  const T = 1700000000000;
+  const local = {
+    sci: { answers: { SC102: 1 }, hints: {}, explains: {}, answerAt: { SC101: T, SC102: T }, hintAt: { SC101: T }, explainAt: {} },
+    kor: {
+      choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {},
+      choiceAt: { KR101: T }, hintAt: {}, explainAt: {}, essayAt: {}, gradeAt: {}, memoAt: {}, highlightAt: { "KR7:0": T }
+    },
+    stars: { v: 1, resetAt: 0, updatedAt: T, marks: { "d1-01": { v: 0, t: T } } },
+    poca: { v: 2, rev: 1, pieces: {}, dup: {}, dupSeq: {}, special: {}, awardedQuestions: { SC101: { at: 1 }, KR101: { at: 1 } }, history: [] },
+    time: { v: 1, total_seconds: 10, bucket_seconds: 10, reset_seq: 0, spent_seq: 0, last_active: 1, updated_at: T },
+    ts: { science: T, korean: T, vocab: 0 }
+  };
+  const remote = Core.emptyDoc();
+  remote.study_lab.science = { answers: { SC101: 3, SC102: 4 }, hints: { SC101: true }, explains: {} };
+  remote.study_lab.korean = {
+    choice: { KR101: 3 }, hints: { KR101: true }, explains: {}, essays: {}, grades: {}, memos: {},
+    highlights: { KR7: [0, 1] }
+  };
+  remote.study_lab.updated_at = { science: 1, korean: 1 };
+  remote.listStars = { v: 1, resetAt: 0, updatedAt: 100, marks: { "d1-01": { v: 1, t: 100 } } };
+  const merged = Core.mergeDocs(local, remote, "2026-12-21T12:30:00.000Z");
+  assert.strictEqual(merged.study_lab.science.answers.SC101, undefined, "구 서버 SC101 답안이 되살아나지 않음");
+  assert.strictEqual(merged.study_lab.science.answers.SC102, 1, "로컬 새 답안(SC102=1) 유지");
+  assert.strictEqual(merged.study_lab.korean.choice.KR101, undefined, "구 서버 KR101 답안 부활 없음");
+  assert.deepStrictEqual(merged.study_lab.korean.highlights.KR7, [1], "핵심 표시 0 은 OFF 유지 · 1 은 ON 유지");
+  assert.strictEqual(Core.starsActiveIds(merged.listStars)["d1-01"], undefined, "별표 OFF 유지(별표 tombstone)");
+  assert.ok(merged.poca.awardedQuestions.SC101 && merged.poca.awardedQuestions.KR101, "포카 awardedQuestions 합집합 유지(재지급 방지)");
+  const again = Core.mergeDocs(local, merged, "2026-12-21T12:30:01.000Z");
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(again)), Core.stableStringify(Core.dataOfDoc(merged)), "idempotent");
+  /* normalizeSci/Kor/emptyDoc 이 새 맵을 담는다 */
+  assert.ok("highlightAt" in Core.emptyDoc().study_lab.korean && "memoAt" in Core.emptyDoc().study_lab.korean && "answerAt" in Core.emptyDoc().study_lab.science);
+});
+
+
+test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개별 다시 풀기 tombstone 이 옛 서버 답안·채점을 이긴다", () => {
+  const sciData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "study-science.json"), "utf8"));
+  const korData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "study-korean.json"), "utf8"));
+  const T = 1700000000000;
+  const sciCodes = sciData.questions.map((q) => q.code);
+  assert.strictEqual(sciCodes.length, 30, "과학 30문항");
+  const sciRemote = { answers: {}, hints: {}, explains: {} };
+  sciCodes.forEach((c, i) => { sciRemote.answers[c] = i % 5; sciRemote.hints[c] = true; sciRemote.explains[c] = true; });
+  sciCodes.forEach((c, i) => {
+    const local = { answers: {}, hints: {}, explains: {}, answerAt: { [c]: T + i }, hintAt: { [c]: T + i }, explainAt: { [c]: T + i } };
+    const m = Core.mergeSci(local, sciRemote, 1, 999999);
+    assert.strictEqual(m.answers[c], undefined, c + " answer tombstone");
+    assert.strictEqual(m.hints[c], undefined, c + " hint tombstone");
+    assert.strictEqual(m.explains[c], undefined, c + " explain tombstone");
+    assert.strictEqual(Object.keys(m.answers).length, 29, c + " 다른 29문항 유지");
+  });
+  const korQs = korData.questions;
+  const choiceCodes = korQs.filter((q) => q.type === "choice").map((q) => q.code);
+  const essayCodes = korQs.filter((q) => q.type === "essay").map((q) => q.code).sort();
+  assert.strictEqual(choiceCodes.length, 24, "국어 객관식 24문항");
+  assert.deepStrictEqual(essayCodes, ["KR104", "KR108", "KR112", "KR116", "KR204", "KR208", "KR212", "KR216"], "국어 서술형 8문항(시즌1·2)");
+  const korRemote = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {} };
+  choiceCodes.forEach((c, i) => { korRemote.choice[c] = i % 4; korRemote.hints[c] = true; korRemote.explains[c] = true; });
+  essayCodes.forEach((c, i) => {
+    korRemote.essays[c] = "옛 답안 " + c;
+    korRemote.grades[c] = { source: i % 2 ? "ai" : "self", score: 0.5, ts: 100 };
+    korRemote.hints[c] = true;
+  });
+  choiceCodes.forEach((c) => {
+    const local = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {},
+      choiceAt: { [c]: T }, hintAt: { [c]: T }, explainAt: { [c]: T }, essayAt: {}, gradeAt: {}, memoAt: {}, highlightAt: {} };
+    const m = Core.mergeKor(local, korRemote, 1, 999999);
+    assert.strictEqual(m.choice[c], undefined, c + " choice tombstone");
+    assert.strictEqual(m.hints[c], undefined, c + " hint tombstone");
+    assert.strictEqual(m.explains[c], undefined, c + " explain tombstone");
+    assert.strictEqual(Object.keys(m.choice).length, 23, c + " 다른 23문항 유지");
+  });
+  essayCodes.forEach((c) => {
+    const local = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {},
+      choiceAt: {}, hintAt: { [c]: T }, explainAt: {}, essayAt: { [c]: T }, gradeAt: { [c]: T }, memoAt: {}, highlightAt: {} };
+    const m = Core.mergeKor(local, korRemote, 1, 999999);
+    assert.strictEqual(m.essays[c], undefined, c + " essay tombstone");
+    assert.strictEqual(m.grades[c], undefined, c + " grade tombstone");
+    assert.strictEqual(m.hints[c], undefined, c + " essay hint tombstone");
+    assert.strictEqual(Object.keys(m.essays).length, 7, c + " 다른 7서술형 유지");
+    assert.strictEqual(Object.keys(m.grades).length, 7, c + " 다른 7채점 유지");
+  });
 });
 
 console.log(passed + " tests passed");
