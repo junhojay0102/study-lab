@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T12:57:45.773Z",
+  "updated_at": "2026-12-21T12:57:51.664Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -871,12 +871,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6909,
-    "bucket_seconds": 6909,
+    "total_seconds": 6914,
+    "bucket_seconds": 6914,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797857864401,
-    "updated_at": 1797857864600
+    "last_active": 1797857869237,
+    "updated_at": 1797857869599
   },
   "study_lab": {
     "science": {
@@ -1079,7 +1079,7 @@
       },
       "memos": {
         "KR7": {
-          "2": "뭔"
+          "2": "뭔 개소리지"
         }
       },
       "highlights": {
@@ -1090,7 +1090,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1797857863628
+      "korean": 1797857869628
     }
   },
   "vocab": {
