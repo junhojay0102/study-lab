@@ -674,9 +674,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-dupseq/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261221-rollbackrev/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-dupseq/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-rollbackrev/.test(vh), "english vocab.html cache busters");
 });
 
 /* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
@@ -735,6 +735,26 @@ test("poca dupSeq: normalizePoca 가 옛 데이터에 dupSeq 0 을 채우고, me
   assert.strictEqual(merged.poca.dupSeq.soobin, 2);
   const again = Core.mergeDocs({ poca: merged.poca, ts: { science: 0, korean: 0, vocab: 0 } }, Core.normalizeDoc(merged), "2026-12-21T10:20:01.000Z");
   assert.strictEqual(Core.stableStringify(again.poca), Core.stableStringify(merged.poca), "재병합 멱등");
+});
+
+test("poca rev: 롤백 세대(rev 높은 쪽)가 정본 — 부푼 옛 기기 조각·dup·history 가 정리본을 덮지 않는다", () => {
+  /* 2026-12-21 복구 시나리오: 옛 기기(rev 0)에 무자격 교환으로 부푼 pieces 4·dup 7, 정리본(rev 1)은 pieces 2·dup 1·history 1건 */
+  const stale = { v: 2, pieces: { soobin: 4, s2_soobin: 4 }, dup: { soobin: 3, s2_soobin: 2 }, special: {}, awardedQuestions: { KR101: { at: 1 }, KR102: { at: 2 } }, history: [{ code: "KR101", at: 1 }, { type: "exchange", card: "s2_soobin", at: 9 }] };
+  const fixed = { v: 2, rev: 1, pieces: { soobin: 2, s2_soobin: 2 }, dup: { soobin: 0, s2_soobin: 1 }, dupSeq: { soobin: 3, s2_soobin: 1 }, special: {}, awardedQuestions: { KR101: { at: 1 }, KR102: { at: 2 }, KR103: { at: 3 } }, history: [{ code: "KR102", at: 2 }] };
+  const m = Core.mergePoca(stale, fixed);
+  assert.strictEqual(m.rev, 1, "rev 높은 쪽");
+  assert.strictEqual(m.pieces.soobin, 2, "부푼 pieces 되살아남 없음");
+  assert.strictEqual(m.pieces.s2_soobin, 2);
+  assert.strictEqual(m.dup.soobin, 0);
+  assert.strictEqual(m.dup.s2_soobin, 1);
+  assert.strictEqual(m.dupSeq.soobin, 3);
+  assert.strictEqual(m.history.length, 1, "history 는 정본(정리본)만");
+  assert.ok(m.awardedQuestions.KR103 && m.awardedQuestions.KR101, "awardedQuestions 는 합집합(재지급 방지)");
+  assert.deepStrictEqual(Core.mergePoca(fixed, stale).pieces, m.pieces, "인자 순서 무관");
+  /* 같은 rev 면 기존대로 최댓값·dupSeq 병합 */
+  const a = { v: 2, rev: 1, pieces: { soobin: 1 }, dup: {}, dupSeq: {}, special: {}, awardedQuestions: {}, history: [] };
+  const b = { v: 2, rev: 1, pieces: { soobin: 2 }, dup: {}, dupSeq: {}, special: {}, awardedQuestions: {}, history: [] };
+  assert.strictEqual(Core.mergePoca(a, b).pieces.soobin, 2, "같은 rev 면 조각 최댓값");
 });
 
 console.log(passed + " tests passed");

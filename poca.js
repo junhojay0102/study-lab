@@ -114,7 +114,7 @@
   function emptyState() {
     const pieces = {}, dup = {}, dupSeq = {};
     CARDS.forEach((c) => { pieces[c.id] = 0; dup[c.id] = 0; dupSeq[c.id] = 0; });
-    return { v: SCHEMA_VERSION, pieces: pieces, dup: dup, dupSeq: dupSeq, special: {}, awardedQuestions: {}, completedCount: 0, history: [] };
+    return { v: SCHEMA_VERSION, rev: 0, pieces: pieces, dup: dup, dupSeq: dupSeq, special: {}, awardedQuestions: {}, completedCount: 0, history: [] };
   }
   /* dup 변경 번호(카드별) — 여분 중복은 적립(+1)뿐 아니라 교환·스페셜 업그레이드로 차감(−4)된다.
      sync.js mergePoca 는 이 번호가 높은 쪽의 dup 을 채택해, 차감이 다른 기기의 옛 dup 최댓값으로
@@ -181,6 +181,8 @@
   function normalize(raw) {
     const st = emptyState();
     if (!raw || typeof raw !== "object") return st;
+    /* rev: 서버 데이터 롤백 세대 — 높은 쪽이 정본(sync.js mergePoca). 일반 적립·교환은 올리지 않는다 */
+    st.rev = Math.max(0, Math.floor(Number(raw.rev) || 0));
     const srcPieces = (raw.pieces && typeof raw.pieces === "object") ? raw.pieces : {};
     const srcDup = (raw.dup && typeof raw.dup === "object") ? raw.dup : {};
     const srcSeq = (raw.dupSeq && typeof raw.dupSeq === "object") ? raw.dupSeq : {};
