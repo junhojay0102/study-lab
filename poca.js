@@ -159,11 +159,12 @@
     CARDS.forEach((c) => { if (season === "all" || c.season === season) n += dupCountOf(st, c); });
     return n;
   }
-  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어(ENG_STREAK_n · ENG_RETRO_n, english 함보카)를 분리해서 센다 */
+  /* 보상 문항: 국어·과학(SC101·KR101 등)과 영어(ENG_STREAK_n · ENG_RETRO_n · HYP_100_…,
+     english 함보카 + HYP 영어 100점 보상)를 분리해서 센다 */
   function rewardCounts(st) {
     const keys = Object.keys((st && st.awardedQuestions) || {});
     let main = 0, bonus = 0;
-    keys.forEach((k) => { if (/^ENG_(STREAK|RETRO)_\d+$/.test(k)) bonus++; else main++; });
+    keys.forEach((k) => { if (/^(ENG_(STREAK|RETRO)_\d+|HYP_100_)/.test(k)) bonus++; else main++; });
     return { main: main, bonus: bonus, total: keys.length };
   }
   function earnedCount(st) { return Object.keys((st && st.awardedQuestions) || {}).length; }
