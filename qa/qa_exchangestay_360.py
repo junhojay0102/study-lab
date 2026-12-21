@@ -10,7 +10,7 @@
  - 스크롤 위치 보존(스크롤 내린 채 교환해도 modal.scrollTop 유지)
  - 학습지원.apk 5탭 오버레이(74px) 시뮬레이션 → 교환 창 카드·닫기 버튼이 오버레이 위 · 실제 클릭 성공
  - × · 닫기 · 바깥(backdrop) 클릭으로 직접 닫힘 → 바인더 복귀 + 마지막 교환 flash
- - 기존 보존: 캐시 버스터(poca.js·style.css = 20261221-exchangestay, sync.js 최신 버스터 유지) ·
+ - 기존 보존: 캐시 버스터(poca.js·style.css = 20261221-exchangestay2, sync.js 최신 버스터 유지) ·
    modalclear(--modal-bottom-clear 124px) · imefix(captureLayerScroll) · hypbonus(rewardCounts 영어 라벨)
  - 360px 가로 넘침 0 · 콘솔/페이지 오류 0 · api.github.com 은 QA 스텁(실제 sync-data 무수정)
  - 스크린샷 저장
@@ -140,8 +140,8 @@ with sync_playwright() as p:
     # ── 1) 캐시 버스터 · 기존 수정 보존 ──
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
-    check("poca.js?v=20261221-exchangestay" in srcs, f"index.html: poca.js?v=20261221-exchangestay — {[s for s in srcs if s.startswith('poca.js')]}")
-    check(any("style.css?v=20261221-exchangestay" in h for h in hrefs), f"index.html: style.css?v=20261221-exchangestay — {hrefs}")
+    check("poca.js?v=20261221-exchangestay2" in srcs, f"index.html: poca.js?v=20261221-exchangestay2 — {[s for s in srcs if s.startswith('poca.js')]}")
+    check(any("style.css?v=20261221-exchangestay2" in h for h in hrefs), f"index.html: style.css?v=20261221-exchangestay2 — {hrefs}")
     sync_src = [s for s in srcs if s.startswith("sync.js?v=")]
     check(len(sync_src) == 1 and not sync_src[0].endswith("20261220-resume"), f"index.html: sync.js 캐시 버스터 최신 유지 — {sync_src}")
     for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261220-kr2"):

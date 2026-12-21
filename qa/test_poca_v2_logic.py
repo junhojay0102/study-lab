@@ -12,6 +12,9 @@ import os, json, sys, quickjs
 
 ROOT = os.environ.get("STUDY_LAB_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OMR = os.environ.get("OMR_ROOT") or os.path.join(os.path.dirname(ROOT), "omr")
+if not os.path.exists(os.path.join(OMR, "vocab.js")):
+    # 2026-12-21 함보카가 english 저장소로 분리됨(omr/vocab.html 은 리다이렉트)
+    OMR = os.path.join(os.path.dirname(ROOT), "english")
 ctx = quickjs.Context()
 
 ctx.eval(r'''
@@ -323,6 +326,7 @@ var rc5 = V.recordCorrect(19, { rand: 0.97, seasonRand: 0.9 });
 ok(rc5.piece.duplicate === true && rc5.piece.dupCount === 1 && rc5.piece.progress === 4, 'omr: 완성 카드 추가 조각 → 여분 중복 +1');
 P.reload();
 ok(P.getState().dup.s2_hueningkai === 1 && P.getState().completedCount === 1, 'study-lab이 omr 중복 dup 1 · completedCount 1을 읽음');
+ok(P.getState().dupSeq.s2_hueningkai === 1 && V.load().dupSeq.s2_hueningkai === 1, 'dupSeq: omr 중복 적립 → 번호 +1 · study-lab도 같은 번호를 읽음');
 
 /* study-lab 스페셜 업그레이드 → omr이 읽음 */
 V.recordCorrect(19, { rand: 0.97, seasonRand: 0.9 });
@@ -344,6 +348,7 @@ ok(V.load().dup.s2_hueningkai === 4, 'omr: 중복 4개 누적');
 var exv = V.exchangeDup('soobin');
 ok(exv.ok && exv.pieces === 1 && exv.completed === false && exv.duplicate === false && exv.totalDupLeft === 0, 'omr: 중복 4개 → 교환(미완성 수빈 조각 +1 · dup 0)');
 ok(P.reload() === undefined && P.getState().pieces.soobin === 1 && P.getState().dup.s2_hueningkai === 0, 'study-lab이 omr 교환 결과(수빈 1/4 · 휴닝카이 dup 0)를 읽음');
+ok(P.getState().dupSeq.s2_hueningkai === 10 && V.load().dupSeq.s2_hueningkai === 10, 'dupSeq: omr 교환 차감까지 누적 번호 10 (적립 4 + 업그레이드 1 + 적립 4 + 교환 차감 1)');
 
 /* 같은 raw → 두 모듈 normalize 결과 동일 */
 var raw = { v: 1, pieces: { beomgyu: 7, soobin: 3, hueningkai: 4 }, awardedQuestions: { SC101: { member: 'beomgyu', at: 1 }, ENG_STREAK_1: {} }, history: [{ code: 'SC101' }] };

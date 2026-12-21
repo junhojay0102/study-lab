@@ -674,9 +674,67 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-bucketfix/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261221-dupseq/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-bucketfix/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-dupseq/.test(vh), "english vocab.html cache busters");
+});
+
+/* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
+test("poca dupSeq: 교환 차감(−4)이 다른 기기의 옛 dup 최댓값으로 되살아나지 않는다", () => {
+  const before = {
+    v: 2, pieces: { soobin: 4, taehyun: 4 },
+    dup: { beomgyu: 3, s2_beomgyu: 2, s2_taehyun: 2 },
+    special: {}, awardedQuestions: {}, history: []
+  };
+  /* 로컬에서 연준 S1 교환: dup 많은 순(범규3 → s2_범규 2 중 1) 차감, dupSeq +1 */
+  const after = {
+    v: 2, pieces: { soobin: 4, taehyun: 4, yeonjun: 1 },
+    dup: { beomgyu: 0, s2_beomgyu: 1, s2_taehyun: 2 },
+    dupSeq: { beomgyu: 1, s2_beomgyu: 1, s2_taehyun: 0 },
+    special: {}, awardedQuestions: {}, history: [{ type: "exchange", card: "yeonjun", at: 10 }]
+  };
+  const m1 = Core.mergePoca(after, before);
+  assert.strictEqual(m1.dup.beomgyu, 0, "로컬 차감 우선(범규 0)");
+  assert.strictEqual(m1.dup.s2_beomgyu, 1, "로컬 차감 우선(s2_범규 1)");
+  assert.strictEqual(m1.dup.s2_taehyun, 2, "변경 없는 카드는 그대로");
+  assert.strictEqual(m1.dupSeq.beomgyu, 1);
+  assert.strictEqual(m1.dupSeq.s2_beomgyu, 1);
+  const m2 = Core.mergePoca(before, after);
+  assert.deepStrictEqual(m2.dup, m1.dup, "인자 순서와 무관하게 같은 결과(교환 차감 유지)");
+  assert.strictEqual(Core.mergePoca(after, Core.normalizePoca(before)).dup.beomgyu, 0, "legacy 정규화 경유도 유지");
+});
+
+test("poca dupSeq: 새 적립(+1)은 더 높은 번호로 이전 차감 위에 반영되고, 옛 같은 번호 충돌은 최댓값", () => {
+  /* 다른 기기에서 같은 카드에 있던 상태: seq 1 dup 0 → 적립 1개로 seq 2 dup 1 */
+  const stale = { v: 2, pieces: {}, dup: { beomgyu: 0 }, dupSeq: { beomgyu: 1 }, special: {}, awardedQuestions: {}, history: [] };
+  const granted = { v: 2, pieces: {}, dup: { beomgyu: 1 }, dupSeq: { beomgyu: 2 }, special: {}, awardedQuestions: {}, history: [{ code: "KR117", card: "beomgyu", duplicate: true, dup: 1, at: 20 }] };
+  const m = Core.mergePoca(stale, granted);
+  assert.strictEqual(m.dup.beomgyu, 1, "높은 번호의 적립이 이전 차감 위에 남는다");
+  assert.strictEqual(m.dupSeq.beomgyu, 2);
+  /* 같은 번호(둘 다 0 = 옛 데이터)는 최댓값 — 적립을 잃지 않는다 */
+  const a = { v: 2, pieces: {}, dup: { taehyun: 2 }, special: {}, awardedQuestions: {}, history: [] };
+  const b = { v: 2, pieces: {}, dup: { taehyun: 4 }, special: {}, awardedQuestions: {}, history: [] };
+  assert.strictEqual(Core.mergePoca(a, b).dup.taehyun, 4, "legacy(seq 0)끼리는 최댓값");
+  /* 같은 번호(동시 적립)도 최댓값 */
+  const c = { v: 2, pieces: {}, dup: { taehyun: 1 }, dupSeq: { taehyun: 3 }, special: {}, awardedQuestions: {}, history: [] };
+  const d = { v: 2, pieces: {}, dup: { taehyun: 2 }, dupSeq: { taehyun: 3 }, special: {}, awardedQuestions: {}, history: [] };
+  assert.strictEqual(Core.mergePoca(c, d).dup.taehyun, 2, "같은 seq 충돌은 최댓값");
+  assert.strictEqual(Core.mergePoca(c, d).dupSeq.taehyun, 3);
+});
+
+test("poca dupSeq: normalizePoca 가 옛 데이터에 dupSeq 0 을 채우고, mergeDocs 왕복에도 유지", () => {
+  const legacy = { v: 2, pieces: { soobin: 4 }, dup: { soobin: 3 }, special: {}, awardedQuestions: {}, history: [] };
+  const n = Core.normalizePoca(legacy);
+  assert.strictEqual(n.dupSeq.soobin, 0);
+  assert.strictEqual(n.dup.soobin, 3);
+  const local = { poca: { v: 2, pieces: { soobin: 4, s2_yeonjun: 4 }, dup: { soobin: 0, s2_yeonjun: 0 }, dupSeq: { soobin: 2, s2_yeonjun: 1 }, special: {}, awardedQuestions: {}, history: [] }, ts: { science: 0, korean: 0, vocab: 0 } };
+  const remote = Core.emptyDoc();
+  remote.poca = legacy;
+  const merged = Core.mergeDocs(local, remote, "2026-12-21T10:20:00.000Z");
+  assert.strictEqual(merged.poca.dup.soobin, 0, "교환으로 0 된 dup 유지");
+  assert.strictEqual(merged.poca.dupSeq.soobin, 2);
+  const again = Core.mergeDocs({ poca: merged.poca, ts: { science: 0, korean: 0, vocab: 0 } }, Core.normalizeDoc(merged), "2026-12-21T10:20:01.000Z");
+  assert.strictEqual(Core.stableStringify(again.poca), Core.stableStringify(merged.poca), "재병합 멱등");
 });
 
 console.log(passed + " tests passed");

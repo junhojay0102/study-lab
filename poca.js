@@ -103,6 +103,7 @@
 
   /* ── state ── */
   let mem = null;          // 정규화된 상태 캐시
+  let memRaw = null;       // mem 을 만든 localStorage 원문 — Poca.reload() 중복 재렌더 차단용
   let layer = null;        // null | "binder" | "zoom" | "award" | "exchange"
   let zoomId = null;       // 확대 중인 카드 id
   let awardRes = null;     // 마지막 획득 결과
@@ -111,9 +112,16 @@
   let exResult = null;     // 교환 창에서 방금 교환한 결과(창을 직접 닫을 때까지 유지)
 
   function emptyState() {
-    const pieces = {}, dup = {};
-    CARDS.forEach((c) => { pieces[c.id] = 0; dup[c.id] = 0; });
-    return { v: SCHEMA_VERSION, pieces: pieces, dup: dup, special: {}, awardedQuestions: {}, completedCount: 0, history: [] };
+    const pieces = {}, dup = {}, dupSeq = {};
+    CARDS.forEach((c) => { pieces[c.id] = 0; dup[c.id] = 0; dupSeq[c.id] = 0; });
+    return { v: SCHEMA_VERSION, pieces: pieces, dup: dup, dupSeq: dupSeq, special: {}, awardedQuestions: {}, completedCount: 0, history: [] };
+  }
+  /* dup 변경 번호(카드별) — 여분 중복은 적립(+1)뿐 아니라 교환·스페셜 업그레이드로 차감(−4)된다.
+     sync.js mergePoca 는 이 번호가 높은 쪽의 dup 을 채택해, 차감이 다른 기기의 옛 dup 최댓값으로
+     되살아나던 버그(2026-12-21 '여분 부족' 깜빡임)를 막는다. dup 을 바꿀 때마다 +1. */
+  function bumpDupSeq(st, cardId) {
+    if (!st.dupSeq || typeof st.dupSeq !== "object") st.dupSeq = {};
+    st.dupSeq[cardId] = Math.max(0, Math.floor(Number(st.dupSeq[cardId]) || 0)) + 1;
   }
   function pieceCount(st, card) {
     if (!card) return 0;
@@ -175,6 +183,7 @@
     if (!raw || typeof raw !== "object") return st;
     const srcPieces = (raw.pieces && typeof raw.pieces === "object") ? raw.pieces : {};
     const srcDup = (raw.dup && typeof raw.dup === "object") ? raw.dup : {};
+    const srcSeq = (raw.dupSeq && typeof raw.dupSeq === "object") ? raw.dupSeq : {};
     CARDS.forEach((c) => {
       let n = Math.max(0, Math.floor(Number(srcPieces[c.id]) || 0));
       let d = Math.max(0, Math.floor(Number(srcDup[c.id]) || 0));
@@ -182,6 +191,7 @@
       if (n > PER_CARD) { d += n - PER_CARD; n = PER_CARD; }
       st.pieces[c.id] = n;
       st.dup[c.id] = d;
+      st.dupSeq[c.id] = Math.max(0, Math.floor(Number(srcSeq[c.id]) || 0));
     });
     /* special: {cardId:true} 또는 배열 */
     if (Array.isArray(raw.special)) {
@@ -204,15 +214,20 @@
 
   function state() {
     if (mem) return mem;
-    let raw = null;
-    try { raw = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (e) { raw = null; }
+    let rawStr = null, raw = null;
+    try { rawStr = localStorage.getItem(STORE_KEY); raw = JSON.parse(rawStr || "null"); } catch (e) { raw = null; }
     mem = normalize(raw);
+    memRaw = rawStr;
     return mem;
   }
   function save(st) {
     st.v = SCHEMA_VERSION;
     st.completedCount = totalCompleted(st);
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (e) { /* 저장소 차단 → 메모리 유지 */ }
+    try {
+      const json = JSON.stringify(st);
+      localStorage.setItem(STORE_KEY, json);
+      memRaw = json;
+    } catch (e) { /* 저장소 차단 → 메모리 유지 */ }
   }
 
   /* ── 확률 뽑기 ──
@@ -272,6 +287,7 @@
     let justCompleted = false, duplicate = false;
     if (wasDone) {
       st.dup[card.id] = dupCountOf(st, card) + 1;
+      bumpDupSeq(st, card.id);
       duplicate = true;
     } else {
       st.pieces[card.id] = before + 1;
@@ -315,6 +331,7 @@
     const d = dupCountOf(st, card);
     if (d < DUP_UPGRADE_COST) return { ok: false, reason: "not_enough_dup", need: DUP_UPGRADE_COST - d, dup: d };
     st.dup[card.id] = d - DUP_UPGRADE_COST;
+    bumpDupSeq(st, card.id);
     st.special[card.id] = true;
     st.history.unshift({
       type: "special", code: "스페셜", member: card.member, card: card.id, season: card.season,
@@ -345,6 +362,7 @@
       if (d <= 0) continue;
       const take = Math.min(d, need);
       st.dup[c.id] = d - take;
+      bumpDupSeq(st, c.id);
       need -= take;
       deducted.push({ card: c.id, n: take });
     }
@@ -354,13 +372,14 @@
       completed = st.pieces[target.id] >= PER_CARD;
     } else {
       st.dup[target.id] = dupCountOf(st, target) + 1;
+      bumpDupSeq(st, target.id);
       duplicate = true;
     }
     const now = (typeof o.now === "number" && isFinite(o.now)) ? o.now : Date.now();
     st.history.unshift({
       type: "exchange", code: "교환", member: target.member, card: target.id, season: target.season,
       grade: target.grade, total: pieceCount(st, target), progress: pieceCount(st, target),
-      completed: completed, duplicate: duplicate, dup: dupCountOf(st, target), at: now
+      completed: completed, duplicate: duplicate, dup: dupCountOf(st, target), deducted: deducted, at: now
     });
     if (st.history.length > HISTORY_MAX) st.history.length = HISTORY_MAX;
     st.completedCount = totalCompleted(st);
@@ -895,7 +914,15 @@
     homeEntryHTML: homeEntryHTML,
     studyBadgeHTML: studyBadgeHTML,
     getState: function () { return JSON.parse(JSON.stringify(state())); },
-    reload: function () { mem = null; if (layer) renderLayer(); },
+    reload: function () {
+      /* poca 저장값이 실제로 바뀌었을 때만 다시 읽고 그린다 — 공부 시간 틱·함보카 등 다른 키만 바뀐
+         progresssync:applied(1초 폴링마다 반복)로 교환 창이 불필요하게 다시 그려지지 않게. */
+      let raw = null;
+      try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+      if (mem && raw === memRaw) return;
+      mem = null; memRaw = null;
+      if (layer) renderLayer();
+    },
     rewardCounts: function (st) { return rewardCounts(st || state()); },
     summarize: function (st) {
       const s = st || state();
