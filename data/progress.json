@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T12:25:27.610Z",
+  "updated_at": "2026-12-21T12:25:49.123Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -17,7 +17,7 @@
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 0,
+      "beomgyu": 1,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
@@ -29,7 +29,7 @@
       "s2_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 4,
+      "beomgyu": 5,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
@@ -245,10 +245,30 @@
         "source": "hyp100",
         "slot": 2,
         "exam_key": "HYP_100_2026-12-21_43D712EC-892D-81C1-BB51-C5CD3B747201"
+      },
+      "KR201": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797855946851
       }
     },
     "completedCount": 4,
     "history": [
+      {
+        "code": "KR201",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1797855946851
+      },
       {
         "type": "exchange",
         "code": "교환",
@@ -711,12 +731,12 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 6402,
-    "bucket_seconds": 6402,
+    "total_seconds": 6422,
+    "bucket_seconds": 6422,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797855926510,
-    "updated_at": 1797855927008
+    "last_active": 1797855946724,
+    "updated_at": 1797855947105
   },
   "study_lab": {
     "science": {
@@ -737,7 +757,8 @@
         "KR111": 0,
         "KR113": 2,
         "KR114": 0,
-        "KR115": 1
+        "KR115": 1,
+        "KR201": 2
       },
       "hints": {
         "KR116": true
