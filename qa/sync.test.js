@@ -673,9 +673,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-resetsync/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261221-stricttimer/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-resetsync/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-stricttimer/.test(vh), "english vocab.html cache busters");
 });
 
 /* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
@@ -981,6 +981,217 @@ test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개
     assert.strictEqual(Object.keys(m.essays).length, 7, c + " 다른 7서술형 유지");
     assert.strictEqual(Object.keys(m.grades).length, 7, c + " 다른 7채점 유지");
   });
+});
+
+/* ── 2026-12-21: 🔒 어머님 투명 검증 공부 타이머 (무입력 90초 컷 + 진짜 풀이 액션 필수) ── */
+function makeStrictTimer(create, opts) {
+  opts = opts || {};
+  let now = 1000000;
+  const store = new Map();
+  if (opts.seed) store.set("study_lab_time_v1", JSON.stringify(opts.seed));
+  const ctx = { visible: true, study: true, korean: !!opts.korean };
+  const storage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); }
+  };
+  const timer = create({
+    key: "study_lab_time_v1",
+    now: () => now,
+    storage,
+    isVisible: () => ctx.visible,
+    isStudyContext: () => ctx.study,
+    isKoreanContext: () => ctx.korean
+  });
+  return {
+    timer, ctx, store,
+    advance(ms, step) {
+      step = step || 5000;
+      let left = ms;
+      while (left > 0) {
+        const d = Math.min(step, left);
+        now += d; left -= d;
+        timer.tick();
+      }
+    },
+    touch() { timer.markActive(); }
+  };
+}
+function loadEngVocabCore() {
+  const p = path.join(__dirname, "..", "..", "english", "vocab.js");
+  if (!fs.existsSync(p)) return null;
+  try { return require(p); } catch (e) { return null; }
+}
+
+test("strict timer 상수: 무입력 90초 컷 · 버퍼 상한 180/240초 · proof v2 (study-lab·english 동일)", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  assert.strictEqual(R.STRICT_TIMER_CONSTANTS.IDLE_CAP_MS, 90 * 1000, "90s idle cap");
+  assert.strictEqual(R.STRICT_TIMER_CONSTANTS.IDLE_CAP_S, 90);
+  assert.strictEqual(R.STRICT_TIMER_CONSTANTS.PENDING_CAP_MS, 180 * 1000, "180s default cap");
+  assert.strictEqual(R.STRICT_TIMER_CONSTANTS.PENDING_CAP_KOREAN_MS, 240 * 1000, "240s Korean cap");
+  assert.strictEqual(R.STRICT_TIMER_CONSTANTS.PROOF_VERSION, 2);
+  const V = loadEngVocabCore();
+  if (V && V.StrictTimer) {
+    assert.deepStrictEqual(V.StrictTimer.constants, R.STRICT_TIMER_CONSTANTS, "english/study-lab strict timer constants identical");
+  }
+});
+
+test("strict timer ①: 화면만 켜고 90초 방치 → 확정 0초 · 90초 초과 무입력 버퍼 폐기 기록", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  const t = makeStrictTimer(R.createStrictTimerCore, {});
+  t.touch();
+  t.advance(90 * 1000, 5000);
+  let s = t.timer.getState();
+  assert.strictEqual(s.total_seconds, 0, "90초 방치 → 0초");
+  assert.strictEqual(s.bucket_seconds, 0);
+  assert.strictEqual(s.proof.sci_actions + s.proof.kor_actions + s.proof.vocab_actions, 0);
+  t.advance(15 * 1000, 5000);
+  s = t.timer.getState();
+  assert.strictEqual(s.total_seconds, 0, "90초 넘게 무입력이어도 0초");
+  assert.ok(s.proof.discarded_seconds >= 90, "무입력 방치 90초 폐기 기록 (" + s.proof.discarded_seconds + "s)");
+  assert.ok(s.proof.discarded_events >= 1);
+});
+
+test("strict timer ②: 50초마다 단순 터치 5회 반복 후 풀이 액션 0 → 확정 0초 & discarded_seconds 증가", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  const t = makeStrictTimer(R.createStrictTimerCore, {});
+  t.touch();
+  for (let i = 0; i < 5; i++) { t.advance(50 * 1000, 5000); t.touch(); }
+  const s = t.timer.getState();
+  assert.strictEqual(s.total_seconds, 0, "단순 터치 반복만으로는 0초");
+  assert.strictEqual(s.bucket_seconds, 0);
+  assert.ok(s.proof.discarded_seconds >= 60, "상한 초과 방치 폐기 기록 (" + s.proof.discarded_seconds + "s)");
+  assert.ok(s.proof.discarded_events >= 1);
+  assert.strictEqual(s.proof.sci_actions + s.proof.kor_actions + s.proof.vocab_actions, 0);
+});
+
+test("strict timer ③: 60초 고민 후 과학·국어·함보카 액션 → 60초 확정 적립 & 액션 카운터 +1", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  for (const [kind, ckey] of [["sci", "sci_actions"], ["kor", "kor_actions"], ["vocab", "vocab_actions"]]) {
+    const t = makeStrictTimer(R.createStrictTimerCore, {});
+    t.touch();
+    t.advance(60 * 1000, 5000);
+    assert.strictEqual(t.timer.getState().total_seconds, 0, "액션 전 확정 0초 (" + kind + ")");
+    t.timer.noteStudyAction(kind, { type: "answer" });
+    const s = t.timer.getState();
+    assert.strictEqual(s.total_seconds, 60, kind + " 액션 → 60초 확정");
+    assert.strictEqual(s.bucket_seconds, 60);
+    assert.strictEqual(s.proof[ckey], 1, ckey + " +1");
+    assert.ok(s.proof.last_action_at > 0);
+  }
+});
+
+test("strict timer ④: 500초 방치 후 답안 선택 → 기본 상한 180초 · 국어 240초만 인정하고 초과분 폐기", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  for (const [korean, cap] of [[false, 180], [true, 240]]) {
+    const t = makeStrictTimer(R.createStrictTimerCore, { korean });
+    t.touch();
+    for (let i = 0; i < 10; i++) { t.advance(50 * 1000, 5000); t.touch(); }
+    assert.strictEqual(t.timer.getState().total_seconds, 0, "액션 전 0초");
+    t.timer.noteStudyAction("sci", { type: "answer" });
+    const s = t.timer.getState();
+    assert.strictEqual(s.total_seconds, cap, (korean ? "국어" : "기본") + " 상한 " + cap + "초만 인정");
+    assert.ok(s.proof.discarded_seconds >= (500 - cap) - 5, "초과 " + (500 - cap) + "초 폐기 기록 (" + s.proof.discarded_seconds + "s)");
+    assert.strictEqual(s.proof.sci_actions, 1);
+  }
+});
+
+test("strict timer: 숨김·이탈 시 미확정 버퍼 전량 폐기 · legacy(proof 없음) 호환 · count:false 버퍼 커밋", () => {
+  const R = require(path.join(__dirname, "..", "reward.js"));
+  const t = makeStrictTimer(R.createStrictTimerCore, {});
+  t.touch();
+  t.advance(40 * 1000, 5000);
+  t.timer.onHide();
+  let s = t.timer.getState();
+  assert.strictEqual(s.total_seconds, 0, "숨김 시 확정 0초");
+  assert.ok(s.proof.discarded_seconds >= 35, "숨김 시 버퍼 폐기");
+  /* 다시 보이면(숨김 중 시간은 적립 X) 터치 후 30초 고민 → count:false 로 버퍼만 커밋 */
+  t.timer.resume();
+  t.touch();
+  t.advance(30 * 1000, 5000);
+  t.timer.noteStudyAction("kor", { type: "essay", count: false });
+  s = t.timer.getState();
+  assert.strictEqual(s.total_seconds, 30, "count:false 도 시간은 확정");
+  assert.strictEqual(s.proof.kor_actions, 0, "count:false 는 액션 카운터 증가 없음");
+  /* legacy 데이터(proof 없음) → 0 기본값으로 호환 + 기존 시간 보존 */
+  const legacy = { v: 1, total_seconds: 600, bucket_seconds: 600, reset_seq: 0, spent_seq: 0, last_active: 900000, updated_at: 900000 };
+  const tl = makeStrictTimer(R.createStrictTimerCore, { seed: legacy });
+  const sl = tl.timer.getState();
+  assert.strictEqual(sl.total_seconds, 600, "legacy total 보존");
+  assert.deepStrictEqual(sl.proof, { sci_actions: 0, kor_actions: 0, vocab_actions: 0, discarded_seconds: 0, discarded_events: 0, last_action_at: 0, idle_cap_s: 90, version: 2 });
+});
+
+test("strict timer (english VocabCore.StrictTimer): 같은 코어로 90초 컷·터치 0초·60초 확정·180초 상한 동작", () => {
+  const V = loadEngVocabCore();
+  if (!V || !V.StrictTimer) return; /* english 클론이 없는 환경(예: study-lab Pages)에서는 생략 */
+  const create = V.StrictTimer.create;
+  const t1 = makeStrictTimer(create, {});
+  t1.touch(); t1.advance(90 * 1000, 5000);
+  assert.strictEqual(t1.timer.getState().total_seconds, 0, "90초 방치 0초");
+  t1.advance(10 * 1000, 5000);
+  assert.ok(t1.timer.getState().proof.discarded_seconds >= 90);
+  const t2 = makeStrictTimer(create, {});
+  t2.touch();
+  for (let i = 0; i < 5; i++) { t2.advance(50 * 1000, 5000); t2.touch(); }
+  assert.strictEqual(t2.timer.getState().total_seconds, 0, "단순 터치 0초");
+  assert.ok(t2.timer.getState().proof.discarded_seconds >= 60);
+  const t3 = makeStrictTimer(create, {});
+  t3.touch(); t3.advance(60 * 1000, 5000);
+  t3.timer.noteStudyAction("vocab", { type: "flash" });
+  assert.strictEqual(t3.timer.getState().total_seconds, 60);
+  assert.strictEqual(t3.timer.getState().proof.vocab_actions, 1);
+  const t4 = makeStrictTimer(create, {});
+  t4.touch();
+  for (let i = 0; i < 10; i++) { t4.advance(50 * 1000, 5000); t4.touch(); }
+  t4.timer.noteStudyAction("vocab", { type: "exam" });
+  assert.strictEqual(t4.timer.getState().total_seconds, 180, "영어 기본 상한 180초");
+  assert.ok(t4.timer.getState().proof.discarded_seconds >= 315);
+  assert.strictEqual(t4.timer.getState().proof.vocab_actions, 1);
+});
+
+test("time proof: mergeTime 각 카운터 Math.max · legacy(proof 없음) 호환 · round-trip", () => {
+  const legacy = { v: 1, total_seconds: 100, bucket_seconds: 100, reset_seq: 0, spent_seq: 0, last_active: 10, updated_at: 20 };
+  const n = Core.normalizeTime(legacy);
+  assert.deepStrictEqual(n.proof, { sci_actions: 0, kor_actions: 0, vocab_actions: 0, discarded_seconds: 0, discarded_events: 0, last_action_at: 0, idle_cap_s: 90, version: 2 });
+  const a = Object.assign({}, legacy, { total_seconds: 800, proof: { sci_actions: 3, kor_actions: 1, vocab_actions: 5, discarded_seconds: 20, discarded_events: 2, last_action_at: 500, idle_cap_s: 90, version: 2 } });
+  const b = Object.assign({}, legacy, { total_seconds: 900, proof: { sci_actions: 1, kor_actions: 4, vocab_actions: 2, discarded_seconds: 35, discarded_events: 1, last_action_at: 700, idle_cap_s: 90, version: 2 } });
+  const m1 = Core.mergeTime(a, b), m2 = Core.mergeTime(b, a);
+  assert.deepStrictEqual(m1.proof, { sci_actions: 3, kor_actions: 4, vocab_actions: 5, discarded_seconds: 35, discarded_events: 2, last_action_at: 700, idle_cap_s: 90, version: 2 });
+  assert.deepStrictEqual(m2.proof, m1.proof, "proof merge commutative");
+  assert.strictEqual(m1.total_seconds, 900, "total max 유지");
+  assert.strictEqual(m1.bucket_seconds, 100);
+  const ml = Core.mergeTime(legacy, b);
+  assert.strictEqual(ml.proof.kor_actions, 4, "legacy 쪽 proof 없어도 다른 쪽 proof 유지");
+  assert.strictEqual(ml.proof.sci_actions, 1);
+  assert.strictEqual(ml.proof.version, 2);
+  assert.strictEqual(ml.proof.idle_cap_s, 90);
+  const remoteDoc = Object.assign(Core.emptyDoc(), { time: b });
+  const doc = Core.mergeDocs({ time: a }, remoteDoc, "2026-12-21T15:00:00.000Z");
+  assert.strictEqual(doc.time.proof.vocab_actions, 5);
+  assert.strictEqual(doc.time.proof.sci_actions, 3);
+  assert.strictEqual(doc.time.proof.kor_actions, 4);
+  assert.strictEqual(doc.time.proof.last_action_at, 700);
+  const rt = Core.normalizeDoc(Core.dataOfDoc(doc));
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(rt)), Core.stableStringify(Core.dataOfDoc(doc)), "proof round-trip idempotent");
+});
+
+test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · vocab.js 액션 훅 · 캐시 버스터 20261221-stricttimer", () => {
+  const sl = path.join(__dirname, "..");
+  const en = path.join(__dirname, "..", "..", "english");
+  const studyJs = fs.readFileSync(path.join(sl, "study.js"), "utf8");
+  const rewardJs = fs.readFileSync(path.join(sl, "reward.js"), "utf8");
+  const vocabJs = fs.readFileSync(path.join(en, "vocab.js"), "utf8");
+  assert.ok(/noteStudyAction\("sci"/.test(studyJs) && /noteStudyAction\("kor"/.test(studyJs), "study-lab 액션 훅");
+  for (const s of ['type: "answer"', 'type: "hint"', 'type: "explain"', 'type: "ai-grade"', 'type: "selfcheck"', 'type: "highlight"', 'noteTextChange("kor", "essay"', 'noteTextChange("kor", "memo"']) {
+    assert.ok(studyJs.indexOf(s) >= 0, "study.js 훅 누락: " + s);
+  }
+  assert.ok(rewardJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && rewardJs.indexOf("PENDING_CAP_KOREAN_MS = 240 * 1000") >= 0, "reward.js 90/180/240 caps");
+  for (const s of ["실제 인정", "푼 문항", "단어 채점", "방치 차단"]) assert.ok(rewardJs.indexOf(s) >= 0, "binder summary: " + s);
+  assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
+  assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
+  const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
+  assert.ok(/sync\.js\?v=20261221-stricttimer/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261221-stricttimer/.test(slIdx) && /style\.css\?v=20261221-stricttimer/.test(slIdx), "study-lab cache busters");
+  const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
+  assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261221-stricttimer/.test(vh), "english cache busters");
 });
 
 console.log(passed + " tests passed");

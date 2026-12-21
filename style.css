@@ -919,6 +919,16 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .poca-ticket .pt-kicker { font-size: 10.5px; font-weight: 900; color: var(--muted); letter-spacing: -0.01em; }
 .poca-ticket .pt-count { font-size: 14.5px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .poca-ticket .pt-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); line-height: 1.45; }
+/* 🔒 공부 시간 엄격 검증 요약 — 실제 인정 · 푼 문항 · 단어 채점 · 방치 차단 */
+.poca-ticket .pt-proof {
+  display: flex; flex-direction: column; gap: 2px;
+  background: rgba(127, 127, 127, 0.12); border-radius: 8px; padding: 5px 7px;
+  font-size: 10px; font-weight: 800; color: var(--muted); line-height: 1.45;
+  letter-spacing: -0.01em; word-break: keep-all;
+}
+.poca-ticket .pt-proof .pt-proof-main { display: block; }
+.poca-ticket .pt-proof b { color: var(--ink); font-weight: 900; font-variant-numeric: tabular-nums; }
+.poca-ticket .pt-proof .pt-proof-rule { font-size: 9.5px; font-weight: 800; color: var(--muted); opacity: 0.9; }
 .poca-ticket .pt-go {
   display: flex; align-items: center; justify-content: center; min-height: 38px; margin-top: 2px;
   border-radius: 10px; background: linear-gradient(120deg, #ff5fa2, #ff8b6b); color: #150c18;

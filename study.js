@@ -66,6 +66,40 @@
     return "";
   }
 
+  /* ── 🔒 공부 시간 엄격 검증(2026-12-21) — 진짜 풀이 액션만 시간을 확정 적립 ──
+   *  reward.js 의 StudyReward.noteStudyAction(kind, meta) 가 지금까지 모인 pending 버퍼를
+   *  total_seconds·bucket_seconds 로 커밋하고 과목별 액션 카운터를 +1 한다.
+   *  단순 포인터·스크롤은 reward.js 의 markActive(last_active 갱신)만 할 뿐 시간을 적립하지 않는다. */
+  const ACTION_THROTTLE_MS = 15000;   // 같은 입력칸 연속 타이핑: 15초에 1회만 액션 카운터 +1
+  const TEXT_NOTE_THROTTLE_MS = 5000; // 연속 타이핑 중 버퍼 커밋 주기
+  const typedActionAt = {};
+  const typedCommitAt = {};
+  function noteStudyAction(kind, meta) {
+    try {
+      if (window.StudyReward && typeof window.StudyReward.noteStudyAction === "function") {
+        return window.StudyReward.noteStudyAction(kind, meta);
+      }
+    } catch { /* */ }
+    return null;
+  }
+  /* 서술형·메모는 포커스만으로 인정하지 않고 실제 텍스트가 바뀐 경우에만 액션으로 인정한다. */
+  function noteTextChange(kind, type, key, prevVal, nextVal) {
+    const nv = String(nextVal == null ? "" : nextVal).trim();
+    const pv = String(prevVal == null ? "" : prevVal).trim();
+    if (!nv || nv === pv) return;
+    const now = Date.now();
+    if (now - (typedActionAt[key] || 0) >= ACTION_THROTTLE_MS) {
+      noteStudyAction(kind, { type: type, key: key, count: true });
+      typedActionAt[key] = now;
+      typedCommitAt[key] = now;
+      return;
+    }
+    if (now - (typedCommitAt[key] || 0) >= TEXT_NOTE_THROTTLE_MS) {
+      noteStudyAction(kind, { type: type, key: key, count: false });
+      typedCommitAt[key] = now;
+    }
+  }
+
   /* ── state ── */
   const ST = {
     view: null,                 // null | "science" | "korean"
@@ -833,6 +867,7 @@
       renderKoreanPreserve();
       return;
     }
+    if (!ST.korLoading[code]) noteStudyAction("kor", { type: "ai-grade", code: code });
     ST.korLoading[code] = true;
     delete ST.korError[code];
     renderKoreanPreserve();
@@ -1063,6 +1098,7 @@
       ST.sci.answerAt[code] = nextAt(ST.sci.answerAt[code]);
       saveSci();
       const hit = findSciQuestion(code);
+      noteStudyAction("sci", { type: "answer", code: code, pick: pick, correct: !!(hit && pick === hit.q.answer) });
       const pocaRes = (hit && pick === hit.q.answer) ? pocaAward(code) : null;   // 처음 맞힌 문제만 1회 지급
       rerender(true);
       pocaShow(pocaRes);
@@ -1070,8 +1106,10 @@
     }
     if (action === "sci-hint") {
       const code = el.dataset.code;
+      const opening = !ST.sci.hints[code];
       if (ST.sci.hints[code]) delete ST.sci.hints[code]; else ST.sci.hints[code] = true;
       ST.sci.hintAt[code] = nextAt(ST.sci.hintAt[code]);
+      if (opening) noteStudyAction("sci", { type: "hint", code: code });
       saveSci(); rerender(true); return;
     }
     if (action === "sci-explain") {
@@ -1079,10 +1117,12 @@
       if (ST.sci.explains[code]) { delete ST.sci.explains[code]; ST.sci.explainAt[code] = nextAt(ST.sci.explainAt[code]); saveSci(); rerender(true); return; }
       const answered = ST.sci.answers[code] !== undefined && ST.sci.answers[code] !== null;
       if (!answered && !ST.sci.hints[code]) {
+        noteStudyAction("sci", { type: "hint", code: code });
         ST.sci.hints[code] = true; ST.sci.hintAt[code] = nextAt(ST.sci.hintAt[code]); saveSci(); rerender(true);
         toast("💡 힌트를 먼저 열었어! 해설은 버튼을 한 번 더 누르면 보여 줄게.");
         return;
       }
+      noteStudyAction("sci", { type: "explain", code: code });
       ST.sci.explains[code] = true; ST.sci.explainAt[code] = nextAt(ST.sci.explainAt[code]); saveSci(); rerender(true); return;
     }
     if (action === "sci-reset") {
@@ -1114,6 +1154,7 @@
       ST.kor.choiceAt[code] = nextAt(ST.kor.choiceAt[code]);
       saveKor();
       const hitK = findKorQuestion(code);
+      noteStudyAction("kor", { type: "answer", code: code, pick: pick, correct: !!(hitK && pick === hitK.q.answer) });
       const pocaRes = (hitK && pick === hitK.q.answer) ? pocaAward(code) : null;   // 처음 맞힌 문제만 1회 지급
       renderKoreanPreserve();
       pocaShow(pocaRes);
@@ -1121,8 +1162,10 @@
     }
     if (action === "kor-hint") {
       const code = el.dataset.code;
+      const opening = !ST.kor.hints[code];
       if (ST.kor.hints[code]) delete ST.kor.hints[code]; else ST.kor.hints[code] = true;
       ST.kor.hintAt[code] = nextAt(ST.kor.hintAt[code]);
+      if (opening) noteStudyAction("kor", { type: "hint", code: code });
       saveKor(); renderKoreanPreserve(); return;
     }
     if (action === "kor-explain") {
@@ -1130,10 +1173,12 @@
       if (ST.kor.explains[code]) { delete ST.kor.explains[code]; ST.kor.explainAt[code] = nextAt(ST.kor.explainAt[code]); saveKor(); renderKoreanPreserve(); return; }
       const answered = ST.kor.choice[code] !== undefined && ST.kor.choice[code] !== null;
       if (!answered && !ST.kor.hints[code]) {
+        noteStudyAction("kor", { type: "hint", code: code });
         ST.kor.hints[code] = true; ST.kor.hintAt[code] = nextAt(ST.kor.hintAt[code]); saveKor(); renderKoreanPreserve();
         toast("💡 힌트를 먼저 열었어! 해설은 버튼을 한 번 더 누르면 보여 줄게.");
         return;
       }
+      noteStudyAction("kor", { type: "explain", code: code });
       ST.kor.explains[code] = true; ST.kor.explainAt[code] = nextAt(ST.kor.explainAt[code]); saveKor(); renderKoreanPreserve(); return;
     }
     if (action === "kor-reset") {
@@ -1175,6 +1220,7 @@
       /* 핵심 표시 켜기·끄기(tombstone) 모두 시각을 새로 찍어 동기화가 옛 ON/OFF 를 되살리지 않게 한다 */
       const hk = setId + ":" + idx;
       ST.kor.highlightAt[hk] = nextAt(ST.kor.highlightAt[hk]);
+      noteStudyAction("kor", { type: "highlight", setId: setId, para: idx, on: pos < 0 });
       saveKor(); renderKoreanPreserve(); return;
     }
   }
@@ -1185,17 +1231,21 @@
     if (!t || !t.matches) return;
     if (t.matches('[data-st-input="essay"]')) {
       const code = t.dataset.code;
+      const prev = String(ST.kor.essays[code] || "");
       ST.kor.essays[code] = t.value;
       ST.kor.essayAt[code] = nextAt(ST.kor.essayAt[code]);
       updateEssayCount(code, t.value);
+      noteTextChange("kor", "essay", "essay:" + code, prev, t.value);
       scheduleKorSave();
     } else if (t.matches('[data-st-input="para-memo"]')) {
       const setId = t.dataset.set;
       const idx = t.dataset.para;
       if (!ST.kor.memos[setId]) ST.kor.memos[setId] = {};
-      ST.kor.memos[setId][idx] = t.value;
       const mk = setId + ":" + idx;
+      const prev = String(ST.kor.memos[setId][idx] || "");
+      ST.kor.memos[setId][idx] = t.value;
       ST.kor.memoAt[mk] = nextAt(ST.kor.memoAt[mk]);
+      noteTextChange("kor", "memo", "memo:" + mk, prev, t.value);
       scheduleKorSave();
     } else if (t.id === "ask-input") {
       if (ST.ask) ST.ask.questionText = t.value;
@@ -1220,6 +1270,7 @@
       ST.kor.grades[code] = computeSelfGrade(met);
       ST.kor.gradeAt[code] = nextAt(ST.kor.gradeAt[code]);
       delete ST.korError[code];
+      noteStudyAction("kor", { type: "selfcheck", code: code, checked: !!t.checked });
       saveKor();
       const pocaRes = (Number(ST.kor.grades[code].score) >= 0.5) ? pocaAward(code) : null;   // 자가 채점 통과(2~3개) → 1회 지급
       renderKoreanPreserve();
@@ -1261,15 +1312,19 @@
       EDIT.composing = false;
       if (inModal) return;   /* 모달 입력은 input 핸들러가 ST.ask.questionText 만 갱신 — 재렌더 없음 */
       if (t.matches && t.matches('[data-st-input="essay"]')) {
+        const prev = String(ST.kor.essays[t.dataset.code] || "");
         ST.kor.essays[t.dataset.code] = t.value;
         ST.kor.essayAt[t.dataset.code] = nextAt(ST.kor.essayAt[t.dataset.code]);
         updateEssayCount(t.dataset.code, t.value);
+        noteTextChange("kor", "essay", "essay:" + t.dataset.code, prev, t.value);
         flushKorSave();
       } else if (t.matches && t.matches('[data-st-input="para-memo"]')) {
         if (!ST.kor.memos[t.dataset.set]) ST.kor.memos[t.dataset.set] = {};
-        ST.kor.memos[t.dataset.set][t.dataset.para] = t.value;
         const mk = t.dataset.set + ":" + t.dataset.para;
+        const prev = String(ST.kor.memos[t.dataset.set][t.dataset.para] || "");
+        ST.kor.memos[t.dataset.set][t.dataset.para] = t.value;
         ST.kor.memoAt[mk] = nextAt(ST.kor.memoAt[mk]);
+        noteTextChange("kor", "memo", "memo:" + mk, prev, t.value);
         flushKorSave();
       }
     }, true);
