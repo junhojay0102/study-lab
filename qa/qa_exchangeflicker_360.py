@@ -336,6 +336,27 @@ with sync_playwright() as p:
     check("지금 1회 교환 가능" in top and page.locator(".poca-ex-row[disabled]").count() == 0, "새 적립 반영: 교환 창이 '지금 1회 교환 가능'으로 살아남(버튼 활성)")
     shot(page, "05-remote-new-award-applied-360.png")
 
+    # ── 3.5) 롤백 세대 rev: 부푼 옛 기기 데이터(rev 없음)가 정리본(rev 1)을 덮지 않는다 ──
+    stale = make_seed({"soobin": 4, "hueningkai": 4}, {"soobin": 3, "hueningkai": 2})
+    stale["history"] = [{"code": "KR101", "card": "soobin", "at": 1}, {"code": "KR102", "card": "hueningkai", "at": 2}, {"type": "exchange", "card": "hueningkai", "at": 3}]
+    stale["awardedQuestions"] = {"KR101": {"card": "soobin", "at": 1}, "KR102": {"card": "hueningkai", "at": 2}}
+    fixed = make_seed({"soobin": 2, "hueningkai": 3}, {"hueningkai": 0})
+    fixed["rev"] = 1
+    fixed["dupSeq"] = {"soobin": 2, "hueningkai": 0}
+    fixed["history"] = [{"code": "KR102", "card": "hueningkai", "at": 2}, {"code": "KR101", "card": "soobin", "at": 1}]
+    fixed["awardedQuestions"] = {"KR101": {"card": "soobin", "at": 1}, "KR102": {"card": "hueningkai", "at": 2}}
+    set_remote(fixed)
+    page.evaluate("(s) => { localStorage.setItem('study_lab_poca_v1', JSON.stringify(s)); window.Poca.reload(); }", stale)
+    page.wait_for_timeout(150)
+    page.evaluate("window.ProgressSync.pull()")
+    page.wait_for_timeout(600)
+    st5 = page.evaluate("window.Poca.getState()")
+    check(st5.get("rev") == 1 and st5["pieces"]["soobin"] == 2 and st5["pieces"]["hueningkai"] == 3, f"rev 1 정리본이 부푼 옛 기기 조각(soobin 4·hueningkai 4)을 정리 (soobin {st5['pieces']['soobin']} · hueningkai {st5['pieces']['hueningkai']})")
+    check(st5["dup"]["soobin"] == 0 and st5["dup"]["hueningkai"] == 0 and st5["dupSeq"]["soobin"] == 2, f"rev 1 정리본 dup·dupSeq 채택 (dup soobin {st5['dup']['soobin']})")
+    check(len(st5["history"]) == 2 and any(h.get("type") == "exchange" for h in st5["history"]) is False, f"rev 1 history만 유지(무자격 exchange 제거) — {len(st5['history'])}건")
+    check(st5["awardedQuestions"].get("KR101") is not None and st5["awardedQuestions"].get("KR102") is not None, "awardedQuestions 합집합 유지")
+    check(page.evaluate("window.Poca.getState().rev") == 1 and sum(page.evaluate("window.Poca.getState()").get("dup", {}).values()) == 0, "reload 후에도 rev 1 · dup 0 유지")
+
     # ── 4) 닫기 회귀: × · backdrop (dup 4 시드) ──
     page.locator(".poca-exchange .poca-x").click()
     page.wait_for_timeout(180)
