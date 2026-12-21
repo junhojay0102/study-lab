@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T09:52:44.054Z",
+  "updated_at": "2026-12-21T09:53:50.484Z",
   "poca": {
     "v": 2,
     "pieces": {
@@ -16,7 +16,7 @@
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 1,
+      "beomgyu": 2,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
@@ -178,10 +178,36 @@
         "source": "hyp100",
         "slot": 2,
         "exam_key": "HYP_100_2026-09-07_3D2712EC-892D-81F8-B556-FAAB25A2C62C"
+      },
+      "HYP_100_2026-09-18_3D9712EC-892D-815C-B640-F16A798207DF_P1": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1797846827788,
+        "source": "hyp100",
+        "slot": 1,
+        "exam_key": "HYP_100_2026-09-18_3D9712EC-892D-815C-B640-F16A798207DF"
       }
     },
     "completedCount": 3,
     "history": [
+      {
+        "code": "HYP",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1797846827788,
+        "source": "hyp100",
+        "exam_key": "HYP_100_2026-09-18_3D9712EC-892D-815C-B640-F16A798207DF",
+        "slot": 1
+      },
       {
         "code": "HYP",
         "member": "soobin",
@@ -1440,25 +1466,25 @@
   },
   "reward": {
     "v": 1,
-    "seq": 10,
+    "seq": 11,
     "receipt": {
       "payload": {
         "alg": "RS256",
-        "bonus_pieces_total": 2,
+        "bonus_pieces_total": 3,
         "bucket_study_seconds": 2884,
         "completed_cards": 0,
         "enabled": true,
-        "event_at": "2026-09-07T00:00:00+09:00",
-        "event_id": "HYP_100_2026-09-07_3D2712EC-892D-81F8-B556-FAAB25A2C62C:P2",
-        "hyp_claims_count": 2,
+        "event_at": "2026-09-18T00:00:00+09:00",
+        "event_id": "HYP_100_2026-09-18_3D9712EC-892D-815C-B640-F16A798207DF:P1",
+        "hyp_claims_count": 3,
         "iss": "study-gate-oracle",
-        "issued_at": "2026-12-21T18:52:41+09:00",
+        "issued_at": "2026-12-21T18:53:48+09:00",
         "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
         "kind": "hyp100",
-        "prev_hash": "a35eb9ed1d70d9de138b3767645c368119d1c07c5b0bb78632f64a72fbed7bcd",
-        "receipt_id": "rcpt_be91d4cee268e888",
+        "prev_hash": "f2ec33ff017e66608ad91527f1f03555986c5ee8a6ef76811002e5288eefe5d5",
+        "receipt_id": "rcpt_3ac2fc392971ef01",
         "redemption_seq": 0,
-        "seq": 10,
+        "seq": 11,
         "tickets_balance": 0,
         "tickets_earned": 0,
         "tickets_spent": 0,
@@ -1466,10 +1492,10 @@
         "typ": "reward-receipt",
         "v": 1
       },
-      "signature": "pGIkxQq/qt2M+9jz8TS0UskpIMYyHriIn/2X94Uo136G/4eyVKe35KEZHPqD6pfJg9PRYqKh1/W1m8EVKY/FDZP54psmYr95Zc6LBXAq/484d5MFSRJIl1ULtFgv8r9x80V10r1unPVnev8dwnKhLg6uUx7sOQgTIUlipLx21gz6K8YB93j7Tp3urbsNHPSfCqQVwP8okWIIYV4A2GcHiX+pmDGXWD6dzb1ooN9JXkyk1+zGYYdafP4iY/zSQRrSvB8KRbHzr5iCOcLDkk2XiyHdFCNAC+HMnBnWj7Y2hOsogBVKiuvmaB27z1HCG88TlrNW9mX4BGkv3PFoH5Eu7g=="
+      "signature": "OFFNUVyaa333zvYJBl6MgbWB4sziE2PD0qDt2bLjuPj+iGkfefxrVjNAIRPzse3u8AYcT4cHiZ3n93P2XbW2aMXkwg6sC3weDrvcypCW3777VJ/Jyi2KM/Q0GQ3GlnithycHHVKp34QCuK2UYlIQwQiCv1JRbToTzH8S/VnzCjUdmAfA/BgEpHGVRfuK8uLKVmIrGrnuOI6/gEh81u6QljA0sdwL00sSeARD/BYxg1zgtUEeKwbD3NhCMJVJLSYFFBMHjvTRfkb1Nzst2FavoL5YFUmClCcGOr2X9B+o37h1TyTtsvrPG2HFaIIcLcV6lKer9//KZ0IXA/cqr46PnQ=="
     },
     "verified": true,
-    "verified_at": 1797846761246,
+    "verified_at": 1797846827999,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
