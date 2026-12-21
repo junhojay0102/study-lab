@@ -13,7 +13,7 @@
  - 서술형 자가 체크(키 없음) 2개→0.5점 → 1개 해제→0점 → 구 서버 옛 AI 첨삭(0.5) pull → 자가 0점 유지
  - 힌트/해설 숨기기(off) · 지운 메모(빈 문자열) 도 tombstone 으로 유지
  - 포카 awardedQuestions/조각/history 는 다시 풀기·재정답에도 변하지 않는다(중복 지급 없음)
- - 캐시 버스터: study.js·sync.js=20261221-resetsync · 기존 kr2/rollbackrev/exchangestay2 유지
+ - 캐시 버스터: study.js·sync.js·style.css=20261221-stricttimer · 기존 kr2/rollbackrev 유지
  - 콘솔/페이지 오류 0 · 360px 가로 넘침 0 · 스크린샷 저장
 
 실행(로컬):  QA_OUT=/workspace/downloads/study-lab-resetsync-qa python3 qa/qa_reset_360.py
@@ -316,11 +316,11 @@ with sync_playwright() as p:
     # ── 0) 캐시 버스터 · 배포 코드 확인 ──
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\\\"stylesheet\\\"]')).map(l => l.getAttribute('href') || '')")
-    check("study.js?v=20261221-resetsync" in srcs, f"index.html: study.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('study.js')]}")
-    check("sync.js?v=20261221-resetsync" in srcs, f"index.html: sync.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('sync.js')]}")
+    check("study.js?v=20261221-stricttimer" in srcs, f"index.html: study.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('study.js')]}")
+    check("sync.js?v=20261221-stricttimer" in srcs, f"index.html: sync.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('sync.js')]}")
     for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "poca.js?v=20261221-rollbackrev"):
         check(any(x.endswith(s) for x in srcs), f"index.html: {s} 유지")
-    check(any("style.css?v=20261221-exchangestay2" in h for h in hrefs), f"index.html: style.css 기존 버스터 유지 — {hrefs}")
+    check(any("style.css?v=20261221-stricttimer" in h for h in hrefs), f"index.html: style.css 기존 버스터 유지 — {hrefs}")
     sync_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"sync.js\\\"]').src).then(r => r.text())")
     study_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"study.js\\\"]').src).then(r => r.text())")
     check("mergeTimedMap" in sync_js and "mergeHighlightMaps" in sync_js and "mergeMemoMaps" in sync_js and "normalizeAtMap" in sync_js,

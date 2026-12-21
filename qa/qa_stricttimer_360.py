@@ -179,17 +179,29 @@ def init_script(app):
     return "(() => { try { const kv = %s; Object.keys(kv).forEach(function(k){ localStorage.setItem(k, kv[k]); }); } catch (e) {} })();" % json.dumps(kv, ensure_ascii=False)
 
 
+FETCH_REWRITE_JS = """(() => { const orig = window.fetch; window.fetch = function(url, opts) {
+  try { const u = String(typeof url === 'string' ? url : (url && url.url) || url);
+    const B = 'http://151.145.74.100:5000/study/reward/hyp';
+    if (u.indexOf(B) === 0) url = 'https://junhojay0102.github.io/english/__qa_hyp__/study/reward/hyp' + u.slice(B.length);
+  } catch (e) {} return orig.call(this, url, opts); }; })();"""
+
+
 def open_app(b, app):
     api = MockApi(vocab_seed() if app == "english" else None)
     ctx = b.new_context(viewport={"width": W, "height": H}, device_scale_factor=2,
                         is_mobile=True, has_touch=True, locale="ko-KR", color_scheme="light")
     ctx.route("https://api.github.com/**", api.handler)
     ctx.route("http://151.145.74.100:5000/**", oracle_stub)
+    ctx.route("**/__qa_hyp__/**", oracle_stub)
     page = ctx.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append("pageerror: " + str(e)))
     page.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
     page.clock.install(time=FIXED_EPOCH)
+    if app == "english":
+        # 라이브(HTTPS)에서 HypRoulette autoCheck 의 HTTP 오라클 fetch 가 Mixed Content 로 막히는 것은
+        # 기존 동작이다 — QA 에서는 같은 오리진의 __qa_hyp__ 경로로 바꿔 라우트 스텁이 받게 한다(실서버 무접촉).
+        page.add_init_script(FETCH_REWRITE_JS)
     page.add_init_script(init_script(app))
     page.goto(URLS[app], wait_until="load", timeout=45000)
     if app == "study-lab":

@@ -11,7 +11,7 @@
  - progresssync:applied(다른 키) · Poca.reload() 가 교환 창 DOM 을 불필요하게 다시 그리지 않는다(노드 동일)
  - 기존 보존: exchangestay(exResultHTML·모두 교환 안내·is-locked) · modalclear(--modal-bottom-clear 124px) ·
    imefix(captureLayerScroll) · hypbonus(rewardCounts 영어) · bucketfix(sync.js mergeTime 최댓값)
- - 캐시 버스터: poca.js=20261221-rollbackrev · style.css=20261221-exchangestay2 · sync.js=20261221-rollbackrev
+ - 캐시 버스터: poca.js=20261221-rollbackrev · style.css=20261221-stricttimer · sync.js=20261221-stricttimer
  - 360px 가로 넘침 0 · 콘솔/페이지 오류 0 · 스크린샷 저장
 
 실행(로컬):  QA_OUT=/workspace/downloads/study-lab-exchangeflicker-qa python3 qa/qa_exchangeflicker_360.py
@@ -196,9 +196,9 @@ with sync_playwright() as p:
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\\\"stylesheet\\\"]')).map(l => l.getAttribute('href') || '')")
     check("poca.js?v=20261221-rollbackrev" in srcs, f"index.html: poca.js?v=20261221-rollbackrev — {[s for s in srcs if s.startswith('poca.js')]}")
-    check(any("style.css?v=20261221-exchangestay2" in h for h in hrefs), f"index.html: style.css?v=20261221-exchangestay2 — {hrefs}")
-    check("sync.js?v=20261221-resetsync" in srcs, f"index.html: sync.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('sync.js')]}")
-    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261221-resetsync"):
+    check(any("style.css?v=20261221-stricttimer" in h for h in hrefs), f"index.html: style.css?v=20261221-exchangestay2 — {hrefs}")
+    check("sync.js?v=20261221-stricttimer" in srcs, f"index.html: sync.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('sync.js')]}")
+    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261221-stricttimer"):
         check(any(x.endswith(s) for x in srcs), f"index.html: {s} 유지")
     poca_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"poca.js\\\"]').src).then(r => r.text())")
     sync_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"sync.js\\\"]').src).then(r => r.text())")
