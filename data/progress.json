@@ -1,8 +1,9 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T10:45:06.040Z",
+  "updated_at": "2026-12-21T12:18:51.880Z",
   "poca": {
     "v": 2,
+    "rev": 0,
     "pieces": {
       "beomgyu": 4,
       "taehyun": 4,
@@ -16,13 +17,25 @@
       "s2_hueningkai": 4
     },
     "dup": {
-      "beomgyu": 3,
+      "beomgyu": 1,
+      "taehyun": 0,
+      "soobin": 0,
+      "yeonjun": 0,
+      "hueningkai": 0,
+      "s2_beomgyu": 0,
+      "s2_taehyun": 0,
+      "s2_soobin": 0,
+      "s2_yeonjun": 0,
+      "s2_hueningkai": 0
+    },
+    "dupSeq": {
+      "beomgyu": 4,
       "taehyun": 0,
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 2,
-      "s2_taehyun": 2,
+      "s2_taehyun": 1,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
       "s2_hueningkai": 0
@@ -236,6 +249,58 @@
     },
     "completedCount": 9,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "deducted": [
+          {
+            "card": "s2_taehyun",
+            "n": 2
+          },
+          {
+            "card": "beomgyu",
+            "n": 1
+          },
+          {
+            "card": "s2_beomgyu",
+            "n": 1
+          }
+        ],
+        "at": 1797855531579
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "deducted": [
+          {
+            "card": "beomgyu",
+            "n": 3
+          },
+          {
+            "card": "s2_beomgyu",
+            "n": 1
+          }
+        ],
+        "at": 1797855529460
+      },
       {
         "type": "exchange",
         "code": "교환",
