@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-21T13:03:13.462Z",
+  "updated_at": "2026-12-22T23:42:47.153Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -935,14 +935,27 @@
     "bucket_seconds": 7232,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1797858191429,
-    "updated_at": 1797858192964
+    "last_active": 1797982955281,
+    "updated_at": 1797982955795,
+    "proof": {
+      "sci_actions": 0,
+      "kor_actions": 0,
+      "vocab_actions": 0,
+      "discarded_seconds": 0,
+      "discarded_events": 0,
+      "last_action_at": 0,
+      "idle_cap_s": 90,
+      "version": 2
+    }
   },
   "study_lab": {
     "science": {
       "answers": {},
       "hints": {},
-      "explains": {}
+      "explains": {},
+      "answerAt": {},
+      "hintAt": {},
+      "explainAt": {}
     },
     "korean": {
       "choice": {
@@ -1180,7 +1193,14 @@
         "KR7": [
           0
         ]
-      }
+      },
+      "choiceAt": {},
+      "hintAt": {},
+      "explainAt": {},
+      "essayAt": {},
+      "gradeAt": {},
+      "memoAt": {},
+      "highlightAt": {}
     },
     "updated_at": {
       "science": 0,
@@ -1947,36 +1967,36 @@
   },
   "reward": {
     "v": 1,
-    "seq": 20,
+    "seq": 21,
     "receipt": {
       "payload": {
-        "v": 1,
-        "typ": "reward-receipt",
-        "iss": "study-gate-oracle",
         "alg": "RS256",
-        "receipt_id": "rcpt_042cc9f78bd24e62",
-        "seq": 20,
-        "event_id": "rollback_dup_exchange_20261221",
-        "kind": "rollback",
-        "issued_at": "2026-12-21T19:29:30+09:00",
-        "event_at": "2026-12-21T19:29:30+09:00",
-        "completed_cards": 4,
-        "total_study_seconds": 6352,
-        "bucket_study_seconds": 6352,
-        "tickets_earned": 0,
-        "tickets_spent": 0,
-        "tickets_balance": 0,
-        "redemption_seq": 0,
-        "enabled": true,
         "bonus_pieces_total": 8,
+        "bucket_study_seconds": 7232,
+        "completed_cards": 6,
+        "enabled": true,
+        "event_at": "2026-12-23T08:42:35+09:00",
+        "event_id": "ev_mxzcmnmu_cd38e1ff9fcc6367c098",
         "hyp_claims_count": 8,
-        "prev_hash": "f2533bbd9e32a8d7e074464e3bde3a0b1f8085a354a913dcb2a44aab607e0517",
-        "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1"
+        "iss": "study-gate-oracle",
+        "issued_at": "2026-12-23T08:42:35+09:00",
+        "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
+        "kind": "study",
+        "prev_hash": "1f09012eab966e95c93c65a625a0ca69fd6867bd8b5abc809aae3b8c76e19c25",
+        "receipt_id": "rcpt_746530cf4abb0717",
+        "redemption_seq": 0,
+        "seq": 21,
+        "tickets_balance": 1,
+        "tickets_earned": 1,
+        "tickets_spent": 0,
+        "total_study_seconds": 7232,
+        "typ": "reward-receipt",
+        "v": 1
       },
-      "signature": "lwaeI2IEDBvpJrtblAoQ9VKnXAVzb7vyomW2Cjag2r3SFVVFqwcGweGRK4GgPXRugGFklCMzOtYSWWgGIneiUDbrjWWRyLF9PbyvQqSFVijN5t063KZvPpWX6igjj1NFvYLS6gEQB8863fo/zqqKYj3thCcf27jTeg9diqrD5k1mTweEe/Yv30J2VxGYm9b3CbJmBaisSZZ0zgFJvT0+IEFROK9gDzkUA1b8hUNMrL589JLHntlvLcZ8CLL5QXd6uYG/IRbieG3Eu7S4j9gVem/w72zNzePYAlEMhlNdP88P1NKjtX9vIgScRHuAcS2IGxQ1nUdrrkHsBvy7/+HVxQ=="
+      "signature": "OwXmEixNTV81z3+69V7N1ibHs9BtwHvgAmgJAX5ydVtaDnf+c1ek6bNcJhjlKg6WhYCN8BvzHM6aXjJ00n1FbFFQmMc5RLXYZ4GLRfh409C9XNz6gcP7FXdI25H5tWXer9M6JO8XfjIaKUGMVpIMyimWYpzZA59uGyaxMYLBqbfbrpOcVBDR4YCGcCIDtWkRKIwjqFL6kMygGmAyK9DV4rNhDPwSEp8RWHMuhi3SYosDc3YJ9psxz6EsizAQl9l4rnHgz9g/iS85x03a7vOG7dIS/jj0/tO7czckJI3CK2gJwO513U+ezyqAzQ4BsJv/4oRx3UryPC9RZOaPf6yW1g=="
     },
     "verified": true,
-    "verified_at": 1797847071705,
+    "verified_at": 1797982964205,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
