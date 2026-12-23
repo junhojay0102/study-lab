@@ -247,9 +247,9 @@ def scenario_cache_and_code(b, app):
         srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
         hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
         if app == "study-lab":
-            for needle in ("reward.js?v=20261221-stricttimer", "study.js?v=20261221-stricttimer", "sync.js?v=20261221-stricttimer"):
+            for needle in ("reward.js?v=20261221-stricttimer", "study.js?v=20261223-hanja", "sync.js?v=20261223-hanja"):
                 check(any(needle in s for s in srcs), f"[{app}] index.html: {needle} 로드")
-            check(any("style.css?v=20261221-stricttimer" in h for h in hrefs), f"[{app}] style.css?v=20261221-stricttimer")
+            check(any("style.css?v=20261223-hanja" in h for h in hrefs), f"[{app}] style.css?v=20261223-hanja")
             check(any("poca.js?v=20261221-rollbackrev" in s for s in srcs), f"[{app}] 기존 poca.js 버스터 유지")
             rjs = page.evaluate("fetch(document.querySelector('script[src^=\"reward.js\"]').src).then(r => r.text())")
             sjs = page.evaluate("fetch(document.querySelector('script[src^=\"study.js\"]').src).then(r => r.text())")
@@ -267,7 +267,7 @@ def scenario_cache_and_code(b, app):
             check(st0.get("total_seconds") == 600 and p0.get("version") == 2 and p0.get("idle_cap_s") == 90,
                   f"[{app}] legacy 시드(proof 없음) → v2 기본값 호환(total 600 유지)")
         else:
-            for needle in ("vocab.js?v=20261221-stricttimer", "sync.js?v=20261221-stricttimer"):
+            for needle in ("vocab.js?v=20261221-stricttimer", "sync.js?v=20261223-hanja"):
                 check(any(needle in s for s in srcs), f"[{app}] vocab.html: {needle} 로드")
             vjs = page.evaluate("fetch(document.querySelector('script[src^=\"vocab.js\"]').src).then(r => r.text())")
             yjs = page.evaluate("fetch(document.querySelector('script[src^=\"sync.js\"]').src).then(r => r.text())")

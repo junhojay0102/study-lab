@@ -316,11 +316,11 @@ with sync_playwright() as p:
     # ── 0) 캐시 버스터 · 배포 코드 확인 ──
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\\\"stylesheet\\\"]')).map(l => l.getAttribute('href') || '')")
-    check("study.js?v=20261221-stricttimer" in srcs, f"index.html: study.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('study.js')]}")
-    check("sync.js?v=20261221-stricttimer" in srcs, f"index.html: sync.js?v=20261221-resetsync — {[s for s in srcs if s.startswith('sync.js')]}")
-    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "poca.js?v=20261221-rollbackrev"):
+    check("study.js?v=20261223-hanja" in srcs, f"index.html: study.js?v=20261223-hanja — {[s for s in srcs if s.startswith('study.js')]}")
+    check("sync.js?v=20261223-hanja" in srcs, f"index.html: sync.js?v=20261223-hanja — {[s for s in srcs if s.startswith('sync.js')]}")
+    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261223-hanja", "poca.js?v=20261221-rollbackrev"):
         check(any(x.endswith(s) for x in srcs), f"index.html: {s} 유지")
-    check(any("style.css?v=20261221-stricttimer" in h for h in hrefs), f"index.html: style.css 기존 버스터 유지 — {hrefs}")
+    check(any("style.css?v=20261223-hanja" in h for h in hrefs), f"index.html: style.css?v=20261223-hanja — {hrefs}")
     sync_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"sync.js\\\"]').src).then(r => r.text())")
     study_js = page.evaluate("fetch(document.querySelector('script[src^=\\\"study.js\\\"]').src).then(r => r.text())")
     check("mergeTimedMap" in sync_js and "mergeHighlightMaps" in sync_js and "mergeMemoMaps" in sync_js and "normalizeAtMap" in sync_js,

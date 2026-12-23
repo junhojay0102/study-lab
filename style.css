@@ -20,6 +20,8 @@
   --sci-soft: rgba(15, 118, 110, 0.10);
   --kor: #b04a5a;
   --kor-soft: rgba(176, 74, 90, 0.10);
+  --hanja: #9a6b16;
+  --hanja-soft: rgba(154, 107, 22, 0.12);
   --accent: var(--sci);
   --accent-soft: var(--sci-soft);
   --on-accent: #ffffff;
@@ -42,6 +44,8 @@
   --sci-soft: rgba(79, 209, 197, 0.14);
   --kor: #f08a9b;
   --kor-soft: rgba(240, 138, 155, 0.14);
+  --hanja: #f0b84a;
+  --hanja-soft: rgba(240, 184, 74, 0.16);
   --on-accent: #13151a;
   --ok: #6ee7a0;
   --ok-soft: rgba(110, 231, 160, 0.12);
@@ -63,6 +67,8 @@
     --sci-soft: rgba(79, 209, 197, 0.14);
     --kor: #f08a9b;
     --kor-soft: rgba(240, 138, 155, 0.14);
+    --hanja: #f0b84a;
+    --hanja-soft: rgba(240, 184, 74, 0.16);
     --on-accent: #13151a;
     --ok: #6ee7a0;
     --ok-soft: rgba(110, 231, 160, 0.12);
@@ -101,6 +107,7 @@ button { -webkit-appearance: none; appearance: none; }
 .wrap.home { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
 #app.sci { --accent: var(--sci); --accent-soft: var(--sci-soft); }
 #app.kor { --accent: var(--kor); --accent-soft: var(--kor-soft); }
+#app.hanja { --accent: var(--hanja); --accent-soft: var(--hanja-soft); }
 code { font-family: ui-monospace, 'D2Coding', 'NanumGothicCoding', monospace; font-size: 0.92em; background: var(--bg); padding: 1px 5px; border-radius: 6px; }
 hr { border: none; border-top: 1px dashed var(--line); margin: 12px 0; }
 
@@ -123,6 +130,8 @@ hr { border: none; border-top: 1px dashed var(--line); margin: 12px 0; }
 .subject-card:active { transform: scale(0.985); }
 .subject-card.sci { --card-accent: var(--sci); --card-accent-soft: var(--sci-soft); }
 .subject-card.kor { --card-accent: var(--kor); --card-accent-soft: var(--kor-soft); }
+.subject-card.hanja { --card-accent: var(--hanja); --card-accent-soft: var(--hanja-soft); }
+.subject-card.hanja .sc-emoji { font-weight: 900; font-family: 'Noto Sans KR', 'Noto Serif CJK KR', serif; color: var(--hanja); line-height: 1.15; }
 .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sc-emoji { font-size: 30px; line-height: 1; }
 .sc-badge { font-size: 11.5px; font-weight: 800; color: var(--card-accent); background: var(--card-accent-soft); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
@@ -951,3 +960,68 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
  * sync.js 의 <style> 이 나중에 들어오므로 특이도(.psync-modal.open · .psync-modal .psync-card)로 덮는다. */
 .psync-modal.open { align-items: center; padding: 14px 14px var(--modal-bottom-clear); }
 .psync-modal .psync-card { max-height: calc(100vh - var(--modal-bottom-clear) - 28px); max-height: calc(100dvh - var(--modal-bottom-clear) - 28px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: none; }
+
+/* ══════════════════════════════════════════════════════════════
+ * 🀄 漢 독해 한자 — study-hanja.js · study.js
+ *  · 카드 목록 .hj-card · 과목 탭 .unit-tab · 별표만 보기 .hj-starfilter
+ *  · 개념 카드/지문 접이식 .hj-box · 문항 해설 줄 .qi-hj
+ *  · 쓰기·획순 연습 요소 없음 — 글자 뜻 쪼개기와 읽기만
+ * ══════════════════════════════════════════════════════════════ */
+.unit-tabs { scrollbar-width: none; }
+.hj-filterbar { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; flex-wrap: wrap; }
+.hj-starfilter { flex: 0 0 auto; border: 1.5px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.hj-starfilter.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.hj-filter-hint { flex: 1 1 100%; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.hj-subhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 12px 2px 7px; font-size: 13.5px; font-weight: 900; letter-spacing: -0.01em; }
+.hj-subhead:first-child { margin-top: 2px; }
+.hj-subhead-n { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.hj-list { display: flex; flex-direction: column; gap: 9px; }
+.hj-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 12px 11px; box-shadow: var(--shadow); }
+.hj-card.known { border-color: var(--accent); background: var(--paper); box-shadow: 0 0 0 1.5px var(--accent-soft), var(--shadow); }
+.hj-card.starred { box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow); }
+.hj-card-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.hj-word { font-size: 20px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink); }
+.hj-hanja { font-size: 17px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; line-height: 1.2; }
+.hj-badge { margin-left: auto; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.hj-badge-science { color: var(--sci); background: var(--sci-soft); border-color: transparent; }
+.hj-badge-korean { color: var(--kor); background: var(--kor-soft); border-color: transparent; }
+.hj-badge-social { color: var(--hanja); background: var(--hanja-soft); border-color: transparent; }
+.hj-chars { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 7px; }
+.hj-ch { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 7px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1.5; white-space: nowrap; }
+.hj-ch b { font-size: 14px; font-weight: 900; color: var(--ink); }
+.hj-ch i { font-style: normal; }
+.hj-mean { font-size: 13.2px; font-weight: 800; line-height: 1.55; color: var(--ink); }
+.hj-ex { margin-top: 4px; font-size: 11.8px; line-height: 1.55; color: var(--muted); }
+.hj-ex-k { display: inline-block; margin-right: 5px; padding: 0 5px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 10px; font-weight: 900; vertical-align: 1px; }
+.hj-tools { display: flex; gap: 6px; margin-top: 9px; }
+.hj-tools .btn { flex: 1 1 0; }
+.hj-know-btn.primary { background: var(--accent); color: var(--on-accent); }
+.hj-star-btn.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.hj-empty { padding: 22px 12px; text-align: center; font-size: 12.5px; color: var(--muted); background: var(--paper); border: 1.5px dashed var(--line); border-radius: 14px; }
+
+/* 개념 카드(과학)·지문(국어) 안 접이식 독해 한자 */
+.hj-box { margin: 10px 0 0; background: var(--paper2); border: 1.5px solid var(--line); border-radius: 13px; overflow: hidden; }
+.hj-box > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 9px 11px; font-size: 12px; font-weight: 800; }
+.hj-box > summary::-webkit-details-marker { display: none; }
+.hj-box > summary::after { content: "▾"; margin-left: auto; font-size: 11px; color: var(--muted); transition: transform 0.15s; }
+.hj-box[open] > summary::after { transform: rotate(180deg); }
+.hj-sum-t { color: var(--accent); font-weight: 900; }
+.hj-sum-n { font-size: 10.5px; font-weight: 900; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+.hj-sum-hint { font-size: 10.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.hj-rows { display: flex; flex-direction: column; gap: 6px; padding: 0 10px 10px; }
+.hj-row { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; }
+.hj-box .hj-row { background: var(--paper); }
+.hj-row-top { display: flex; align-items: baseline; gap: 5px; margin-bottom: 4px; flex-wrap: wrap; }
+.hj-rw { font-size: 13.5px; font-weight: 900; color: var(--ink); letter-spacing: -0.01em; }
+.hj-rh { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: 0.02em; }
+.hj-row-chars { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.hj-row-mean { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+.hj-box-foot { padding: 0 11px 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+.hj-box-foot b { color: var(--accent); }
+
+/* 문항 해설 아래 독해 한자 줄 */
+.qi-hj { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.qi-hj-title { font-size: 10.5px; font-weight: 900; color: var(--accent); margin-bottom: 5px; letter-spacing: 0.01em; }
+.qi-hj .hj-rows { padding: 0; }
+.qi-hj .hj-row { background: var(--paper); }
+.qi-hj .hj-ch b, .hj-box .hj-ch b { display: inline; margin-bottom: 0; font-size: 14px; font-weight: 900; color: var(--ink); }

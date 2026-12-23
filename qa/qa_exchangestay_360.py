@@ -141,10 +141,10 @@ with sync_playwright() as p:
     srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
     hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
     check("poca.js?v=20261221-rollbackrev" in srcs, f"index.html: poca.js?v=20261221-rollbackrev — {[s for s in srcs if s.startswith('poca.js')]}")
-    check(any("style.css?v=20261221-stricttimer" in h for h in hrefs), f"index.html: style.css?v=20261221-exchangestay2 — {hrefs}")
+    check(any("style.css?v=20261223-hanja" in h for h in hrefs), f"index.html: style.css?v=20261223-hanja — {hrefs}")
     sync_src = [s for s in srcs if s.startswith("sync.js?v=")]
     check(len(sync_src) == 1 and not sync_src[0].endswith("20261220-resume"), f"index.html: sync.js 캐시 버스터 최신 유지 — {sync_src}")
-    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261220-kr2", "study.js?v=20261221-stricttimer"):
+    for s in ("study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261223-hanja", "study.js?v=20261223-hanja"):
         check(any(x.endswith(s) for x in srcs), f"index.html: {s} 유지")
     poca_js = page.evaluate("fetch(document.querySelector('script[src^=\"poca.js\"]').src).then(r => r.text())")
     css = page.evaluate("fetch(document.querySelector('link[rel=\"stylesheet\"]').href).then(r => r.text())")

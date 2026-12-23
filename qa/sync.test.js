@@ -673,9 +673,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-stricttimer/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261223-hanja/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261221-stricttimer/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261223-hanja/.test(vh), "english vocab.html cache busters");
 });
 
 /* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
@@ -1189,9 +1189,107 @@ test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · 
   assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
   assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
   const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261221-stricttimer/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261221-stricttimer/.test(slIdx) && /style\.css\?v=20261221-stricttimer/.test(slIdx), "study-lab cache busters");
+  assert.ok(/sync\.js\?v=20261223-hanja/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-hanja/.test(slIdx) && /style\.css\?v=20261223-hanja/.test(slIdx), "study-lab cache busters");
   const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261221-stricttimer/.test(vh), "english cache busters");
+  assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-hanja/.test(vh), "english cache busters");
+});
+
+
+/* ── 🀄 漢 독해 한자 (study_lab_hanja_v1) — 알겠음 k · 별표 s 항목별 LWW ── */
+test("hanja: normalizeHanja · mergeHanja — 항목별 최신 t · 해제(v:0) tombstone · 합집합 · 멱등", () => {
+  const T1 = 1000, T2 = 2000, T3 = 3000;
+  const local = {
+    v: 1, updatedAt: T2,
+    marks: { "氣化": { k: { v: 1, t: T1 }, s: { v: 1, t: T2 } }, "重力": { k: { v: 1, t: T1 } } }
+  };
+  const remote = {
+    v: 1, updatedAt: T2,
+    marks: { "氣化": { k: { v: 0, t: T2 }, s: { v: 1, t: T2 } }, "密度": { k: { v: 1, t: T2 } } }
+  };
+  const m = Core.mergeHanja(local, remote);
+  assert.ok(!m.marks["氣化"].k.v, "더 새 해제(t=T2)가 옛 알겠음(t=T1)을 되살리지 않음");
+  assert.deepStrictEqual(m.marks["氣化"].s, { v: 1, t: T2 }, "별표 유지(같은 t·켬 우선)");
+  assert.ok(m.marks["重力"].k.v && m.marks["密度"].k.v, "한쪽에만 있는 항목 합집합");
+  assert.strictEqual(Core.stableStringify(Core.mergeHanja(local, remote)), Core.stableStringify(Core.mergeHanja(remote, local)), "교환법칙");
+  assert.strictEqual(Core.stableStringify(Core.mergeHanja(m, m)), Core.stableStringify(m), "멱등");
+  const tie = Core.mergeHanja({ marks: { "速率": { k: { v: 0, t: 5 } } } }, { marks: { "速率": { k: { v: 1, t: 5 } } } });
+  assert.strictEqual(tie.marks["速率"].k.v, 1, "같은 t 이면 켬(1) 우선");
+  const off = Core.mergeHanja(m, { marks: { "重力": { k: { v: 0, t: T3 } } } });
+  assert.strictEqual(off.marks["重力"].k.v, 0, "알겠음 해제 tombstone");
+  assert.strictEqual(Core.hanjaIsEmpty(null), true);
+  assert.strictEqual(Core.hanjaIsEmpty({ v: 1, marks: {}, updatedAt: 0 }), true);
+  assert.strictEqual(Core.hanjaIsEmpty({ marks: { "氣化": { k: { v: 1, t: 10 } } }, updatedAt: 10 }), false);
+});
+
+test("hanja: mergeDocs 왕복 — hanja 추가가 poca/time/reward/vocab/study_lab/listStars 를 건드리지 않음", () => {
+  const remote = Core.emptyDoc();
+  remote.reward = { v: 1, seq: 2, receipt: { payload: { seq: 2 }, signature: "sig" }, verified: true, verified_at: 1, fingerprint: "fp" };
+  remote.time.total_seconds = 500;
+  remote.time.bucket_seconds = 500;
+  const before = Core.stableStringify(Object.assign({}, Core.dataOfDoc(remote), { hanja: undefined }));
+  const local = { hanja: { v: 1, updatedAt: 900, marks: { "氣化": { k: { v: 1, t: 900 } } } } };
+  const merged = Core.mergeDocs(local, remote, "2026-12-23T12:00:00.000Z");
+  const after = Core.stableStringify(Object.assign({}, Core.dataOfDoc(merged), { hanja: undefined }));
+  assert.strictEqual(after, before, "다른 필드 무손상");
+  assert.ok("hanja" in Core.dataOfDoc(merged), "dataOfDoc includes hanja");
+  assert.deepStrictEqual(Core.dataOfLocal(local).hanja.marks["氣化"], { k: { v: 1, t: 900 } });
+  const round = Core.normalizeDoc(Core.dataOfDoc(merged));
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(round)), Core.stableStringify(Core.dataOfDoc(merged)), "hanja round-trip");
+  const persisted = Core.mergeDocs({}, Object.assign(Core.emptyDoc(), { hanja: merged.hanja }), "2026-12-23T12:01:00.000Z");
+  assert.strictEqual(persisted.hanja.marks["氣化"].k.v, 1, "원격 pull 만으로도 hanja 유지");
+});
+
+test("hanja: study-lab·english sync.js CFG/런타임 배선 · study.js/app.js/index.html 연동", () => {
+  assert.strictEqual(Core.CFG.keys.hanja, "study_lab_hanja_v1");
+  const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
+  for (const needle of ["K.hanja", "Core.hanjaIsEmpty(val)", "Core.hanjaForStorage(doc.hanja)", "mergeHanja(ls.hanja, R.hanja)", "hanja: normalizeHanja(r.hanja)", "hanja: hanjaForStorage(d.hanja)", "hanja: normalizeHanja(l.hanja)"]) {
+    assert.ok(a.indexOf(needle) >= 0, "sync.js 누락: " + needle);
+  }
+  const en = fs.readFileSync(path.join(__dirname, "..", "..", "english", "sync.js"), "utf8");
+  assert.strictEqual(a, en, "study-lab·english sync.js 바이트 동일");
+  const studyJs = fs.readFileSync(path.join(__dirname, "..", "study.js"), "utf8");
+  assert.ok(studyJs.indexOf('const KEY_HANJA = "study_lab_hanja_v1"') >= 0, "study.js KEY_HANJA");
+  for (const needle of ['data-st-action="hj-know"', 'data-st-action="hj-star"', 'data-st-action="hj-filter"', 'data-st-action="hj-onlystar"', 'data-study-open="hanja"', 'hjConceptBoxHTML("sci"', 'hjConceptBoxHTML("kor"', 'hjExplainBoxHTML("sciQ"', 'hjExplainBoxHTML("korQ"', 'noteStudyAction(term.subject === "science" ? "sci" : "kor"']) {
+    assert.ok(studyJs.indexOf(needle) >= 0, "study.js 누락: " + needle);
+  }
+  const appJs = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.ok(appJs.indexOf('"study_lab_hanja_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 hanja 키");
+  const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(/study-hanja\.js\?v=20261223-hanja/.test(idx), "index.html study-hanja.js 로드");
+  assert.ok(/study\.js\?v=20261223-hanja/.test(idx) && /sync\.js\?v=20261223-hanja/.test(idx) && /style\.css\?v=20261223-hanja/.test(idx), "20261223-hanja 캐시 버스터");
+});
+
+test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자수 일치 · 62문항 refs 유효 · 쓰기/획순 필드 없음", () => {
+  const vm = require("vm");
+  const fs2 = fs.readFileSync(path.join(__dirname, "..", "study-hanja.js"), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(fs2, sandbox);
+  const H = sandbox.window.HANJA_STUDY;
+  assert.ok(H && Array.isArray(H.terms), "HANJA_STUDY.terms");
+  assert.strictEqual(H.terms.length, 80, "80단어");
+  const ids = H.terms.map((t) => t.id);
+  assert.strictEqual(new Set(ids).size, ids.length, "id 유일(한자 표기)");
+  const cnt = { science: 0, korean: 0, social: 0 };
+  for (const t of H.terms) {
+    assert.strictEqual(t.id, t.hanja);
+    assert.strictEqual(t.chars.length, Array.from(t.hanja).length, "글자 수 = 한자 길이: " + t.id);
+    assert.strictEqual(t.chars.map((c) => c[0]).join(""), t.hanja, "한자 조립: " + t.id);
+    assert.ok(t.word && t.mean && t.ex && t.area, "필수 필드: " + t.id);
+    assert.ok(!/획순|필순|쓰기 연습|따라 쓰기/.test(t.mean + t.ex), "쓰기·획순 요소 없음: " + t.id);
+    cnt[t.subject] += 1;
+  }
+  assert.deepStrictEqual(cnt, { science: 37, korean: 21, social: 22 });
+  for (const [name, map] of [["sciRefs", H.sciRefs], ["sciQRefs", H.sciQRefs], ["korRefs", H.korRefs], ["korQRefs", H.korQRefs]]) {
+    assert.ok(Object.keys(map).length > 0, name + " 비어 있지 않음");
+    for (const k of Object.keys(map)) for (const id of map[k]) assert.ok(ids.indexOf(id) >= 0, name + " " + k + " → " + id);
+  }
+  assert.strictEqual(Object.keys(H.sciQRefs).length, 30, "과학 30문항 refs");
+  assert.strictEqual(Object.keys(H.korQRefs).length, 32, "국어 32문항 refs");
+  assert.strictEqual(Object.keys(H.sciRefs).length, 6, "과학 6단원");
+  assert.strictEqual(Object.keys(H.korRefs).length, 8, "국어 8세트");
+  const referenced = new Set();
+  Object.values(H.sciQRefs).concat(Object.values(H.korQRefs)).forEach((arr) => arr.forEach((x) => referenced.add(x)));
+  assert.ok(referenced.size >= 30, "문항 해설에 붙는 한자어 종류: " + referenced.size);
 });
 
 console.log(passed + " tests passed");

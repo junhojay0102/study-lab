@@ -4,6 +4,7 @@
 
 - 🔬 **과학 · 중1 개념 1회독** — 단원별 핵심 개념 카드(SVG 도식 포함)를 읽고 확인 퀴즈 5문항(6단원 · 30문항, `SC101`~`SC130`).
 - 📖 **국어 · 탈내신 교양 비문학** — 지문 8편(문단 번호·핵심어·하이라이트·메모)을 읽고 객관식 3문항(문장 성분·접속/지시 표현의 논리적 역할 + 내용 일치 + 명제 O/X·논리 적용) + 서술형 1문항(AI 첨삭 + AI 첨삭 결과 아래 `💬 AI한테 바로 질문`·자가 채점)(시즌 1 4세트 `KR101`~`KR116` + 시즌 2 4세트 `KR201`~`KR216`, 8세트 · 32문항).
+- 🀄 **漢 독해 한자** — 중1 과학(37)·국어(21)·사회(22) 핵심 한자어 **80단어**. 쓰기·획순 없이 ‘글자 뜻 쪼개기(氣 기운 기 · 化 될 화) + 한 줄 의미 + 교과서 예시’로 읽고 `알겠음`/`★ 별표`만 체크(기기 간 동기화). 기존 62문항의 개념 카드·지문·해설에도 관련 한자어가 접이식/보조 줄로 붙는다.
 - 🃏 **투바투 포카 조각 뽑기 · 포카 바인더(도감)** — 과학·국어 문제를 **처음 맞힐 때마다** 확률에 따라 포카 조각 1개(범규 40% N · 태현 25% N+ · 수빈 20% R · 연준 10% SR · 휴닝카이 5% SSR → 해당 멤버 시즌 1/2 선택). 바인더 총 10장(시즌 1 `Perfect Storm` + 시즌 2 `7TH YEAR`), 같은 카드 4조각 = 포카 1장 완성. 완성 카드의 여분 중복 4개 → **✨ 스페셜 홀로그램 업그레이드**, 전체 여분 중복 4개 → **🔁 원하는 멤버 1조각 교환**.
 
 - 배포: **https://junhojay0102.github.io/study-lab/**
@@ -84,7 +85,8 @@
 
 ## 기능
 
-- **홈**: 헤더(한 줄 제목 `🧪 국어·과학 학습실` · 테마 토글) → **포카 바인더 진입 카드** → 과학·국어 공부 카드 2개(진행률 막대: 푼 문항/맞힌 문항, 객관식·서술형 첨삭) → AI 서술형 채점 키 패널 → 저장 안내. 탭 전환 없이 공부 카드로 바로 진입한다.
+- **홈**: 헤더(한 줄 제목 `🧪 국어·과학 학습실` · 테마 토글) → **포카 바인더 진입 카드** → 과학·국어·漢 독해 한자 공부 카드 3개(진행률 막대: 푼 문항/맞힌 문항, 객관식·서술형 첨삭, 알겠음/별표) → AI 서술형 채점 키 패널 → 저장 안내. 탭 전환 없이 공부 카드로 바로 진입한다.
+- **漢 독해 한자 화면**(`window.HANJA_STUDY` · `study_lab_hanja_v1`): 과목 탭(전체 80 · 🔬 과학 37 · 📖 국어 21 · 🌏 사회 22) + `★ 별표만 보기`, 카드마다 한자·훈음 칩·한 줄 의미·교과서 예시·`알겠음`/`★ 별표` 토글. 알겠음·별표는 항목별 타임스탬프 LWW(`{k:{v,t}, s:{v,t}}`)로 `sync.js`(`progress.json` 의 `hanja`)를 통해 동기화되고, 토글은 과목 계열(과학=`sci` · 국어/사회=`kor`) 공부 액션으로 엄격 타이머에 확정된다. 포카 조각 지급은 없다. 과학 개념 카드(`sciRefs`)·국어 지문(`korRefs`)에는 접이식 `🀄 독해 한자`, 문항 해설(`sciQRefs`·`korQRefs`)·서술형 힌트에는 해설 아래 한자 줄이 붙는다.
 - **과학 풀이 화면**: 단원 탭 6개, 핵심 개념 카드(개념 포인트·SVG 도식·헷갈리기 쉬운 포인트), 확인 퀴즈 5문항(즉시 채점, 정답/내 답 색 구분, 1단계 힌트 게이팅, 전체 해설, 다시 풀기, AI에게 더 물어보기 모달), 이전/다음 단원.
 - **국어 풀이 화면**: 세트 탭 8개(시즌 1/시즌 2 구분), 지문 `<details>`(문단 번호·핵심어 하이라이트·문단 탭 노란 표시·문단별 메모), 객관식 3문항(즉시 채점·힌트·해설·다시 풀기), 서술형 1문항(글자 수 표시, Gemini 키 있으면 AI 첨삭만 — 자가 체크·모범 답안 숨김 + AI 첨삭 결과 아래 `💬 AI한테 바로 질문`, 키 없으면 질문형 채점 기준 자가 체크 3개=1점·2개=0.5점 + 접힌 모범 답안 토글).
 - **테마**: 기본은 OS 설정 자동(`prefers-color-scheme`). 홈의 `🌓 자동` 버튼으로 자동 → ☀️ 라이트 → 🌙 다크를 순환하며 `study_lab_theme`에 저장된다.
@@ -108,7 +110,7 @@
 
 | 파일 | 설명 |
 |---|---|
-| `index.html` | 앱 껍데기 — 스크립트 8개(keys → 공부 데이터 → gemini → poca → app → study → sync) + 테마 초기화 스니펫 · `#poca-root` |
+| `index.html` | 앱 껍데기 — 스크립트 9개(keys → 공부 데이터 → study-hanja → gemini → reward → poca → app → study → sync) + 테마 초기화 스니펫 · `#poca-root` |
 | `style.css` | 모바일 퍼스트 스타일(360px 기준, 라이트/다크·테마 토글) + 공부 모드 스타일. 맨 위 `@font-face`로 셀프 호스팅 `Noto Sans KR`(가변 wght 100–900)을 선언하고 `body` font-family 최상단에 둔다 |
 | `fonts/` | `NotoSansKR-Variable.woff2`(약 1.09MB, 한글 음절 전체 U+AC00–D7A3·로마자·문장부호 서브셋 가변 폰트) + `OFL.txt`(SIL Open Font License 1.1). 외부 CDN이 막힌 공신폰에서도 저장소 내부에서 로드 |
 | `app.js` | 홈(공부 카드·AI 키 패널·테마 토글), `keys.enc.json` 감지·복호화, 딥링크 진입, `window.StudyLab` 노출 |
@@ -117,10 +119,12 @@
 | `images/poca/` | 포카 이미지 10장(WebP · 7:11 · 품질 84) — 시즌 1 `beomgyu`·`taehyun`·`soobin`·`yeonjun`·`hueningkai` + 시즌 2 `s2-beomgyu`·`s2-taehyun`·`s2-soobin`·`s2-yeonjun`·`s2-hueningkai` |
 | `study-science.js` / `study-science.json` | 공부 모드 과학 6단원 개념 카드(SVG 6종) + 확인 퀴즈 30문항(`SC101`~`SC130`) |
 | `study-korean.js` / `study-korean.json` | 공부 모드 국어 지문 8편(시즌 1 4 + 시즌 2 4) + 객관식 24 + 서술형 8문항(`KR101`~`KR116` · `KR201`~`KR216`) |
+| `study-hanja.js` | 🀄 漢 독해 한자 80단어(과학 37 · 국어 21 · 사회 22) — `terms[]`(`id`=한자 표기, `word`, `chars:[[한자, "훈 음"]]`, `mean`, `ex`, `subject`, `area`) + 62문항 연동 `sciRefs`·`sciQRefs`·`korRefs`·`korQRefs` |
 | `gemini.js` | 서술형 채점·`AI에게 더 물어보기`·`💬 AI한테 바로 질문`(서술형 후속 질문 — 지문·문항·답안·첨삭 결과 문맥) REST 호출, JSON 파싱, 모델 폴백, 오류 메시지 |
 | `keys.js` | `C15Keys` — 암호 백업(`keys.enc.json`) 형식 호환 |
 | `keys.enc.json` | c15-printer와 공유하는 암호화 키 백업 |
 | `qa/qa_study_360.py` | 공부 모드 360px QA — 홈·과학·국어·AI 모의 응답·딥링크·테마·키 패널·데스크톱 뷰포트 |
+| `qa/qa_hanja_360.py` | 🀄 漢 독해 한자 360px QA — 캐시 버스터·80단어·홈 3카드·기존 62문항/포카 무손상·개념/지문/해설 한자 연동·과목 필터·알겠음/별표 토글(tombstone)·동기화(PUT/pull, 스텁)·엄격 타이머 확정·가로 넘침 0·오류 0 |
 | `qa/qa_kr2_360.py` | 📖 국어 시즌 2(`KR201`~`KR216`) + `💬 AI한테 바로 질문` QA — 8세트 렌더 · 시즌 1 진도 보존 · 새 객관식 포카 1회 · KR204 서술형(자가 채점·imefix·hidewithkey·AI 질문 문맥/모달/IME/하단 여백) · 데이터 무결성 |
 | `qa/qa_font_360.py` | 셀프 호스팅 폰트 360px QA — 외부 CDN 차단 상태에서 `document.fonts` 로드(`Noto Sans KR` 100 900) · 400/700/900 체크 · 오류 0건 |
 | `qa/qa_poca_360.py` | 🃏 포카 v2 360px QA — 빈 바인더 10장·시즌 탭 → 스페셜/업그레이드/교환 상태 바인더 → 스페셜 확대 모달(홀로그램 링·★ SPECIAL) → 업그레이드·교환 흐름 → 다크 모드 → S2 조각/완성/여분 중복 팝업 → omr 함보카 S2 팝업 → 콘솔 오류 0·외부 요청 0·360px 넘침 0 |
@@ -130,7 +134,7 @@
 | `qa/test_poca_v2_study_hooks.py` | study.js ↔ Poca 통합 — 과학·국어 정답 지급, S2 조각·완성·여분 중복·재지급 차단 |
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
 | `sync.js` | ☁ GitHub 실시간 진척도 동기화 — 데이터 브랜치 `sync-data` 의 `data/progress.json` 을 Contents API 로 공개 읽기(`GET …?ref=sync-data`, 무인증 60회/시·토큰 시 5000회/시) + Contents API PUT(`branch: "sync-data"`, 토큰 `omr.v1.pat`, OMR·english 공통) · 포카·시간·국어/과학·함보카 FSRS·암기 리스트 별표(`listStars`) 병합 · 상태 칩/토큰 모달 · `english/sync.js` 와 동일 사본 |
-| `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab, listStars, reward }` (데이터 브랜치 `sync-data` 가 원본, 토큰 있으면 자동 PUT) |
+| `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab, listStars, hanja:{v,marks,updatedAt}, reward }` (데이터 브랜치 `sync-data` 가 원본, 토큰 있으면 자동 PUT) |
 | `qa/sync.test.js` | `sync.js` 병합 로직 Node 단위 테스트 |
 | `qa/qa_sync.py` | 360px + 동기화 QA (로컬 서버 + GitHub API 모의: 공개 pull · 토큰 auto-push · 409 재시도 · OMR 리다이렉트) |
 | `qa/qa_stars_sync.py` | 📖 별표(`hamboka.list.stars`) 두 기기 동기화 QA — 추가→push→pull · 해제 tombstone · `resetProgress` 초기화 후 부활 없음 · 포카/시간/보상 무손상 · 오류 0 |
@@ -143,7 +147,7 @@
 - 공부 시간 타이머 틱 분리(2026-12-20): `study_lab_time_v1` 에서 `total_seconds`·`bucket_seconds`·`last_active`·`updated_at` 만 바뀐 경우(공부 중 타이머 틱)는 배지 `⏳ 저장 중`·1.5초 디바운스 타이머를 건드리지 않고 `timeFlushMs = 45000`(45초) 주기 플래시 하나에 묶어 조용히 PUT(이미 도는 타이머는 리셋 안 함). `reset_seq`·`spent_seq`·다른 키 변경은 중요 변경으로 `⏳ 저장 중` → 1.5초 뒤 PUT. `pull()` 병합 차이가 타이머 틱뿐이어도 배지 유지, `visibilitychange` hidden·`pagehide` 때 `dirty || timeDirty` 면 즉시 `pushNow()`.
 - 요청 타임아웃·자동 재시도(2026-12-20): 모든 GitHub 요청(GET·PUT·토큰 확인)을 `fetchWithTimeout`(AbortController, `requestTimeoutMs = 15000`)으로 감싸 연결이 멈춰도 15초 뒤 `네트워크 응답 시간 초과 (15초) — 잠시 후 다시 시도해요` 로 끝낸다. `pushNow()` 의 `finally { S.pushing = false; }` 로 배지가 `⏳ 저장 중` 에 고정되지 않고 `⚠️ 동기화 오류` 로 전환되며, 시간 초과·네트워크 오류(5xx/429 포함)면 5초 → 10초 간격 자동 재시도(`scheduleRetry`, 오류 배지 유지)로 회복 뒤 `☁ 동기화됨` 으로 복구한다.
 - 토큰 키: `localStorage` **`omr.v1.pat`** — OMR 체크판과 같은 키(같은 오리진)라 한 번 넣으면 OMR·study-lab·english(함보카) 세 앱이 함께 동기화된다. 오른쪽 아래 상태 칩(`☁ 동기화됨` / `⏳ 저장 중` / `👀 읽기 전용`)을 누르면 토큰 모달이 열린다.
-- 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음) · `vocab.examDate`·`vocab.examTime`(시험일·시험 시간 `"HH:MM"` KST · 빈 값/없음=`00:00` 취급 호환)=`updatedAt` 최신 쪽·한쪽이 비면 있는 쪽 유지(빈 값이 덮어쓰지 않음) · `vocab.activeSession`(함보카 ▶ 이어하기 진행 중 세션 스냅샷 `{updatedAt, data:null\|{mode,title,ids[],idx,correct,wrong,...}}`)=`updatedAt` LWW(완료/버리기는 `data:null` tombstone · `vocab.resetAt` 이하 제거 · 동률이면 data 우선→결정적). 진행도는 유실되지 않는다.
+- 병합 규칙: 포카=조각/여분 중복 최댓값·special OR·awardedQuestions/history 합집합 · 시간=`total_seconds` 최댓값 + 높은 `reset_seq` 우선 · 국어/과학=문항 합집합(충돌은 `updatedAt` 최신 쪽, 힌트/해설 OR) · 함보카 FSRS=카드 `last` 최신 쪽 우선 · 📖 별표(`listStars`, 로컬 키 `hamboka.list.stars`)=단어별 `{v:1|0, t}` 중 `t` 최신 우선(해제는 tombstone) + `vocab.resetAt`·`listStars.resetAt` 이하 별표는 버림(초기화 후 부활 없음) · `vocab.examDate`·`vocab.examTime`(시험일·시험 시간 `"HH:MM"` KST · 빈 값/없음=`00:00` 취급 호환)=`updatedAt` 최신 쪽·한쪽이 비면 있는 쪽 유지(빈 값이 덮어쓰지 않음) · 🀄 독해 한자(`hanja`, 로컬 키 `study_lab_hanja_v1`)=항목별 `{k:알겠음, s:별표}` 각각 `{v:1|0, t}` `t` 최신 우선(해제는 tombstone · 같은 t 면 켬 우선) · `vocab.activeSession`(함보카 ▶ 이어하기 진행 중 세션 스냅샷 `{updatedAt, data:null\|{mode,title,ids[],idx,correct,wrong,...}}`)=`updatedAt` LWW(완료/버리기는 `data:null` tombstone · `vocab.resetAt` 이하 제거 · 동률이면 data 우선→결정적). 진행도는 유실되지 않는다.
 - 테스트: `node qa/sync.test.js` · `python3 qa/qa_sync.py` · `python3 qa/qa_stars_sync.py`
 
 ### 문항 추가·수정

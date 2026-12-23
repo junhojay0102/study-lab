@@ -10,6 +10,7 @@
 
   const KEY_SCI = "study_lab_study_science_v1";
   const KEY_KOR = "study_lab_study_korean_v1";
+  const KEY_HANJA = "study_lab_hanja_v1";   /* 🀄 漢 독해 한자 — 알겠음(k)·별표(s) 항목별 타임스탬프 LWW · sync.js hanja 필드와 동기화 */
   const NUM = ["①", "②", "③", "④", "⑤"];
   const ASK_CHIPS = [
     "이 개념을 더 쉽게 설명해 줘",
@@ -112,7 +113,8 @@
     korLoading: {},
     korError: {},
     korModelOpen: {},           // 서술형 모범 답안 펼침(휘발성 · 저장/동기화 안 함 → 새로고침하면 다시 숨김)
-    keySeen: ""                 // 마지막 렌더 시의 Gemini 키 보유 여부(키 변경 감지 → 즉시 재렌더)
+    keySeen: "",                // 마지막 렌더 시의 Gemini 키 보유 여부(키 변경 감지 → 즉시 재렌더)
+    hj: { marks: {}, sub: "all", onlyStar: false }   // 🀄 독해 한자 — marks[id] = { k:{v,t}, s:{v,t} }
   };
 
   function loadAll() {
@@ -126,6 +128,16 @@
       choiceAt: objOr(dk.choiceAt), hintAt: objOr(dk.hintAt), explainAt: objOr(dk.explainAt),
       essayAt: objOr(dk.essayAt), gradeAt: objOr(dk.gradeAt), memoAt: objOr(dk.memoAt), highlightAt: objOr(dk.highlightAt)
     };
+    const dh = loadJSON(KEY_HANJA, {}) || {};
+    const prevHj = ST.hj || { sub: "all", onlyStar: false };
+    ST.hj = {
+      marks: objOr(dh.marks),
+      sub: prevHj.sub || "all",
+      onlyStar: !!prevHj.onlyStar
+    };
+  }
+  function saveHj() {
+    saveJSON(KEY_HANJA, { v: 1, marks: ST.hj.marks, updatedAt: Date.now() });
   }
 
   /* ── ✍️ 입력 보호(2026-12-20) ──
@@ -227,12 +239,103 @@
     return { total: all.length, answered: done, correct: choiceOk, choiceAns, choiceOk, essays, pct: Math.round((done / all.length) * 100) };
   }
 
+  /* ══════════════════════════════════════════════
+   *  🀄 漢 독해 한자 — 공통 헬퍼(데이터: study-hanja.js · window.HANJA_STUDY)
+   *   쓰기·획순 없이 ‘한자 뜻 쪼개기 + 한 줄 의미 + 교과서 예시’만 읽는다.
+   *   알겠음(k)·별표(s)는 항목별 타임스탬프 LWW — 해제도 tombstone(v:0, t)으로 남는다.
+   * ══════════════════════════════════════════════ */
+  function hanjaData() {
+    return window.HANJA_STUDY || { terms: [], subjects: [], sciRefs: {}, sciQRefs: {}, korRefs: {}, korQRefs: {} };
+  }
+  let HJ_MAP = null;
+  function hjMap() {
+    if (!HJ_MAP) {
+      HJ_MAP = {};
+      (hanjaData().terms || []).forEach(function (t) { if (t && t.id) HJ_MAP[t.id] = t; });
+    }
+    return HJ_MAP;
+  }
+  function hjSubjectMeta(key) {
+    const subs = hanjaData().subjects || [];
+    for (let i = 0; i < subs.length; i++) if (subs[i].key === key) return subs[i];
+    return { key: key, label: key, emoji: "" };
+  }
+  function hjMark(id) {
+    const m = ST.hj.marks[id] || {};
+    return { known: !!(m.k && Number(m.k.v)), starred: !!(m.s && Number(m.s.v)) };
+  }
+  function hjCounts(sub) {
+    const terms = hanjaData().terms || [];
+    let total = 0, known = 0, star = 0;
+    terms.forEach(function (t) {
+      if (sub && sub !== "all" && t.subject !== sub) return;
+      total += 1;
+      const m = hjMark(t.id);
+      if (m.known) known += 1;
+      if (m.starred) star += 1;
+    });
+    return { total: total, known: known, star: star };
+  }
+  /* 항목별 LWW — 같은 항목을 다시 토글하면 이전 시각보다 반드시 커야 해제(tombstone)가 이긴다 */
+  function hjSetMark(id, field, on) {
+    const prev = ST.hj.marks[id] || {};
+    const curT = (prev[field] && Number(prev[field].t)) || 0;
+    const next = Object.assign({}, prev);
+    next[field] = { v: on ? 1 : 0, t: nextAt(curT) };
+    ST.hj.marks[id] = next;
+    saveHj();
+  }
+  function hjCharChips(t) {
+    return (t.chars || []).map(function (c) {
+      return `<span class="hj-ch"><b>${esc(c[0])}</b><i>${esc(c[1])}</i></span>`;
+    }).join("");
+  }
+  function hjRowHTML(t) {
+    return `<div class="hj-row">
+      <div class="hj-row-top"><span class="hj-rw">${esc(t.word)}</span><span class="hj-rh">${esc(t.hanja)}</span></div>
+      <div class="hj-row-chars">${hjCharChips(t)}</div>
+      <div class="hj-row-mean">${esc(t.mean)}</div>
+    </div>`;
+  }
+  /* 단원(과학)·세트(국어) 개념 카드에 붙는 접이식 ‘이 단원 독해 한자’ */
+  function hjConceptBoxHTML(kind, key) {
+    const d = hanjaData();
+    const src = kind === "sci" ? d.sciRefs : d.korRefs;
+    const ids = (src && src[key]) || [];
+    if (!ids.length) return "";
+    const map = hjMap();
+    const rows = ids.map(function (id) { const t = map[id]; return t ? hjRowHTML(t) : ""; }).join("");
+    if (!rows) return "";
+    return `<details class="hj-box" data-hjk="${esc(kind)}:${esc(key)}">
+      <summary><span class="hj-sum-t">🀄 독해 한자</span><span class="hj-sum-n">${ids.length}개</span><span class="hj-sum-hint">뜻만 빠르게 보기</span></summary>
+      <div class="hj-rows">${rows}</div>
+      <div class="hj-box-foot">쓰기·획순 없이 글자 뜻만 읽어. 알겠음·별표는 <b>漢 독해 한자</b>에서 남겨.</div>
+    </details>`;
+  }
+  /* 문항 해설(또는 서술형 힌트) 아래에 붙는 한자어 줄 */
+  function hjExplainBoxHTML(kind, code) {
+    const d = hanjaData();
+    const src = kind === "sciQ" ? d.sciQRefs : d.korQRefs;
+    const ids = (src && src[code]) || [];
+    if (!ids.length) return "";
+    const map = hjMap();
+    const rows = ids.map(function (id) { const t = map[id]; return t ? hjRowHTML(t) : ""; }).join("");
+    if (!rows) return "";
+    return `<div class="qi-hj"><div class="qi-hj-title">🀄 독해 한자 — 글자 뜻으로 읽기</div><div class="hj-rows">${rows}</div></div>`;
+  }
+
   /* ── 홈(개념·연습 공부 탭) HTML ── */
   function renderHomeHTML() {
     const sp = progressOf("science");
     const kp = progressOf("korean");
     const sci = sciData(), kor = korData();
     const kc = korCounts();
+    const hc = hjCounts("all");
+    const hsubs = hanjaData().subjects || [];
+    const hjSteps = hsubs.map(function (s) {
+      const c = hjCounts(s.key);
+      return `<span class="sc-step">${esc(s.emoji)} ${esc(s.label)} ${c.total}</span>`;
+    }).join("");
     const hasKey = !!geminiKey();
     const korSteps = kor.sets.map(function (s, i) {
       const prev = i > 0 ? kor.sets[i - 1] : null;
@@ -265,8 +368,19 @@
           <span class="sc-note">${hasKey ? "✍️ 서술형은 Gemini AI 첨삭으로 채점 — 피드백·점수 확인 후 포카 조각까지" : "✍️ 서술형은 Gemini 키가 있으면 AI 첨삭, 없어도 채점 기준으로 자가 채점 · 모범 답안은 버튼으로 보기"}</span>
           <span class="sc-cta">📖 국어 비문학 공부 시작 →</span>
         </button>
+        <button type="button" class="subject-card study-card hanja" data-study-open="hanja">
+          <div class="sc-top"><span class="sc-emoji">漢</span><span class="sc-badge">3과목 · ${hc.total}단어</span></div>
+          <h2>漢 독해 한자</h2>
+          <p>과학·국어·사회 교과서에 자주 나오는 한자어를 ‘뜻 쪼개기’로 한 번에 읽어. 쓰기·획순 없이 알겠음만 체크.</p>
+          <div class="sc-steps">${hjSteps}</div>
+          <div class="study-progress">
+            <div class="sp-bar"><div class="sp-fill" style="width:${hc.total ? Math.round((hc.known / hc.total) * 100) : 0}%"></div></div>
+            <div class="sp-text"><span>알겠음 ${hc.known}/${hc.total}</span><span>별표 ${hc.star}</span></div>
+          </div>
+          <span class="sc-cta">漢 독해 한자 훑기 시작 →</span>
+        </button>
       </section>
-      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과는 이 브라우저(localStorage)에 자동 저장돼.</p>
+      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과·漢 독해 한자 알겠음/별표는 저장되고 기기끼리 동기화돼.</p>
     </div>`;
   }
 
@@ -305,7 +419,7 @@
         ${isAns ? `<button type="button" class="btn small ghost" data-st-action="sci-reset" data-code="${q.code}">🔄 다시 풀기</button>` : ""}
       </div>
       ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
-      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}</div>` : ""}
+      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}${hjExplainBoxHTML("sciQ", q.code)}</div>` : ""}
     </article>`;
   }
 
@@ -356,6 +470,7 @@
         <p class="cc-headline">${esc(unit.concept.headline)}</p>
         ${diagram}
         <div class="cc-points">${points}</div>
+        ${hjConceptBoxHTML("sci", unit.id)}
         <div class="cc-caution"><b>⚠️ 헷갈리기 쉬운 포인트</b> ${esc(unit.concept.caution)}</div>
       </section>
 
@@ -492,7 +607,7 @@
         ${isAns ? `<button type="button" class="btn small ghost" data-st-action="kor-reset" data-code="${q.code}">🔄 다시 풀기</button>` : ""}
       </div>
       ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
-      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}</div>` : ""}
+      ${explained ? `<div class="qi-explain"><b>📖 전체 해설</b>${esc(q.explanation)}${hjExplainBoxHTML("korQ", q.code)}</div>` : ""}
     </article>`;
   }
 
@@ -524,7 +639,7 @@
         <button type="button" class="btn small primary" data-st-action="kor-grade" data-code="${q.code}" ${loading ? "disabled" : ""}>${aiBtnLabel}</button>
         ${text || g ? `<button type="button" class="btn small ghost" data-st-action="kor-essay-reset" data-code="${q.code}">🗑 답안·채점 지우기</button>` : ""}
       </div>
-      ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>` : ""}
+      ${hinted ? `<div class="qi-hint"><b>💡 1단계 힌트</b>${esc(q.hint)}</div>${hjExplainBoxHTML("korQ", q.code)}` : ""}
       ${loading ? `<div class="ai-box loading">🤖 Gemini가 답안을 첨삭하고 있어… 잠시만 (보통 5~15초)</div>` : ""}
       ${(!loading) ? renderGradeBlock(q, g, hasKey, err) : ""}
       ${!hasKey ? `<div class="model-details${modelOpen ? " open" : ""}">
@@ -590,6 +705,7 @@
         <summary><span>📄</span><span>지문 · ${esc(set.passage.title)}</span><span class="passage-hint">탭해서 접기/펼치기</span></summary>
         <div class="passage-body study-passage-body">
           <div class="passage-meta"><span class="pm-field">${esc(set.field)}</span><span class="pm-source">${esc(set.passage.source)}</span></div>
+          ${hjConceptBoxHTML("kor", set.id)}
           <div class="passage-guide">📌 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 펼쳐 기록 · 밑줄 친 단어는 핵심어</div>
           ${paras}
         </div>
@@ -619,6 +735,111 @@
     app.innerHTML = koreanHTML();
   }
 
+  /* ══════════════════════════════════════════════
+   *  🀄 漢 독해 한자 화면
+   * ══════════════════════════════════════════════ */
+  function hjCardHTML(t) {
+    const m = hjMark(t.id);
+    const meta = hjSubjectMeta(t.subject);
+    return `<article class="hj-card${m.known ? " known" : ""}${m.starred ? " starred" : ""}" data-hj-card="${esc(t.id)}">
+      <div class="hj-card-top">
+        <span class="hj-word">${esc(t.word)}</span>
+        <span class="hj-hanja">${esc(t.hanja)}</span>
+        <span class="hj-badge hj-badge-${esc(t.subject)}">${esc(meta.emoji)} ${esc(meta.label)} · ${esc(t.area)}</span>
+      </div>
+      <div class="hj-chars">${hjCharChips(t)}</div>
+      <div class="hj-mean">${esc(t.mean)}</div>
+      <div class="hj-ex"><span class="hj-ex-k">예</span>${esc(t.ex)}</div>
+      <div class="hj-tools">
+        <button type="button" class="btn small hj-know-btn ${m.known ? "primary" : "ghost"}" data-st-action="hj-know" data-id="${esc(t.id)}" aria-pressed="${m.known}">${m.known ? "✓ 알겠음" : "알겠음"}</button>
+        <button type="button" class="btn small ghost hj-star-btn ${m.starred ? "on" : ""}" data-st-action="hj-star" data-id="${esc(t.id)}" aria-pressed="${m.starred}">${m.starred ? "★ 별표" : "☆ 별표"}</button>
+      </div>
+    </article>`;
+  }
+
+  function hanjaHTML() {
+    const data = hanjaData();
+    const terms = data.terms || [];
+    const sub = ST.hj.sub || "all";
+    const onlyStar = !!ST.hj.onlyStar;
+    const cAll = hjCounts("all");
+    const tabs = [`<button type="button" class="unit-tab ${sub === "all" ? "active" : ""}" data-st-action="hj-filter" data-sub="all" role="tab" aria-selected="${sub === "all"}">전체 ${cAll.total}</button>`]
+      .concat((data.subjects || []).map(function (s) {
+        const c = hjCounts(s.key);
+        return `<button type="button" class="unit-tab ${sub === s.key ? "active" : ""}" data-st-action="hj-filter" data-sub="${esc(s.key)}" role="tab" aria-selected="${sub === s.key}">${esc(s.emoji)} ${esc(s.label)} ${c.total}</button>`;
+      })).join("");
+    const list = terms.filter(function (t) {
+      if (sub !== "all" && t.subject !== sub) return false;
+      if (onlyStar && !hjMark(t.id).starred) return false;
+      return true;
+    });
+    let cards = "";
+    let lastSub = null;
+    list.forEach(function (t) {
+      if (sub === "all" && t.subject !== lastSub) {
+        lastSub = t.subject;
+        const sm = hjSubjectMeta(t.subject);
+        const sc = hjCounts(t.subject);
+        cards += `<h3 class="hj-subhead"><span>${esc(sm.emoji)} ${esc(sm.label)}</span><span class="hj-subhead-n">${sc.known}/${sc.total} 알겠음</span></h3>`;
+      }
+      cards += hjCardHTML(t);
+    });
+    if (!cards) cards = `<div class="hj-empty">${onlyStar ? "★ 별표한 한자가 아직 없어. 카드에서 ☆ 별표를 눌러 모아 봐." : "이 과목에는 아직 카드가 없어."}</div>`;
+    const cSub = hjCounts(sub);
+    const pct = cSub.total ? Math.round((cSub.known / cSub.total) * 100) : 0;
+    return `
+      <header class="study-head">
+        <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
+        <div class="study-head-main">
+          <div class="study-kicker">STUDY MODE · 독해 한자</div>
+          <div class="study-title">漢 독해 한자</div>
+        </div>
+        <span class="study-count-pill">알겠음 ${cAll.known}/${cAll.total}</span>
+      </header>
+      <div class="study-progress-row">
+        <div class="sp-bar"><div class="sp-fill" style="width:${pct}%"></div></div>
+        <span class="spr-text">알겠음 ${cSub.known}/${cSub.total} · 별표 ${cSub.star}</span>
+      </div>
+      <nav class="unit-tabs" aria-label="독해 한자 과목 선택">${tabs}</nav>
+      <div class="hj-filterbar">
+        <button type="button" class="hj-starfilter ${onlyStar ? "on" : ""}" data-st-action="hj-onlystar" aria-pressed="${onlyStar}">★ 별표만 보기</button>
+        <span class="hj-filter-hint">쓰기·획순 없이 뜻만 읽어. 알겠음·별표는 기기끼리 자동 동기화돼.</span>
+      </div>
+      <section class="hj-list" aria-label="독해 한자 카드">${cards}</section>
+      <div class="study-nav">
+        <button type="button" class="btn ghost" data-st-action="home">← 학습실로 돌아가기</button>
+      </div>
+      <p class="study-foot-note">🀄 독해 한자 ${cAll.total}단어 — 과학·국어·사회 교과서 용어. 알겠음·별표는 ☁ 공부 기록과 함께 동기화돼.</p>`;
+  }
+
+  function renderHanjaView() {
+    const app = document.getElementById("app");
+    app.className = "wrap study hanja";
+    app.innerHTML = hanjaHTML();
+  }
+  function renderHanjaPreserve() {
+    if (ST.view !== "hanja") return;
+    const y = window.scrollY;
+    renderHanjaView();
+    window.scrollTo(0, y);
+  }
+  /* 접어 둔 독해 한자 <details> 열림 상태 — 재렌더해도 유지 */
+  function captureHjBoxState() {
+    const out = {};
+    const app = document.getElementById("app");
+    if (!app) return out;
+    app.querySelectorAll("details.hj-box[data-hjk]").forEach(function (d) { out[d.dataset.hjk] = d.open; });
+    return out;
+  }
+  function restoreHjBoxState(st) {
+    if (!st) return;
+    const app = document.getElementById("app");
+    if (!app) return;
+    app.querySelectorAll("details.hj-box[data-hjk]").forEach(function (d) {
+      if (Object.prototype.hasOwnProperty.call(st, d.dataset.hjk)) d.open = st[d.dataset.hjk];
+    });
+  }
+
   /* Gemini 키가 저장·삭제되면(다른 탭 storage 이벤트 · 설정 저장 훅 · 탭 복귀) 국어 화면을 바로 다시 그린다. */
   function refreshKey() {
     if (ST.view !== "korean") return;
@@ -639,18 +860,22 @@
   function rerender(keepScroll) {
     cancelPendingRefresh();
     const y = keepScroll ? window.scrollY : 0;
+    const hj = keepScroll ? captureHjBoxState() : null;
     if (ST.view === "science") renderScienceView();
     else if (ST.view === "korean") renderKoreanView();
+    else if (ST.view === "hanja") renderHanjaView();
+    if (hj) restoreHjBoxState(hj);
     if (keepScroll) window.scrollTo(0, y); else window.scrollTo(0, 0);
   }
 
   function open(subject, opts) {
     opts = opts || {};
-    if (subject !== "science" && subject !== "korean") subject = "science";
+    if (subject !== "science" && subject !== "korean" && subject !== "hanja") subject = "science";
     loadAll();   /* 홈에서 대기하는 동안 동기화로 바뀐 진행도를 바로 반영 */
     ST.view = subject;
     ST.korModelOpen = {};       // 공부 모드에 새로 들어올 때 모범 답안은 항상 숨김 상태로 시작
     let code = opts.code ? String(opts.code).toUpperCase() : "";
+    if (code && subject === "hanja") code = "";
     if (code) {
       if (subject === "science") {
         const hit = findSciQuestion(code);
@@ -660,6 +885,7 @@
         if (hit) ST.korIdx = hit.setIdx;
       }
     }
+    if (subject === "hanja") ST.hj.sub = ST.hj.sub || "all";
     rerender(false);
     if (code) {
       setTimeout(() => {
@@ -936,8 +1162,10 @@
     EDIT.pendingSync = false;
     const y = window.scrollY;
     const ui = captureKoreanUiState();
+    const hj = captureHjBoxState();
     renderKoreanView();
     restoreKoreanUiState(ui);
+    restoreHjBoxState(hj);
     window.scrollTo(0, y);
   }
   function renderSciencePreserve() {
@@ -945,7 +1173,9 @@
     if (isEditingOrComposing()) { EDIT.pendingSync = true; scheduleSoftRefresh(); return; }
     EDIT.pendingSync = false;
     const y = window.scrollY;
+    const hj = captureHjBoxState();
     renderScienceView();
+    restoreHjBoxState(hj);
     window.scrollTo(0, y);
   }
 
@@ -955,12 +1185,13 @@
     EDIT.softTimer = setTimeout(function () {
       EDIT.softTimer = null;
       if (!EDIT.pendingSync) return;
-      if (ST.view !== "korean" && ST.view !== "science") { EDIT.pendingSync = false; return; }
+      if (ST.view !== "korean" && ST.view !== "science" && ST.view !== "hanja") { EDIT.pendingSync = false; return; }
       if (isEditingOrComposing()) { scheduleSoftRefresh(); return; }
       if (Date.now() - EDIT.blurAt < 400) { scheduleSoftRefresh(); return; }
       EDIT.pendingSync = false;
       if (ST.view === "korean") renderKoreanPreserve();
-      else renderSciencePreserve();
+      else if (ST.view === "science") renderSciencePreserve();
+      else renderHanjaPreserve();
     }, 450);
   }
 
@@ -1136,6 +1367,23 @@
     if (action === "sci-ask") {
       ST.ask = { code: el.dataset.code, loading: false, answer: "", error: "", questionText: "" };
       renderAskModal();
+      return;
+    }
+
+    /* ── 🀄 漢 독해 한자 ── */
+    if (action === "hj-filter") { ST.hj.sub = el.dataset.sub || "all"; renderHanjaPreserve(); return; }
+    if (action === "hj-onlystar") { ST.hj.onlyStar = !ST.hj.onlyStar; renderHanjaPreserve(); return; }
+    if (action === "hj-know" || action === "hj-star") {
+      const id = el.dataset.id;
+      const term = hjMap()[id];
+      if (!term) return;
+      const field = action === "hj-know" ? "k" : "s";
+      const cur = ST.hj.marks[id] && ST.hj.marks[id][field];
+      const on = !(cur && Number(cur.v));
+      hjSetMark(id, field, on);
+      /* 알겠음·별표 토글은 진짜 공부 액션 — 과목 계열(과학=sci · 국어/사회=kor) 카운터로 시간을 확정 적립한다. */
+      noteStudyAction(term.subject === "science" ? "sci" : "kor", { type: "hanja", id: id, field: field, on: on });
+      renderHanjaPreserve();
       return;
     }
 
@@ -1360,7 +1608,7 @@
      * 서술형 textarea 에 한글을 치는 도중에도 화면이 통째로 갈아 끼워졌다(입력 씹힘·포커스·스크롤·지문 접힘 초기화).
      * 이제는 입력·조합 중이면 DOM 을 유지한 채 상태만 맞추고, 입력이 끝난 뒤에 조용히 다시 그린다. */
     reload: function () {
-      if (ST.view !== "korean" && ST.view !== "science") return;
+      if (ST.view !== "korean" && ST.view !== "science" && ST.view !== "hanja") return;
       if (isEditingOrComposing()) {
         refreshStateKeepEditing();
         EDIT.pendingSync = true;
@@ -1370,7 +1618,8 @@
       if (korSaveTimer) flushKorSave();
       loadAll();
       if (ST.view === "korean") renderKoreanPreserve();
-      else renderSciencePreserve();
+      else if (ST.view === "science") renderSciencePreserve();
+      else renderHanjaPreserve();
     }
   };
 })();
