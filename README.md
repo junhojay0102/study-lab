@@ -85,10 +85,11 @@
 
 ## 기능
 
-- **홈**: 헤더(한 줄 제목 `🧪 종합 학습실` · 테마 토글) → **포카 바인더 진입 카드** → 과학·국어·漢 독해 한자·도형 개념 공부 카드 4개(진행률 막대: 푼 문항/맞힌 문항, 객관식·서술형 첨삭, 알겠음/별표, 봤어요) → AI 서술형 채점 키 패널 → 저장 안내. 탭 전환 없이 공부 카드로 바로 진입한다. 홈 아래 OMR 체크판 링크와 도형 페이지(`geom/`)의 OMR 링크로 `junhojay0102/omr`(1권 도형 OMR 체크판)와 바로 오간다.
+- **홈**: 헤더(한 줄 제목 `🧪 종합 학습실` · 테마 토글) → **포카 바인더 진입 카드** → 과학·국어·漢 독해 한자·도형 개념 공부 카드 4개(진행률 막대: 푼 문항/맞힌 문항, 객관식·서술형 첨삭, 알겠음/별표, 봤어요) → AI 서술형 채점 키 패널 → 저장 안내. 탭 전환 없이 공부 카드로 바로 진입한다. 단순 바로가기 링크 대신, 도형 페이지(`geom/`)의 1·2·3회독 오답이 `junhojay0102/omr`(1권 도형 OMR 체크판)와 같은 데이터(`omr` main `data/marks.json` wb1 · 공유 localStorage)로 양방향 동기화된다.
 - **漢 독해 한자 화면**(`window.HANJA_STUDY` · `study_lab_hanja_v1`): 과목 탭(전체 80 · 🔬 과학 37 · 📖 국어 21 · 🌏 사회 22) + `★ 별표만 보기`, 카드마다 한자·훈음 칩·한 줄 의미·교과서 예시·`알겠음`/`★ 별표` 토글. 알겠음·별표는 항목별 타임스탬프 LWW(`{k:{v,t}, s:{v,t}}`)로 `sync.js`(`progress.json` 의 `hanja`)를 통해 동기화되고, 토글은 과목 계열(과학=`sci` · 국어/사회=`kor`) 공부 액션으로 엄격 타이머에 확정된다. 포카 조각 지급은 없다. 과학 개념 카드(`sciRefs`)·국어 지문(`korRefs`)에는 접이식 `🀄 독해 한자`, 문항 해설(`sciQRefs`·`korQRefs`)·서술형 힌트에는 해설 아래 한자 줄이 붙는다.
 - **과학 풀이 화면**: 단원 탭 6개, 핵심 개념 카드(개념 포인트·SVG 도식·헷갈리기 쉬운 포인트), 확인 퀴즈 5문항(즉시 채점, 정답/내 답 색 구분, 1단계 힌트 게이팅, 전체 해설, 다시 풀기, AI에게 더 물어보기 모달), 이전/다음 단원.
 - **국어 풀이 화면**: 세트 탭 8개(시즌 1/시즌 2 구분), 지문 `<details>`(문단 번호·핵심어 하이라이트·문단 탭 노란 표시·문단별 메모), 객관식 3문항(즉시 채점·힌트·해설·다시 풀기), 서술형 1문항(글자 수 표시, Gemini 키 있으면 AI 첨삭만 — 자가 체크·모범 답안 숨김 + AI 첨삭 결과 아래 `💬 AI한테 바로 질문`, 키 없으면 질문형 채점 기준 자가 체크 3개=1점·2개=0.5점 + 접힌 모범 답안 토글).
+- **📐 도형 개념·문항 도형 60 ↔ OMR 체크판 양방향**(`geom/index.html` · `geom/geom-omr.js`): 단일 진실 원천은 `junhojay0102/omr` main `data/marks.json` 의 `workbooks.wb1.{marks, markLww}`. 회독별 `{ v:0|1, t:ms }` 타임스탬프 LWW(해제 tombstone · 같은 t 켬 우선 · markLww 없는 옛 marks 는 `{v:1,t:0}` 시드)로 병합하고, 같은 오리진 공유 localStorage(`omr.v1.wb1.markLww`·`omr.v1.wb1.marks`·`omr.v1.wb1.updatedAt` · 토큰 `omr.v1.pat`)로 즉시 반영한다. `문항 도형 60` 탭: 필터 칩(전체 60 · 틀린 문제만 N · 1·2·3회독 오답 N) · 문항 카드마다 `1` `2` `3` 오답 토글 · `개념 cxxx · 태그 →` 바로가기. `개념 사전 25` 탭: 상단 `⚠️ 틀린 문제 많은 개념` 요약 + 카드별 `⚠️ 오답 N문항` 배지(cid 표시). 딥링크: `?card=c107` / `#c107`(개념 카드 열기·강조) · `?filter=wrong|1|2|3|all` · `?mode=figs`. 매핑 G-01~G-60 → c101~c308 60문항 전부(내접원 문항 G-10·G-17 → c101, G-39 → c201, G-32 → c106, G-59 → c301 등).
 - **테마**: 기본은 OS 설정 자동(`prefers-color-scheme`). 홈의 `🌓 자동` 버튼으로 자동 → ☀️ 라이트 → 🌙 다크를 순환하며 `study_lab_theme`에 저장된다.
 - **모든 데이터는 브라우저(localStorage)에만 저장** — 서버 없음.
 
@@ -135,7 +136,9 @@
 | `.nojekyll` | GitHub Pages Jekyll 비활성 |
 | `sync.js` | ☁ GitHub 실시간 진척도 동기화 — 데이터 브랜치 `sync-data` 의 `data/progress.json` 을 Contents API 로 공개 읽기(`GET …?ref=sync-data`, 무인증 60회/시·토큰 시 5000회/시) + Contents API PUT(`branch: "sync-data"`, 토큰 `omr.v1.pat`, OMR·english 공통) · 포카·시간·국어/과학·함보카 FSRS·암기 리스트 별표(`listStars`) 병합 · 상태 칩/토큰 모달 · `english/sync.js` 와 동일 사본 |
 | `data/progress.json` | 공유 진척도 파일 — `{ v:1, updated_at, poca, time, study_lab:{science,korean,updated_at}, vocab, listStars, hanja:{v,marks,updatedAt}, reward }` (데이터 브랜치 `sync-data` 가 원본, 토큰 있으면 자동 PUT) |
-| `qa/sync.test.js` | `sync.js` 병합 로직 Node 단위 테스트 |
+| `geom/geom-omr.js` | 📐 도형 60 ↔ OMR 양방향 코어(UMD) — G-01~G-60 → c101~c308 매핑·개념 태그, 회독 오답 LWW 정규화/병합/투영, 통계·필터, 약점 개념 집계, 딥링크 파싱 |
+| `qa/qa_omr_geom_360.py` | 🔗 OMR ↔ geom 양방향 360px QA(스텁 API 격리 · 라이브 읽기 전용) — omr 토글→geom 틀린 문제만·약점 배지, geom 토글→omr 반영, 개념 칩 딥링크, 단순 바로가기 링크 제거, 콘솔 0·넘침 0 |
+| `qa/sync.test.js` | `sync.js` 병합 로직 + geom-omr LWW/매핑 Node 단위 테스트 |
 | `qa/qa_sync.py` | 360px + 동기화 QA (로컬 서버 + GitHub API 모의: 공개 pull · 토큰 auto-push · 409 재시도 · OMR 리다이렉트) |
 | `qa/qa_stars_sync.py` | 📖 별표(`hamboka.list.stars`) 두 기기 동기화 QA — 추가→push→pull · 해제 tombstone · `resetProgress` 초기화 후 부활 없음 · 포카/시간/보상 무손상 · 오류 0 |
 

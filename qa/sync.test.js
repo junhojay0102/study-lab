@@ -1189,7 +1189,7 @@ test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · 
   assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
   assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
   const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-title/.test(slIdx) && /style\.css\?v=20261223-title/.test(slIdx), "study-lab cache busters");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-omr/.test(slIdx) && /style\.css\?v=20261223-omr/.test(slIdx), "study-lab cache busters");
   const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
   assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-geom/.test(vh), "english cache busters");
 });
@@ -1256,7 +1256,7 @@ test("hanja: study-lab·english sync.js CFG/런타임 배선 · study.js/app.js/
   assert.ok(appJs.indexOf('"study_lab_hanja_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 hanja 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.ok(/study-hanja\.js\?v=20261223-hanja/.test(idx), "index.html study-hanja.js 로드");
-  assert.ok(/study\.js\?v=20261223-title/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-title/.test(idx), "20261223-title 캐시 버스터");
+  assert.ok(/study\.js\?v=20261223-omr/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-omr/.test(idx), "20261223-omr 캐시 버스터");
 });
 
 test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자수 일치 · 62문항 refs 유효 · 쓰기/획순 필드 없음", () => {
@@ -1356,7 +1356,7 @@ test("geom: study-lab·english sync.js CFG/런타임 배선 · 홈 카드·app.j
   const appJs = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.ok(appJs.indexOf('"study_lab_geom_viewed_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 geom 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/study\.js\?v=20261223-title/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-title/.test(idx) && /style\.css\?v=20261223-title/.test(idx), "study-lab 20261223-title 캐시 버스터");
+  assert.ok(/study\.js\?v=20261223-omr/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-title/.test(idx) && /style\.css\?v=20261223-omr/.test(idx), "study-lab 캐시 버스터 (study.js·style.css 20261223-omr · app.js 20261223-title · sync.js 20261223-geom)");
   const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
   assert.ok(css.indexOf(".subject-card.geom") >= 0 && css.indexOf("--geom:") >= 0, "style.css geom 카드 색");
   const gidx = fs.readFileSync(path.join(__dirname, "..", "geom", "index.html"), "utf8");
@@ -1389,7 +1389,7 @@ test("geom: 정적 자산 — 개념 카드 25 · 문항 도형 60 · 보조선 
   assert.ok(concept && Array.isArray(concept.concepts) && concept.concepts.length === 25, "concept_data concepts 25");
 });
 
-test("title: 종합 학습실 개명 — index.html title · app.js h1 · geom 뒤로가기 · OMR 연동 링크", () => {
+test("title: 종합 학습실 개명 — index.html title · app.js h1 · geom 뒤로가기 · 단순 바로가기 링크 제거", () => {
   const sl = path.join(__dirname, "..");
   const idx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
   assert.ok(idx.indexOf("<title>종합 학습실") >= 0, "index.html <title> 종합 학습실");
@@ -1398,10 +1398,139 @@ test("title: 종합 학습실 개명 — index.html title · app.js h1 · geom �
   assert.ok(appJs.indexOf("<h1>🧪 종합 학습실</h1>") >= 0, "홈 h1 종합 학습실");
   assert.ok(appJs.indexOf("국어·과학 학습실") < 0, "홈 h1 옛 이름 없음");
   const studyJs = fs.readFileSync(path.join(sl, "study.js"), "utf8");
-  assert.ok(studyJs.indexOf("https://junhojay0102.github.io/omr/") >= 0, "홈 OMR 체크판 링크");
+  assert.ok(studyJs.indexOf("https://junhojay0102.github.io/omr/") < 0, "홈 하단 단순 OMR 바로가기 링크 제거됨");
+  assert.ok(studyJs.indexOf("study-foot-link") < 0 && studyJs.indexOf("OMR 체크판") < 0, "홈 하단 단순 안내 줄 제거됨");
+  assert.ok(fs.readFileSync(path.join(sl, "style.css"), "utf8").indexOf("study-foot-link") < 0, "style.css study-foot-link 정리");
   const gidx = fs.readFileSync(path.join(sl, "geom", "index.html"), "utf8");
-  assert.ok(gidx.indexOf("https://junhojay0102.github.io/omr/") >= 0, "geom OMR 체크판 링크");
+  assert.ok(gidx.indexOf("https://junhojay0102.github.io/omr/") < 0, "geom 상단 단순 OMR 바로가기 링크 제거됨");
+  assert.ok(gidx.indexOf("quicklinks") < 0, "geom quicklinks CSS·마크업 제거됨");
   assert.ok(gidx.indexOf("study-lab으로 돌아가기") < 0, "geom 옛 이름 없음");
+});
+
+/* ── 🔗 OMR 체크판 ↔ 종합 학습실 도형 60 양방향 (회독 오답 LWW · 개념 매핑 · 딥링크) ── */
+test("omr-geom: geom-omr.js — 60문항 ↔ 개념 25 매핑 · 태그/개념 id 유효 · Ch.1→c1xx/Ch.2→c2xx/Ch.3→c3xx", () => {
+  const Gomr = require(path.join(__dirname, "..", "geom", "geom-omr.js"));
+  assert.strictEqual(Gomr.ALL_CODES.length, 60, "ALL_CODES 60");
+  assert.deepStrictEqual(Gomr.ALL_CODES.slice(0, 2), ["G-01", "G-02"]);
+  assert.deepStrictEqual(Gomr.ALL_CODES.slice(-1), ["G-60"]);
+  const cids = Object.keys(Gomr.G2C);
+  assert.strictEqual(cids.length, 60, "G2C 60");
+  const crossCh = [];
+  const concept = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "geom", "concept_data.json"), "utf8"));
+  const tags = {};
+  concept.concepts.forEach((c) => { tags[c.id] = c.tag; });
+  assert.deepStrictEqual(Object.keys(Gomr.CONCEPT_TAGS).sort(), Object.keys(tags).sort(), "CONCEPT_TAGS 25 = concept_data 25");
+  for (const id of Object.keys(tags)) assert.strictEqual(Gomr.CONCEPT_TAGS[id], tags[id], "태그 일치 " + id);
+  for (const code of Gomr.ALL_CODES) {
+    const cid = Gomr.G2C[code];
+    assert.ok(tags[cid], code + " → 존재하는 개념 " + cid);
+    /* 단원 대부분은 같은 Ch 이지만, 개념 카드가 정확히 맞는 다른 단원이면 그리로 연결한다
+       (예: G-32 직각삼각형의 수선 → Ch.1 c106, G-36·G-46 특수각 → Ch.2 c202) */
+    const ch = Number(code.slice(2, 4));
+    const wantPref = ch <= 20 ? "c1" : (ch <= 40 ? "c2" : "c3");
+    crossCh.push(cid.slice(0, 2) === wantPref ? 0 : 1);
+  }
+  assert.strictEqual(Gomr.G2C["G-04"], "c107", "G-04 → c107 평행선과 닮음");
+  assert.strictEqual(Gomr.G2C["G-02"], "c102");
+  assert.deepStrictEqual(Gomr.codesOfConcept("c107"), ["G-04", "G-13", "G-16", "G-19"]);
+  const covered = new Set(Object.values(Gomr.G2C));
+  assert.strictEqual(covered.size, 25, "25개 개념 모두 1문항 이상 연결");
+  const crossCount = crossCh.reduce((a, b) => a + b, 0);
+  assert.ok(crossCount <= 8, "다른 단원 개념으로 연결된 문항은 소수만 (" + crossCount + ")");
+  const same = { "G-04": "c107", "G-02": "c102", "G-05": "c104", "G-07": "c106", "G-41": "c301" };
+  for (const k of Object.keys(same)) assert.strictEqual(Gomr.G2C[k], same[k], k);
+});
+
+test("omr-geom: LWW 정규화·병합 — 회독별 최신 t · 해제 tombstone(v:0) · 같은 t 켬 우선 · 옛 marks 시드 · 멱등", () => {
+  const G = require(path.join(__dirname, "..", "geom", "geom-omr.js"));
+  const legacy = { "G-05": ["1"], "G-09": ["1"] };
+  const seeded = G.normalizeRoundLww(null, legacy);
+  assert.deepStrictEqual(seeded["G-05"], { "1": { v: 1, t: 0 } }, "옛 marks → {v:1,t:0} 시드");
+  assert.deepStrictEqual(G.projectMarks(seeded), { "G-05": ["1"], "G-09": ["1"] }, "시드 투영 = 원래 marks (유실 없음)");
+
+  const a = { "G-04": { "1": { v: 1, t: 100 }, "2": { v: 0, t: 300 } } };
+  const b = { "G-04": { "1": { v: 0, t: 200 }, "2": { v: 1, t: 250 } }, "G-02": { "2": { v: 1, t: 50 } } };
+  const m = G.mergeRoundLww(a, b);
+  assert.deepStrictEqual(m["G-04"]["1"], { v: 0, t: 200 }, "더 새 tombstone(200)이 켬(100)을 이김");
+  assert.deepStrictEqual(m["G-04"]["2"], { v: 0, t: 300 }, "더 새 tombstone(300)이 옛 켬(250)을 이김");
+  assert.deepStrictEqual(m["G-02"]["2"], { v: 1, t: 50 }, "한쪽만 있는 항목 유지");
+  assert.deepStrictEqual(G.projectMarks(m), { "G-02": ["2"] }, "해제된 회독(G-04)은 marks 투영에서 빠지고 G-02 만 남음");
+  assert.deepStrictEqual(G.mergeRoundLww(m, b), m, "멱등");
+  assert.deepStrictEqual(G.mergeRoundLww(a, b), G.mergeRoundLww(b, a), "교환");
+
+  const tieA = { "G-01": { "1": { v: 0, t: 500 } } };
+  const tieB = { "G-01": { "1": { v: 1, t: 500 } } };
+  assert.deepStrictEqual(G.mergeRoundLww(tieA, tieB)["G-01"]["1"], { v: 1, t: 500 }, "같은 t → 켬 우선");
+  assert.deepStrictEqual(G.mergeRoundLww(tieB, tieA)["G-01"]["1"], { v: 1, t: 500 }, "같은 t → 켬 우선(방향 무관)");
+
+  /* 토글: 켬 → 끔(tombstone) → 다시 켬 (t 단조 증가) */
+  const lww = {};
+  const r1 = G.toggleRound(lww, "G-04", "1", 1000, 0);
+  assert.deepStrictEqual(r1, { on: true, t: 1000, code: "G-04", round: "1" });
+  assert.deepStrictEqual(G.roundsOf(lww, "G-04"), ["1"]);
+  const r2 = G.toggleRound(lww, "G-04", "1", 1000, 1000);   // 같은 시각(고정 시계) → prev+1
+  assert.strictEqual(r2.on, false);
+  assert.ok(r2.t > r1.t, "해제 tombstone t 증가");
+  assert.deepStrictEqual(lww["G-04"]["1"], { v: 0, t: r2.t });
+  assert.deepStrictEqual(G.projectMarks(lww), {});
+  const r3 = G.toggleRound(lww, "G-02", "2", 1000, 0);
+  assert.strictEqual(r3.on, true);
+  assert.deepStrictEqual(G.projectMarks(lww), { "G-02": ["2"] });
+  assert.strictEqual(G.mergeRoundLww(lww, seeded)["G-05"]["1"].v, 1, "다른 문항 옛 값 유지");
+});
+
+test("omr-geom: stats·필터·약점 개념 — 틀린 문제(아무 회독)·회독별 개수·개념별 묶음 정렬", () => {
+  const G = require(path.join(__dirname, "..", "geom", "geom-omr.js"));
+  const lww = G.normalizeRoundLww(null, { "G-05": ["1"], "G-07": ["1"], "G-09": ["1"], "G-10": ["1"], "G-04": ["1"], "G-02": ["2"], "G-04x": ["1"] });
+  G.setRound(lww, "G-04", "2", true, 10);
+  const st = G.stats(lww);
+  assert.strictEqual(st.any, 6, "틀린 문제 6 (G-05·07·09·10·04·02)");
+  assert.strictEqual(st["1"], 5);
+  assert.strictEqual(st["2"], 2);
+  assert.strictEqual(st["3"], 0);
+  assert.deepStrictEqual(G.filterCodes(lww, "wrong"), ["G-02", "G-04", "G-05", "G-07", "G-09", "G-10"]);
+  assert.deepStrictEqual(G.filterCodes(lww, "2"), ["G-02", "G-04"]);
+  assert.deepStrictEqual(G.filterCodes(lww, "3"), []);
+  assert.strictEqual(G.filterCodes(lww, "all").length, 60);
+  const weak = G.weakConcepts(lww);
+  assert.deepStrictEqual(weak[0], { id: "c104", tag: "내각의 이등분선", count: 2, codes: ["G-05", "G-09"] }, "가장 많은 개념 먼저");
+  const c107 = weak.find((w) => w.id === "c107");
+  assert.deepStrictEqual(c107, { id: "c107", tag: "평행선과 닮음", count: 1, codes: ["G-04"] });
+  assert.strictEqual(weak.reduce((n, w) => n + w.count, 0), 6, "약점 합계 = 틀린 문제 수");
+  assert.strictEqual(G.weakConcepts({}).length, 0);
+});
+
+test("omr-geom: 딥링크 파싱 — ?card=c107 · #c107 · ?filter=wrong|1|2|3|all · ?mode=figs", () => {
+  const G = require(path.join(__dirname, "..", "geom", "geom-omr.js"));
+  assert.deepStrictEqual(G.parseDeepLink("?card=c107", ""), { card: "c107", filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("", "#c301"), { card: "c301", filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?card=c999", ""), { card: null, filter: null, mode: null }, "없는 개념 무시");
+  assert.deepStrictEqual(G.parseDeepLink("?filter=wrong", ""), { card: null, filter: "wrong", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=any", ""), { card: null, filter: "wrong", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=2", ""), { card: null, filter: "2", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=9", ""), { card: null, filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?mode=figs&filter=wrong", ""), { card: null, filter: "wrong", mode: "figs" });
+});
+
+test("omr-geom: geom/index.html 배선 — geom-omr.js 로드 · 회독 토글·필터·약점·딥링크 · OMR 공유 키 · 단순 링크 없음", () => {
+  const sl = path.join(__dirname, "..");
+  const gidx = fs.readFileSync(path.join(sl, "geom", "index.html"), "utf8");
+  for (const needle of [
+    'geom-omr.js?v=20261223-omr',
+    "window.GeomOmrCore",
+    "omr.v1.wb1.markLww", "omr.v1.wb1.marks", "omr.v1.wb1.updatedAt", "omr.v1.pat",
+    "/omr/data/marks.json", "https://api.github.com/repos/junhojay0102/omr/contents/data/marks.json",
+    "Core.mergeRoundLww", "Core.projectMarks", "Core.weakConcepts", "Core.parseDeepLink",
+    'id="weakWrap"', 'id="figChips"', 'id="figEmpty"', "data-filter=", "omr-tog", "data-jump",
+    "openConcept", "hashchange", "window.addEventListener('storage'", "visibilitychange",
+    "Core.toggleRound(omr.lww, code, round", "schedulePush(600)", "pullOmr();",
+    "틀린 문제만 ", "1회독 오답 ", "2회독 오답 ", "3회독 오답 ", "⚠️ 틀린 문제 많은 개념",
+    "개념 사전", '문항 도형 <span class="cnt">60</span>'
+  ]) assert.ok(gidx.indexOf(needle) >= 0, "geom/index.html 누락: " + needle);
+  assert.ok(gidx.indexOf("quicklinks") < 0 && gidx.indexOf("1권 도형 OMR 체크판 →") < 0, "geom 단순 OMR 바로가기 링크 제거");
+  /* 단일 진실 원천 = omr/data/marks.json wb1 — 별도 study-lab sync-data 필드를 새로 만들지 않는다 */
+  const syncJs = fs.readFileSync(path.join(sl, "sync.js"), "utf8");
+  assert.ok(syncJs.indexOf("geomOmr") < 0 && syncJs.indexOf("markLww") < 0, "sync.js 는 OMR 회독 오답을 따로 싣지 않음(SSOT = omr marks.json)");
 });
 
 console.log(passed + " tests passed");

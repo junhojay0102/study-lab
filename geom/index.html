@@ -15,9 +15,31 @@ img{max-width:100%}
 .backbar{display:flex;align-items:center;padding:10px 2px 0}
 .backbar a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:12.5px;font-weight:800;color:var(--acc);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 11px;-webkit-tap-highlight-color:transparent}
 .backbar a:active{transform:scale(0.97)}
-.quicklinks{display:flex;flex-wrap:wrap;gap:6px;padding:6px 2px 0}
-.quicklinks a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:12px;font-weight:800;color:var(--acc);background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 10px;-webkit-tap-highlight-color:transparent}
-.quicklinks a:active{transform:scale(0.97)}
+.cid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;color:var(--muted);background:#f1ede2;border:1px solid var(--line);border-radius:5px;padding:1px 5px;margin-left:auto}
+.wbadge{font-size:10.5px;font-weight:800;color:#b91c1c;background:#fee2e2;border:1px solid #fecaca;border-radius:999px;padding:2px 7px;white-space:nowrap;cursor:pointer}
+.weakwrap{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:9px 10px;margin:8px 0 4px}
+.weakwrap .wh{font-size:11.5px;font-weight:800;color:#b45309;margin-bottom:6px}
+.weaklist{display:flex;flex-wrap:wrap;gap:6px}
+.weakchip{display:inline-flex;align-items:center;gap:4px;text-decoration:none;font-size:12px;font-weight:800;color:#7c2d12;background:#fff;border:1px solid #fdba74;border-radius:999px;padding:5px 9px;line-height:1.2}
+.weakchip b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#b91c1c}
+.weakchip .wn{font-size:10.5px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 6px}
+.figfilters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.figfilters::-webkit-scrollbar{display:none}
+.figfilters .chip b{font-weight:800;margin-left:2px}
+.fig-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:14px 4px;margin:0}
+.figitem.is-wrong{border-color:#fca5a5;box-shadow:0 0 0 1px #fee2e2 inset}
+.figitem .wrong-badge{margin-left:auto;font-size:10px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.omr-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
+.omr-actions .olbl{font-size:10.5px;font-weight:800;color:var(--muted);margin-right:1px}
+.omr-tog{width:30px;height:26px;border-radius:999px;border:1.6px solid #cbd5e1;background:#fff;color:var(--muted);font:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.omr-tog.r2{border-color:#fcd34d}
+.omr-tog.r3{border-color:#a7f3d0}
+.omr-tog.on{background:var(--red);border-color:var(--red);color:#fff}
+.omr-tog.on.r2{background:#b45309;border-color:#b45309}
+.omr-tog.on.r3{background:#047857;border-color:#047857}
+.concept-link{margin-left:auto;text-decoration:none;font-size:11.5px;font-weight:800;color:var(--acc);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 9px;line-height:1.25}
+.concept-link:active{transform:scale(0.97)}
+.card.hit{outline:3px solid #2563eb;outline-offset:2px;box-shadow:0 0 0 6px rgba(37,99,235,.12)}
 header.top{padding:16px 2px 6px}
 .eyebrow{font-size:11px;color:var(--muted);letter-spacing:.02em;font-weight:700}
 h1{font-size:23px;margin:4px 0 4px;letter-spacing:-.02em;line-height:1.25}
@@ -74,7 +96,6 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
 <body>
 <div class="wrap">
 <nav class="backbar" aria-label="종합 학습실로 돌아가기"><a href="../">← 종합 학습실로 돌아가기</a></nav>
-<div class="quicklinks"><a href="https://junhojay0102.github.io/omr/">📝 1권 도형 OMR 체크판 →</a></div>
 <header class="top">
   <div class="eyebrow">1권 도형 집중 마스터 60제 · 온라인</div>
   <h1>도형 개념 사전</h1>
@@ -88,6 +109,7 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
 <div id="conceptView">
   <div class="chips" id="chChips"><button type="button" class="chip on" data-ch="1">Ch.1 삼각형 <span>9</span></button><button type="button" class="chip" data-ch="2">Ch.2 피타고라스 <span>8</span></button><button type="button" class="chip" data-ch="3">Ch.3 원·삼각비 <span>8</span></button><button type="button" class="chip" data-ch="all">전체 <span>25</span></button></div>
   <div class="progbar"><span>개념 카드</span><span>봤어요 <b id="pv">0</b> / <span id="pt">9</span></span></div>
+  <div id="weakWrap" class="weakwrap" hidden></div>
   <main id="cards">
 <article class="card" data-ch="1" id="c101"><div class="chead"><span class="badge">Ch.1</span><span class="tag">내심</span></div><h2>내심 — 세 각의 이등분선이 만나는 한 점</h2><div class="figbox"><img src="figs/c101.svg" alt="내심 — 세 각의 이등분선이 만나는 한 점 도형 그림" width="900" height="820" loading="lazy"></div><div class="formula"><span class="lbl">핵심 공식</span><span>∠BIC = 90° + ½∠A</span></div><div class="why"><b>왜 그럴까?</b><p>I에서 B, C로 각을 반으로 나누면 ∠IBC = ½∠B, ∠ICB = ½∠C. 삼각형 IBC의 세 각의 합은 180°이므로 ∠BIC = 180° − ½(∠B + ∠C). 여기서 ∠B + ∠C = 180° − ∠A이므로 ∠BIC = 180° − ½(180° − ∠A) = 90° + ½∠A.</p></div><div class="see"><b>눈으로 보는 법</b><p>∠A = 64°이면 ∠BIC = 90° + 32° = 122°. ∠A가 커질수록 ∠BIC도 함께 커진다.</p></div><div class="trap"><b>이것만은 조심</b><div>외심의 ∠BOC = 2∠A와 바꿔 쓰지 않기. 내심은 90° + ½∠A!</div></div><div class="mark"><button type="button" class="viewed" data-id="c101">봤어요</button></div></article>
 <article class="card" data-ch="1" id="c102"><div class="chead"><span class="badge">Ch.1</span><span class="tag">외심</span></div><h2>외심 — 세 변의 수직이등분선이 만나는 한 점</h2><div class="figbox"><img src="figs/c102.svg" alt="외심 — 세 변의 수직이등분선이 만나는 한 점 도형 그림" width="900" height="820" loading="lazy"></div><div class="formula"><span class="lbl">핵심 공식</span><span>∠BOC = 2∠A  /  직각삼각형: R = ½ × 빗변</span></div><div class="why"><b>왜 그럴까?</b><p>외심 O는 세 꼭짓점까지의 거리가 같아 OA = OB = OC = 반지름. 같은 호 BC에 대한 중심각 ∠BOC는 원주각 ∠A의 2배다. ∠A = 90°이면 ∠BOC = 180°, 즉 BC가 지름이 되어 O는 빗변의 중점이 된다.</p></div><div class="see"><b>눈으로 보는 법</b><p>∠A = 48°이면 ∠BOC = 96°. 직각삼각형이면 외접원의 반지름은 빗변의 절반.</p></div><div class="trap"><b>이것만은 조심</b><div>둔각삼각형의 외심은 삼각형 바깥에 있다 — 그림으로 위치를 확인.</div></div><div class="mark"><button type="button" class="viewed" data-id="c102">봤어요</button></div></article>
@@ -119,6 +141,8 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
 
 <div id="figsView" hidden>
   <p class="gallery-note">원본 크기로 보려면 그림을 눌러 PNG로 열 수 있어요. · 60문항 + 보조선 패턴 6개</p>
+  <div class="figfilters" id="figChips" role="tablist" aria-label="회독 오답 필터"></div>
+  <p class="fig-empty" id="figEmpty" hidden>해당 조건의 문항이 없어! OMR 체크판에서 회독 칸을 톡 눌러 표시해 둬.</p>
 <section class="figsec" data-ch="1"><h3>Ch.1 삼각형의 성질과 닮음</h3><p class="sub">01번 ~ 20번 · 20문항</p>
 <div class="figitem"><div class="fh"><span class="no">01</span><span>내심 · 개념</span><span class="code">G-01</span></div><a href="figs/g01.png" target="_blank" rel="noopener"><img src="figs/g01.svg" alt="삼각형 ABC와 내심 I" loading="lazy" width="900" height="700"></a><p>∠A = 64°인 삼각형 ABC의 내심을 I라 할 때, ∠BIC의 크기를 구하시오.</p><details class="ans"><summary>정답 보기</summary><div>122°</div></details></div>
 <div class="figitem"><div class="fh"><span class="no">02</span><span>외심(직각삼각형) · 개념</span><span class="code">G-02</span></div><a href="figs/g02.png" target="_blank" rel="noopener"><img src="figs/g02.svg" alt="직각삼각형과 외접원" loading="lazy" width="900" height="700"></a><p>∠A = 90°인 직각삼각형 ABC에서 AB = 6, AC = 8일 때, 외접원의 반지름의 길이를 구하시오.</p><details class="ans"><summary>정답 보기</summary><div>5</div></details></div>
@@ -195,11 +219,22 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
 </section>
 </div>
 
-<footer>1권 도형 집중 마스터 60제 · 도형 개념 사전 (온라인판)<br>종합 학습실 · 문항 코드 G-01~G-60 · 봤어요는 기기끼리 동기화돼</footer>
+<footer>1권 도형 집중 마스터 60제 · 도형 개념 사전 (온라인판)<br>종합 학습실 · 문항 코드 G-01~G-60 · 봤어요는 기기끼리 동기화돼<br>1·2·3회독 오답은 OMR 체크판과 양방향으로 동기화돼</footer>
 </div>
+<script src="geom-omr.js?v=20261223-omr"></script>
 <script>
 (function(){
+  var Core = window.GeomOmrCore;
   var KEY = 'study_lab_geom_viewed_v1';
+  /* 1권 도형 OMR 체크판과 같은 오리진 공유 localStorage 키 · 단일 진실 원천 = omr/data/marks.json wb1 */
+  var OMR_LWW_KEY = 'omr.v1.wb1.markLww';
+  var OMR_MARKS_KEY = 'omr.v1.wb1.marks';
+  var OMR_UPDATED_KEY = 'omr.v1.wb1.updatedAt';
+  var OMR_PAT_KEY = 'omr.v1.pat';
+  var OMR_MARKS_URL = '/omr/data/marks.json';
+  var OMR_API_URL = 'https://api.github.com/repos/junhojay0102/omr/contents/data/marks.json';
+  var REQ_TIMEOUT_MS = 15000;
+
   var cards = Array.prototype.slice.call(document.querySelectorAll('#cards .card'));
   var chips = Array.prototype.slice.call(document.querySelectorAll('#chChips .chip'));
   var modeBtns = Array.prototype.slice.call(document.querySelectorAll('#modeNav button'));
@@ -207,8 +242,19 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
   var figsView = document.getElementById('figsView');
   var pv = document.getElementById('pv');
   var pt = document.getElementById('pt');
+  var weakWrap = document.getElementById('weakWrap');
+  var figChips = document.getElementById('figChips');
+  var figEmpty = document.getElementById('figEmpty');
+  var figitems = Array.prototype.slice.call(document.querySelectorAll('#figsView .figitem'));
   var curCh = '1';
+  var curMode = 'concept';
+  var curFilter = 'all';
+  var omr = { lww: {}, updatedAt: 0, pushing: false, pending: false, timer: null };
+  var pulling = false;
 
+  function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+  /* ══════════════ 개념 사전 봤어요 (study_lab_geom_viewed_v1) — 기존 그대로 ══════════════ */
   /* study_lab_geom_viewed_v1 = { v:1, viewed:{ [cardId]: { v:0|1, t:ms } }, updatedAt }
      — 카드별 타임스탬프 LWW(tombstone) · sync.js geom 필드와 동기화(study_lab_hanja_v1 과 같은 구조) */
   function normalize(raw){
@@ -266,6 +312,320 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
       b.textContent = on ? '봤어요 ✓' : '봤어요';
     });
   }
+
+  /* ══════════════ 1·2·3회독 오답 — OMR 체크판 양방향 (SSOT: omr/data/marks.json wb1) ══════════════ */
+  function isObj(o){ return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function readPat(){
+    try { var t = localStorage.getItem(OMR_PAT_KEY); return t && String(t).trim() ? String(t).trim() : null; }
+    catch(e){ return null; }
+  }
+  function readOmrLocal(){
+    var raw = null, marks = null;
+    try { raw = JSON.parse(localStorage.getItem(OMR_LWW_KEY) || 'null'); } catch(e){ raw = null; }
+    try { marks = JSON.parse(localStorage.getItem(OMR_MARKS_KEY) || 'null'); } catch(e){ marks = null; }
+    var lww = Core.normalizeRoundLww(raw, marks);
+    var updatedAt = 0;
+    if (isObj(raw) && typeof raw.updatedAt === 'number' && isFinite(raw.updatedAt)) updatedAt = Math.max(0, Math.floor(raw.updatedAt));
+    updatedAt = Math.max(updatedAt, Core.maxT(lww));
+    return { lww: lww, updatedAt: updatedAt };
+  }
+  function saveOmrLocal(lww){
+    omr.updatedAt = Math.max(Number(omr.updatedAt) || 0, Core.maxT(lww));
+    try { localStorage.setItem(OMR_LWW_KEY, JSON.stringify({ v: 1, rounds: lww, updatedAt: omr.updatedAt })); } catch(e) {}
+    try { localStorage.setItem(OMR_MARKS_KEY, JSON.stringify(Core.projectMarks(lww))); } catch(e) {}
+    try { localStorage.setItem(OMR_UPDATED_KEY, new Date().toISOString()); } catch(e) {}
+  }
+  function fetchTimeout(url, opts){
+    var o = Object.assign({}, opts || {});
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    if (ctrl) { o.signal = ctrl.signal; timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, REQ_TIMEOUT_MS); }
+    return fetch(url, o).then(function(res){ if (timer) clearTimeout(timer); return res; },
+      function(err){ if (timer) clearTimeout(timer); throw err; });
+  }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64decode(b64){
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function authHeaders(token){
+    return { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
+  }
+  function schedulePush(delay){
+    if (omr.timer) clearTimeout(omr.timer);
+    omr.timer = setTimeout(function(){ omr.timer = null; pushOmr(); }, delay == null ? 600 : delay);
+  }
+  async function apiGetOmr(token){
+    var res = await fetchTimeout(OMR_API_URL + '?t=' + Date.now(), { method: 'GET', headers: authHeaders(token), cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    var json = await res.json();
+    if (!json || !json.sha || typeof json.content !== 'string') return null;
+    var doc = JSON.parse(b64decode(json.content));
+    return { sha: json.sha, doc: doc };
+  }
+  async function apiPutOmr(token, doc, sha){
+    var body = {
+      message: 'OMR 체크 업데이트 (1회독 ' + countRound(doc, '1') + ' · 2회독 ' + countRound(doc, '2') + ' · 3회독 ' + countRound(doc, '3') + ') · study-lab 도형 연동',
+      content: b64encode(JSON.stringify(doc, null, 2) + '\n')
+    };
+    if (sha) body.sha = sha;
+    var res = await fetchTimeout(OMR_API_URL, {
+      method: 'PUT',
+      headers: Object.assign({}, authHeaders(token), { 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+    if (res.status === 409) return { ok: false, conflict: true, status: 409 };
+    if (!res.ok) return { ok: false, status: res.status };
+    return { ok: true };
+  }
+  function countRound(doc, r){
+    var m = (doc && doc.workbooks && doc.workbooks.wb1 && doc.workbooks.wb1.marks) || {};
+    var n = 0;
+    Object.keys(m).forEach(function(c){ if ((m[c] || []).indexOf(r) !== -1) n++; });
+    return n;
+  }
+  async function pushOmr(){
+    var token = readPat();
+    if (!token) return false;
+    if (omr.pushing) { omr.pending = true; return false; }
+    omr.pushing = true;
+    var done = false;
+    try {
+      for (var attempt = 0; attempt < 3 && !done; attempt++) {
+        var got = await apiGetOmr(token);
+        if (!got) break;
+        var doc = got.doc && typeof got.doc === 'object' ? got.doc : {};
+        var wbs = isObj(doc.workbooks) ? doc.workbooks : {};
+        var wb = isObj(wbs.wb1) ? wbs.wb1 : {};
+        var remoteLww = Core.normalizeRoundLww({ rounds: wb.markLww }, wb.marks);
+        var merged = Core.mergeRoundLww(omr.lww, remoteLww);
+        if (Core.stableStringify(merged) !== Core.stableStringify(remoteLww)) {
+          doc.workbooks = wbs;
+          doc.workbooks.wb1 = Object.assign({}, wb, { marks: Core.projectMarks(merged), markLww: merged });
+          doc.updated_at = new Date().toISOString();
+          var put = await apiPutOmr(token, doc, got.sha);
+          if (put.conflict) continue;
+          if (!put.ok) throw new Error('HTTP ' + put.status);
+        }
+        omr.lww = merged;
+        omr.updatedAt = Math.max(omr.updatedAt, Core.maxT(merged));
+        saveOmrLocal(merged);
+        applyOmr();
+        done = true;
+      }
+    } catch (e) { /* 조용히: 다음 pull·열기에서 다시 맞춘다 (로컬 저장은 이미 됨) */ }
+    finally {
+      omr.pushing = false;
+      if (omr.pending) { omr.pending = false; schedulePush(150); }
+    }
+    return done;
+  }
+  async function pullOmr(){
+    if (pulling) return;
+    pulling = true;
+    try {
+      var res = await fetchTimeout(OMR_MARKS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        var doc = await res.json();
+        var wb = (doc && doc.workbooks && doc.workbooks.wb1) || {};
+        var remoteLww = Core.normalizeRoundLww({ rounds: wb.markLww }, wb.marks);
+        var merged = Core.mergeRoundLww(omr.lww, remoteLww);
+        if (Core.stableStringify(merged) !== Core.stableStringify(omr.lww)) {
+          omr.lww = merged;
+          omr.updatedAt = Math.max(omr.updatedAt, Core.maxT(merged));
+          saveOmrLocal(merged);
+          applyOmr();
+        }
+        if (readPat() && Core.stableStringify(merged) !== Core.stableStringify(remoteLww)) schedulePush(80);
+      }
+    } catch (e) { /* 오프라인·정적 파일 없음 → 로컬 값 유지 */ }
+    finally { pulling = false; }
+  }
+  function toggleRound(code, round){
+    var r = Core.toggleRound(omr.lww, code, round, Date.now(), omr.updatedAt);
+    if (!r) return null;
+    omr.updatedAt = Math.max(omr.updatedAt, r.t);
+    saveOmrLocal(omr.lww);
+    applyOmr();
+    schedulePush(600);
+    return r;
+  }
+
+  /* ══════════════ 문항 도형 60 UI: 회독 토글·개념 바로가기·필터·약점 개념 ══════════════ */
+  function buildFigItems(){
+    figitems.forEach(function(it){
+      var codeEl = it.querySelector('.code');
+      var code = codeEl ? codeEl.textContent.trim() : '';
+      it.setAttribute('data-code', code);
+      var cid = Core.conceptOf(code);
+      if (cid) it.setAttribute('data-concept', cid);
+      var fh = it.querySelector('.fh');
+      if (fh) {
+        var wb = document.createElement('span');
+        wb.className = 'wrong-badge';
+        wb.hidden = true;
+        fh.appendChild(wb);
+      }
+      var box = document.createElement('div');
+      box.className = 'omr-actions';
+      var lbl = document.createElement('span');
+      lbl.className = 'olbl';
+      lbl.textContent = '오답';
+      box.appendChild(lbl);
+      Core.ROUNDS.forEach(function(r){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'omr-tog r' + r;
+        b.setAttribute('data-code', code);
+        b.setAttribute('data-round', r);
+        b.setAttribute('aria-pressed', 'false');
+        b.setAttribute('aria-label', code + ' ' + r + '회독 오답');
+        b.textContent = r;
+        box.appendChild(b);
+      });
+      if (cid) {
+        var a = document.createElement('a');
+        a.className = 'concept-link';
+        a.href = '#' + cid;
+        a.setAttribute('data-jump', cid);
+        a.setAttribute('data-code', code);
+        a.setAttribute('aria-label', code + ' 개념 카드 ' + cid + ' ' + Core.tagOf(cid) + ' 열기');
+        a.textContent = '개념 ' + cid + ' · ' + Core.tagOf(cid) + ' →';
+        box.appendChild(a);
+      }
+      it.appendChild(box);
+    });
+  }
+  function buildCardExtras(){
+    cards.forEach(function(c){
+      var head = c.querySelector('.chead');
+      if (!head) return;
+      var wb = document.createElement('span');
+      wb.className = 'wbadge';
+      wb.hidden = true;
+      var cid = document.createElement('span');
+      cid.className = 'cid';
+      cid.textContent = c.id;
+      head.appendChild(wb);
+      head.appendChild(cid);
+    });
+  }
+  function renderFigChips(){
+    var st = Core.stats(omr.lww);
+    var defs = [
+      ['all', '전체 60'],
+      ['wrong', '틀린 문제만 ' + st.any],
+      ['1', '1회독 오답 ' + st['1']],
+      ['2', '2회독 오답 ' + st['2']],
+      ['3', '3회독 오답 ' + st['3']]
+    ];
+    figChips.innerHTML = defs.map(function(d){
+      var on = curFilter === d[0];
+      return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-filter="' + d[0] + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' + d[1] + '</button>';
+    }).join('');
+  }
+  function figMatch(code){
+    var act = Core.roundsOf(omr.lww, code);
+    if (curFilter === 'all') return true;
+    if (curFilter === 'wrong') return act.length > 0;
+    return act.indexOf(curFilter) !== -1;
+  }
+  function applyFigFilter(){
+    var shown = 0;
+    Array.prototype.slice.call(figsView.querySelectorAll('.figsec')).forEach(function(sec){
+      var items = Array.prototype.slice.call(sec.querySelectorAll('.figitem'));
+      if (!items.length) { /* 보조선 패턴 6개 섹션은 전체 필터에서만 */
+        sec.hidden = (curFilter !== 'all');
+        return;
+      }
+      var vis = 0;
+      items.forEach(function(it){
+        var show = figMatch(it.getAttribute('data-code'));
+        it.hidden = !show;
+        if (show) vis += 1;
+      });
+      sec.hidden = (vis === 0);
+      shown += vis;
+    });
+    if (figEmpty) figEmpty.hidden = !(curFilter !== 'all' && shown === 0);
+    Array.prototype.slice.call(figChips.querySelectorAll('.chip')).forEach(function(b){
+      var on = b.getAttribute('data-filter') === curFilter;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  function renderWeak(){
+    var weak = Core.weakConcepts(omr.lww);
+    if (!weak.length) { weakWrap.hidden = true; weakWrap.innerHTML = ''; }
+    else {
+      weakWrap.hidden = false;
+      weakWrap.innerHTML = '<div class="wh">⚠️ 틀린 문제 많은 개념</div><div class="weaklist">' + weak.map(function(w){
+        return '<a class="weakchip" href="#' + w.id + '" data-jump="' + w.id + '"><b>' + w.id + '</b> ' + esc(w.tag) + ' <span class="wn">오답 ' + w.count + '문항</span></a>';
+      }).join('') + '</div>';
+    }
+    cards.forEach(function(c){
+      var w = null;
+      for (var i = 0; i < weak.length; i++) if (weak[i].id === c.id) w = weak[i];
+      var b = c.querySelector('.wbadge');
+      if (!b) return;
+      if (w) {
+        b.hidden = false;
+        b.textContent = '⚠️ 오답 ' + w.count + '문항';
+        b.title = w.codes.join(', ') + ' · OMR 회독 체크';
+        b.setAttribute('data-cid', c.id);
+      } else { b.hidden = true; b.textContent = ''; b.removeAttribute('title'); }
+    });
+  }
+  function applyOmr(){
+    figitems.forEach(function(it){
+      var code = it.getAttribute('data-code');
+      var act = Core.roundsOf(omr.lww, code);
+      it.classList.toggle('is-wrong', act.length > 0);
+      var badge = it.querySelector('.wrong-badge');
+      if (badge) {
+        if (act.length) { badge.hidden = false; badge.textContent = act.map(function(r){ return r + '회독'; }).join(' · '); }
+        else { badge.hidden = true; badge.textContent = ''; }
+      }
+      Array.prototype.slice.call(it.querySelectorAll('.omr-tog')).forEach(function(b){
+        var on = act.indexOf(b.getAttribute('data-round')) !== -1;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+    renderFigChips();
+    applyFigFilter();
+    renderWeak();
+  }
+
+  /* ══════════════ 화면 전환 · 딥링크 (?card=c107 / #c107 / ?filter=wrong) ══════════════ */
+  function setMode(m, noScroll){
+    curMode = (m === 'figs') ? 'figs' : 'concept';
+    modeBtns.forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-mode') === curMode); });
+    conceptView.hidden = curMode !== 'concept';
+    figsView.hidden = curMode !== 'figs';
+    if (!noScroll) { try { window.scrollTo(0, 0); } catch(e) { window.scrollTo(0, 0); } }
+  }
+  function openConcept(cid, opts){
+    var el = document.getElementById(cid);
+    if (!el) return false;
+    opts = opts || {};
+    setMode('concept', true);
+    applyChip('all');
+    cards.forEach(function(c){ c.classList.toggle('hit', c === el); });
+    try { el.scrollIntoView({ behavior: opts.instant ? 'auto' : 'smooth', block: 'start' }); }
+    catch(e) { try { el.scrollIntoView(); } catch(e2) {} }
+    if (!opts.keepHash) { try { history.replaceState(null, '', location.pathname + location.search + '#' + cid); } catch(e) {} }
+    return true;
+  }
+
+  /* ══════════════ 이벤트 ══════════════ */
   chips.forEach(function(b){ b.addEventListener('click', function(){ applyChip(b.getAttribute('data-ch')); }); });
   cards.forEach(function(c){
     c.querySelector('.viewed').addEventListener('click', function(){
@@ -281,21 +641,82 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
     });
   });
   modeBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      var m = b.getAttribute('data-mode');
-      modeBtns.forEach(function(x){ x.classList.toggle('on', x === b); });
-      conceptView.hidden = (m !== 'concept');
-      figsView.hidden = (m !== 'figs');
-      window.scrollTo(0, 0);
-    });
+    b.addEventListener('click', function(){ setMode(b.getAttribute('data-mode')); });
   });
-  /* ☁ 동기화 반영(다른 탭·pull) — 저장소의 최신 봤어요를 화면에 다시 칠한다 */
+  figChips.addEventListener('click', function(e){
+    var chip = e.target && e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    curFilter = chip.getAttribute('data-filter') || 'all';
+    applyFigFilter();
+  });
+  figsView.addEventListener('click', function(e){
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var tog = t.closest('.omr-tog');
+    if (tog) { toggleRound(tog.getAttribute('data-code'), tog.getAttribute('data-round')); return; }
+    var jump = t.closest('[data-jump]');
+    if (jump) { e.preventDefault(); openConcept(jump.getAttribute('data-jump')); return; }
+  });
+  weakWrap.addEventListener('click', function(e){
+    var jump = e.target && e.target.closest ? e.target.closest('[data-jump]') : null;
+    if (!jump) return;
+    e.preventDefault();
+    openConcept(jump.getAttribute('data-jump'));
+  });
+  window.addEventListener('hashchange', function(){
+    var d = Core.parseDeepLink('', location.hash);
+    if (d.card) openConcept(d.card, { keepHash: true, instant: true });
+  });
+  /* ☁ study-lab sync 반영(봤어요) */
   window.addEventListener('progresssync:applied', function(ev){
     var keys = ev && ev.detail && Array.isArray(ev.detail.keys) ? ev.detail.keys : null;
     if (!keys || keys.indexOf(KEY) >= 0) applyChip(curCh);
   });
-  window.addEventListener('storage', function(e){ if (!e || e.key === KEY) applyChip(curCh); });
+  /* 다른 탭(OMR 체크판 등)의 같은 오리진 localStorage 변경 → 즉시 반영 */
+  window.addEventListener('storage', function(e){
+    if (!e || e.key === KEY) applyChip(curCh);
+    if (!e || e.key === OMR_LWW_KEY || e.key === OMR_MARKS_KEY || e.key === OMR_UPDATED_KEY) {
+      var loc = readOmrLocal();
+      omr.lww = loc.lww; omr.updatedAt = loc.updatedAt;
+      applyOmr();
+    }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') pullOmr();
+  });
+
+  /* ══════════════ 초기화 ══════════════ */
+  buildFigItems();
+  buildCardExtras();
+  var loc0 = readOmrLocal();
+  omr.lww = loc0.lww; omr.updatedAt = loc0.updatedAt;
+  var dl = Core.parseDeepLink(location.search, location.hash);
+  if (dl.filter) curFilter = dl.filter;
   applyChip('1');
+  applyOmr();
+  if (dl.card && document.getElementById(dl.card)) {
+    setMode('concept', true);
+    applyChip('all');
+    openConcept(dl.card, { instant: true, keepHash: true });
+  } else if (dl.filter) {
+    setMode('figs', true);
+  } else if (dl.mode === 'figs') {
+    setMode('figs', true);
+  }
+  pullOmr();
+
+  /* 디버그·테스트용 */
+  window.GeomOmr = {
+    core: Core,
+    pull: pullOmr,
+    push: pushOmr,
+    toggle: toggleRound,
+    openConcept: openConcept,
+    getState: function(){
+      return { lww: JSON.parse(JSON.stringify(omr.lww)), marks: Core.projectMarks(omr.lww), stats: Core.stats(omr.lww),
+        weak: Core.weakConcepts(omr.lww), filter: curFilter, mode: curMode, hasToken: !!readPat() };
+    }
+  };
 })();
 </script>
 <script src="../sync.js?v=20261223-geom"></script>

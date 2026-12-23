@@ -388,7 +388,6 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .study-progress .sp-fill { height: 100%; border-radius: 999px; background: var(--card-accent, var(--accent)); transition: width 0.3s ease; }
 .study-progress .sp-text { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; font-size: 11px; color: var(--muted); font-weight: 700; }
 .study-home-foot { margin: 14px 2px 0; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
-.study-home-foot a.study-foot-link { color: var(--geom); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ─────────── 공부 모드 공통 ─────────── */
 /* 하단 오른쪽 동기화 상태 칩(sync.js .psync-chip, 높이 ≈ 20px)이 마지막 내용을 가리지 않도록 아래 여유를 둔다.

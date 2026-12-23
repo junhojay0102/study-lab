@@ -38,8 +38,9 @@ REPOS_ROOT = os.environ.get("QA_REPOS_ROOT") or os.path.join(WORKSPACE, "repos")
 FIXED_EPOCH = 1798000000  # 2026-12-23 무렵 고정 시각(초)
 URL = os.environ.get("LIVE_URL_STUDYLAB") or ("https://junhojay0102.github.io/study-lab/" if LIVE else f"http://127.0.0.1:{PORT}/study-lab/index.html")
 GEOM_URL = urllib.parse.urljoin(URL, "geom/")
-BUSTER = "20261223-title"  # app.js·study.js·style.css (2026-12-23 종합 학습실 개명)
+BUSTER = "20261223-omr"  # study.js·style.css (2026-12-23 OMR↔geom 양방향) · app.js 는 20261223-title 유지
 SYNC_BUSTER = "20261223-geom"  # sync.js 는 그대로
+APP_BUSTER = "20261223-title"  # app.js 는 그대로
 
 BASE_TIME = {"v": 1, "total_seconds": 600, "bucket_seconds": 600, "reset_seq": 0, "spent_seq": 0,
              "last_active": 0, "updated_at": 0,
@@ -203,7 +204,7 @@ def scenario_home_and_cache(b):
     try:
         srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
         hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
-        for needle in (f"study.js?v={BUSTER}", f"sync.js?v={SYNC_BUSTER}", f"app.js?v={BUSTER}"):
+        for needle in (f"study.js?v={BUSTER}", f"sync.js?v={SYNC_BUSTER}", f"app.js?v={APP_BUSTER}"):
             check(any(needle in s for s in srcs), f"index.html: {needle} 로드")
         check(any(f"style.css?v={BUSTER}" in h for h in hrefs), f"style.css?v={BUSTER}")
         check(any("study-hanja.js?v=20261223-hanja" in s for s in srcs), "기존 study-hanja.js?v=20261223-hanja 유지")
