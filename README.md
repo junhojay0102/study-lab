@@ -112,7 +112,7 @@
 |---|---|
 | `index.html` | 앱 껍데기 — 스크립트 9개(keys → 공부 데이터 → study-hanja → gemini → reward → poca → app → study → sync) + 테마 초기화 스니펫 · `#poca-root` |
 | `style.css` | 모바일 퍼스트 스타일(360px 기준, 라이트/다크·테마 토글) + 공부 모드 스타일. 맨 위 `@font-face`로 셀프 호스팅 `Noto Sans KR`(가변 wght 100–900)을 선언하고 `body` font-family 최상단에 둔다 |
-| `fonts/` | `NotoSansKR-Variable.woff2`(약 1.09MB, 한글 음절 전체 U+AC00–D7A3·로마자·문장부호 서브셋 가변 폰트) + `OFL.txt`(SIL Open Font License 1.1). 외부 CDN이 막힌 공신폰에서도 저장소 내부에서 로드 |
+| `fonts/` | `NotoSansKR-Variable.woff2`(약 1.09MB, 한글 음절 전체 U+AC00–D7A3·로마자·문장부호 서브셋 가변 폰트) + `NotoSansCJKkr-Hanja-subset.woff2`(약 24KB, 漢 독해 한자 144자 전용 Noto Sans CJK KR Regular 서브셋 · `unicode-range: U+4E00-9FFF` · `Noto Sans KR Hanja`) + `OFL.txt`(SIL Open Font License 1.1). 외부 CDN이 막힌 공신폰에서도 저장소 내부에서 로드 |
 | `app.js` | 홈(공부 카드·AI 키 패널·테마 토글), `keys.enc.json` 감지·복호화, 딥링크 진입, `window.StudyLab` 노출 |
 | `study.js` | 개념·연습 공부 모드(과학 단원/국어 세트, 즉시 채점, 힌트/해설, 문단 메모·하이라이트, AI 질문 모달, 서술형 AI 첨삭·키 없을 때 자가 체크·모범 답안 토글) + 정답·통과 시 `Poca.award(code)` 호출 |
 | `poca.js` | 🃏 투바투 포카 조각 뽑기·포카 바인더(도감) v2 — 시즌 1·2 10장, 멤버 확률 + 시즌 선택(`pickSeason`), 1회 지급(`award`), 여분 중복(`dup`)·스페셜 업그레이드(`upgradeSpecial`)·교환(`exchangeDup`), 조각 팝업·바인더·확대·교환 모달, `study_lab_poca_v1` 저장. 자체 완결(의존 없음) |

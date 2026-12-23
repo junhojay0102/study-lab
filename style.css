@@ -9,6 +9,17 @@
   font-display: swap;
   src: url('fonts/NotoSansKR-Variable.woff2') format('woff2');
 }
+/* 한자(漢字) 글자 전용 — Noto Sans CJK KR Regular(OFL 1.1)에서 독해 한자 80단어의 한자 144자만 서브셋(fontTools, 약 24KB).
+   자체 한글 폰트 서브셋(U+AC00–D7A3)에는 한자가 없어, 공신폰의 시스템 CJK 폰트 유무와 관계없이 한자가 똑같이 보이게 한다.
+   unicode-range 로 한자(U+4E00–9FFF)에만 쓰인다 — 서브셋에 없는 한자는 다음 폰트로 자동 폴백. */
+@font-face {
+  font-family: 'Noto Sans KR Hanja';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/NotoSansCJKkr-Hanja-subset.woff2') format('woff2');
+  unicode-range: U+4E00-9FFF;
+}
 :root {
   --bg: #f4f1ea;
   --paper: #fffdf8;
@@ -89,7 +100,7 @@ html.modal-scroll-hold body { min-height: calc(100vh + 8px); min-height: calc(10
  * 동기화 설정창)의 아래쪽 여백으로 이 값을 쓴다. 카드가 길면 이 여백을 뺀 높이 안에서 내부 스크롤. */
 :root { --modal-bottom-clear: calc(124px + env(safe-area-inset-bottom)); }
 body {
-  font-family: 'Noto Sans KR', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
+  font-family: 'Noto Sans KR', 'Noto Sans KR Hanja', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif;
   font-size: 15px;
   line-height: 1.55;
   word-break: keep-all;

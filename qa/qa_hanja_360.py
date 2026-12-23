@@ -207,6 +207,17 @@ def scenario_cache_data(b):
         check(any(f"style.css?v={BUSTER}" in h for h in hrefs), f"style.css?v={BUSTER}")
         check(any("reward.js?v=20261221-stricttimer" in s for s in srcs) and any("poca.js?v=20261221-rollbackrev" in s for s in srcs),
               "기존 reward.js·poca.js 버스터 유지")
+        check(any(f"style.css?v={BUSTER}-font" in h for h in hrefs), f"style.css?v={BUSTER}-font (한자 서브셋 폰트 추가분)")
+        font = page.evaluate("""async () => {
+          try {
+            await document.fonts.load("400 16px 'Noto Sans KR Hanja'", "氣化脊椎動物");
+            const fs = Array.from(document.fonts).filter(f => (f.family || "").indexOf("Hanja") >= 0).map(f => f.family + ":" + f.status);
+            const r = await fetch("fonts/NotoSansCJKkr-Hanja-subset.woff2", { cache: "no-store" });
+            return { check: document.fonts.check("400 16px 'Noto Sans KR Hanja'", "氣化"), faces: fs, woff: r.status, size: Number(r.headers.get("content-length") || 0) };
+          } catch (e) { return { err: String(e) }; }
+        }""")
+        check(font.get("check") is True and any("loaded" in x for x in font.get("faces", [])) and font.get("woff") == 200,
+              f"한자 전용 서브셋 폰트 로드(Noto Sans KR Hanja · woff2 {font.get('size')}B) — 공신폰 시스템 폰트 무관하게 144자 표시")
         info = page.evaluate("""() => {
           const H = window.HANJA_STUDY || {};
           const cnt = {science:0,korean:0,social:0};
