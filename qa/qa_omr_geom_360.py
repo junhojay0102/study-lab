@@ -716,6 +716,37 @@ def scenario_live_readonly(b):
         ctx.close()
 
 
+
+def scenario_exam_untouched(b):
+    """시험 세트(?wb=sc101) 기존 채점·동기화 경로 무손상 — wb1 markLww 와 공존."""
+    api = MockApi()
+    errs = []
+    ctx = open_ctx(b, api)
+    try:
+        p = new_page(ctx, errs)
+        p.goto(OMR_URL + "?wb=sc101", wait_until="load", timeout=45000)
+        p.wait_for_selector("#chapters .row[data-code='SC101']", timeout=20000)
+        p.wait_for_timeout(900)
+        p.locator("#chapters .row[data-code='SC101'] .omr-btn[data-choice='4']").click()
+        p.wait_for_timeout(1600)
+        st = p.evaluate("() => window.OMR.getState()")
+        check(st["wb"] == "sc101" and st["answers"].get("SC101") == 4, f"시험 세트 SC101 답안 4 마킹 ({st['answers']})")
+        pd = api.omr_put_docs[-1]
+        check(pd["workbooks"]["sc101"]["answers"] == {"SC101": 4} and pd["workbooks"]["kr101"]["answers"] == {},
+              "시험 세트 답안 PUT 무손상")
+        wb1 = pd["workbooks"]["wb1"]
+        check(wb1["marks"] == {"G-05": ["1"], "G-07": ["1"], "G-09": ["1"], "G-10": ["1"]} and
+              wb1["markLww"]["G-05"]["1"] == {"v": 1, "t": 0}, "시험 세트 PUT 에서도 wb1 marks·markLww 보존")
+        p.locator("#gradeBtn").click()
+        p.wait_for_timeout(300)
+        check(p.locator("#examResult").is_visible() and "SC101" not in (p.locator("#examResult").inner_text() or ""),
+              f"채점 결과 표시 '{p.locator('#examResult').inner_text()[:30]}'")
+        no_overflow(p, "omr 시험 세트 sc101")
+        check(len(errs) == 0, f"시험 세트 콘솔 오류 0 ({errs[:2]})")
+    finally:
+        ctx.close()
+
+
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
@@ -742,7 +773,8 @@ def main():
         try:
             fns = ([scenario_live_readonly, scenario_mapping_parity] if LIVE
                    else [scenario_omr_initial, scenario_omr_to_geom, scenario_geom_to_omr,
-                         scenario_deeplink, scenario_home_shortcuts_removed, scenario_mapping_parity])
+                         scenario_deeplink, scenario_home_shortcuts_removed, scenario_exam_untouched,
+                         scenario_mapping_parity])
             for fn in fns:
                 try:
                     fn(b)
