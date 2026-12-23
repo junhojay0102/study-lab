@@ -38,7 +38,8 @@ REPOS_ROOT = os.environ.get("QA_REPOS_ROOT") or os.path.join(WORKSPACE, "repos")
 FIXED_EPOCH = 1798000000  # 2026-12-23 무렵 고정 시각(초)
 URL = os.environ.get("LIVE_URL_STUDYLAB") or ("https://junhojay0102.github.io/study-lab/" if LIVE else f"http://127.0.0.1:{PORT}/study-lab/index.html")
 GEOM_URL = urllib.parse.urljoin(URL, "geom/")
-BUSTER = "20261223-geom"
+BUSTER = "20261223-title"  # app.js·study.js·style.css (2026-12-23 종합 학습실 개명)
+SYNC_BUSTER = "20261223-geom"  # sync.js 는 그대로
 
 BASE_TIME = {"v": 1, "total_seconds": 600, "bucket_seconds": 600, "reset_seq": 0, "spent_seq": 0,
              "last_active": 0, "updated_at": 0,
@@ -202,7 +203,7 @@ def scenario_home_and_cache(b):
     try:
         srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
         hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
-        for needle in (f"study.js?v={BUSTER}", f"sync.js?v={BUSTER}", f"app.js?v={BUSTER}"):
+        for needle in (f"study.js?v={BUSTER}", f"sync.js?v={SYNC_BUSTER}", f"app.js?v={BUSTER}"):
             check(any(needle in s for s in srcs), f"index.html: {needle} 로드")
         check(any(f"style.css?v={BUSTER}" in h for h in hrefs), f"style.css?v={BUSTER}")
         check(any("study-hanja.js?v=20261223-hanja" in s for s in srcs), "기존 study-hanja.js?v=20261223-hanja 유지")
@@ -271,8 +272,8 @@ def scenario_geom_page(b):
         check(page.locator(".psync-chip").count() == 1, "geom/ 화면에도 동기화 상태 칩 표시")
 
         back = page.locator("nav.backbar a")
-        check(back.count() == 1 and back.get_attribute("href") == "../" and "← study-lab으로 돌아가기" in back.inner_text(),
-              "상단 뒤로가기 링크 '← study-lab으로 돌아가기' (../)")
+        check(back.count() == 1 and back.get_attribute("href") == "../" and "← 종합 학습실로 돌아가기" in back.inner_text(),
+              "상단 뒤로가기 링크 '← 종합 학습실로 돌아가기' (../)")
 
         counts = page.evaluate("""() => ({
           cards: document.querySelectorAll('#cards .card').length,

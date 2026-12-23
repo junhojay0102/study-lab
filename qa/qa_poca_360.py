@@ -116,7 +116,7 @@ with sync_playwright() as p:
     page.goto(LAB, wait_until="networkidle")
     page.wait_for_timeout(300)
     h1 = page.locator(".hero h1")
-    check(h1.count() == 1 and "국어·과학 학습실" in h1.inner_text().replace("\n", " "), "홈 제목 '국어·과학 학습실'")
+    check(h1.count() == 1 and "종합 학습실" in h1.inner_text().replace("\n", " "), "홈 제목 '종합 학습실'")
     bb = h1.bounding_box()
     check(bb and bb["height"] < 48, f"홈 제목 한 줄 표시 (h={bb['height']:.0f}px)")
     entry = page.inner_text(".poca-entry")

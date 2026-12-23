@@ -411,7 +411,7 @@
           <span class="sc-cta">📐 도형 개념 시작 →</span>
         </a>
       </section>
-      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과·漢 독해 한자 알겠음/별표·도형 개념 봤어요는 저장되고 기기끼리 동기화돼.</p>
+      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과·漢 독해 한자 알겠음/별표·도형 개념 봤어요는 저장되고 기기끼리 동기화돼.<br>📝 1권 도형 60제 오답은 <a class="study-foot-link" href="https://junhojay0102.github.io/omr/">OMR 체크판</a>에서 회독별로 체크해 둘 수 있어.</p>
     </div>`;
   }
 

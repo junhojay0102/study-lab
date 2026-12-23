@@ -1189,7 +1189,7 @@ test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · 
   assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
   assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
   const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-geom/.test(slIdx) && /style\.css\?v=20261223-geom/.test(slIdx), "study-lab cache busters");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-title/.test(slIdx) && /style\.css\?v=20261223-title/.test(slIdx), "study-lab cache busters");
   const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
   assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-geom/.test(vh), "english cache busters");
 });
@@ -1256,7 +1256,7 @@ test("hanja: study-lab·english sync.js CFG/런타임 배선 · study.js/app.js/
   assert.ok(appJs.indexOf('"study_lab_hanja_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 hanja 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.ok(/study-hanja\.js\?v=20261223-hanja/.test(idx), "index.html study-hanja.js 로드");
-  assert.ok(/study\.js\?v=20261223-geom/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-geom/.test(idx), "20261223-geom 캐시 버스터");
+  assert.ok(/study\.js\?v=20261223-title/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-title/.test(idx), "20261223-title 캐시 버스터");
 });
 
 test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자수 일치 · 62문항 refs 유효 · 쓰기/획순 필드 없음", () => {
@@ -1356,11 +1356,11 @@ test("geom: study-lab·english sync.js CFG/런타임 배선 · 홈 카드·app.j
   const appJs = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.ok(appJs.indexOf('"study_lab_geom_viewed_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 geom 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/study\.js\?v=20261223-geom/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-geom/.test(idx), "study-lab 20261223-geom 캐시 버스터");
+  assert.ok(/study\.js\?v=20261223-title/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-title/.test(idx) && /style\.css\?v=20261223-title/.test(idx), "study-lab 20261223-title 캐시 버스터");
   const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
   assert.ok(css.indexOf(".subject-card.geom") >= 0 && css.indexOf("--geom:") >= 0, "style.css geom 카드 색");
   const gidx = fs.readFileSync(path.join(__dirname, "..", "geom", "index.html"), "utf8");
-  for (const needle of ['href="../"', '← study-lab으로 돌아가기', '../sync.js?v=20261223-geom', "study_lab_geom_viewed_v1", "doc.viewed[id] = { v: on ? 0 : 1, t: t }", "progresssync:applied"]) {
+  for (const needle of ['href="../"', '← 종합 학습실로 돌아가기', '../sync.js?v=20261223-geom', "study_lab_geom_viewed_v1", "doc.viewed[id] = { v: on ? 0 : 1, t: t }", "progresssync:applied"]) {
     assert.ok(gidx.indexOf(needle) >= 0, "geom/index.html 누락: " + needle);
   }
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
@@ -1387,6 +1387,21 @@ test("geom: 정적 자산 — 개념 카드 25 · 문항 도형 60 · 보조선 
   assert.ok(manifest && Array.isArray(manifest.figures) && manifest.figures.length === 60, "figs_manifest figures 60");
   const concept = JSON.parse(fs.readFileSync(path.join(root, "concept_data.json"), "utf8"));
   assert.ok(concept && Array.isArray(concept.concepts) && concept.concepts.length === 25, "concept_data concepts 25");
+});
+
+test("title: 종합 학습실 개명 — index.html title · app.js h1 · geom 뒤로가기 · OMR 연동 링크", () => {
+  const sl = path.join(__dirname, "..");
+  const idx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
+  assert.ok(idx.indexOf("<title>종합 학습실") >= 0, "index.html <title> 종합 학습실");
+  assert.ok(idx.indexOf("study-lab · 국어·과학") < 0, "index.html 옛 제목 없음");
+  const appJs = fs.readFileSync(path.join(sl, "app.js"), "utf8");
+  assert.ok(appJs.indexOf("<h1>🧪 종합 학습실</h1>") >= 0, "홈 h1 종합 학습실");
+  assert.ok(appJs.indexOf("국어·과학 학습실") < 0, "홈 h1 옛 이름 없음");
+  const studyJs = fs.readFileSync(path.join(sl, "study.js"), "utf8");
+  assert.ok(studyJs.indexOf("https://junhojay0102.github.io/omr/") >= 0, "홈 OMR 체크판 링크");
+  const gidx = fs.readFileSync(path.join(sl, "geom", "index.html"), "utf8");
+  assert.ok(gidx.indexOf("https://junhojay0102.github.io/omr/") >= 0, "geom OMR 체크판 링크");
+  assert.ok(gidx.indexOf("study-lab으로 돌아가기") < 0, "geom 옛 이름 없음");
 });
 
 console.log(passed + " tests passed");

@@ -1,4 +1,4 @@
-/*! study-lab · 국어·과학 개념·연습 공부 학습실 (single page, no build)
+/*! 종합 학습실 (study-lab) · 국어·과학 개념·연습 공부 · 漢 독해 한자 · 도형 개념 (single page, no build)
  *  의존: study-science.js(SCIENCE_STUDY) / study-korean.js(KOREAN_STUDY)
  *        keys.js(C15Keys) / gemini.js(StudyGemini) / study.js(StudyMode)
  *  - 홈(#app)은 개념·연습 공부 홈(과학·국어 공부 카드 + AI 키 패널)을 바로 렌더링한다.
@@ -177,11 +177,11 @@
     app.innerHTML = `
       <header class="hero">
         <div class="hero-top">
-          <div class="hero-kicker">STUDY-LAB · 개념·연습 공부</div>
+          <div class="hero-kicker">종합 학습실 · 개념·연습 공부</div>
           <button type="button" class="theme-toggle" id="theme-toggle" data-action="theme-toggle" aria-label="테마 전환">🌓 자동</button>
         </div>
-        <h1>🧪 국어·과학 학습실</h1>
-        <p class="hero-sub">개념 카드·확인 퀴즈·비문학 서술형으로 빈틈을 바로 채워</p>
+        <h1>🧪 종합 학습실</h1>
+        <p class="hero-sub">과학·국어·漢 독해 한자·도형 개념을 한 곳에서</p>
       </header>
       ${pocaHtml}
       ${studyHtml}
