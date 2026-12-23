@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="152.28pt" height="107.64pt" viewBox="0 0 152.28 107.64" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-23T21:13:35.818877</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 107.64 
+L 152.28 107.64 
+L 152.28 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="line2d_1">
+    <path d="M 15.876 91.764 
+L 136.404 91.764 
+L 136.404 15.876 
+L 15.876 15.876 
+L 15.876 91.764 
+" clip-path="url(#pce9014613b)" style="fill: none; stroke: #000000; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 44.892 15.876 
+L 96.228 91.764 
+" clip-path="url(#pce9014613b)" style="fill: none; stroke: #000000; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 15.876 91.764 
+L 136.404 15.876 
+" clip-path="url(#pce9014613b)" style="fill: none; stroke-dasharray: 5,2.4; stroke-dashoffset: 0; stroke: #000000"/>
+   </g>
+   <g id="line2d_4">
+    <defs>
+     <path id="m308b936137" d="M 0 1.7 
+C 0.450845 1.7 0.883286 1.520877 1.202082 1.202082 
+C 1.520877 0.883286 1.7 0.450845 1.7 0 
+C 1.7 -0.450845 1.520877 -0.883286 1.202082 -1.202082 
+C 0.883286 -1.520877 0.450845 -1.7 0 -1.7 
+C -0.450845 -1.7 -0.883286 -1.520877 -1.202082 -1.202082 
+C -1.520877 -0.883286 -1.7 -0.450845 -1.7 0 
+C -1.7 0.450845 -1.520877 0.883286 -1.202082 1.202082 
+C -0.883286 1.520877 -0.450845 1.7 0 1.7 
+z
+" style="stroke: #000000"/>
+    </defs>
+    <g clip-path="url(#pce9014613b)">
+     <use xlink:href="#m308b936137" x="15.876" y="91.764" style="stroke: #000000"/>
+    </g>
+   </g>
+   <g id="line2d_5">
+    <g clip-path="url(#pce9014613b)">
+     <use xlink:href="#m308b936137" x="136.404" y="91.764" style="stroke: #000000"/>
+    </g>
+   </g>
+   <g id="line2d_6">
+    <g clip-path="url(#pce9014613b)">
+     <use xlink:href="#m308b936137" x="136.404" y="15.876" style="stroke: #000000"/>
+    </g>
+   </g>
+   <g id="line2d_7">
+    <g clip-path="url(#pce9014613b)">
+     <use xlink:href="#m308b936137" x="15.876" y="15.876" style="stroke: #000000"/>
+    </g>
+   </g>
+   <g id="text_1">
+    <g id="patch_2">
+     <path d="M 7.032956 103.0208 
+L 13.112644 103.0208 
+Q 14.012644 103.0208 14.012644 102.1208 
+L 14.012644 92.1208 
+Q 14.012644 91.2208 13.112644 91.2208 
+L 7.032956 91.2208 
+Q 6.132956 91.2208 6.132956 92.1208 
+L 6.132956 102.1208 
+Q 6.132956 103.0208 7.032956 103.0208 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- A -->
+    <g transform="translate(7.032956 100.9208) scale(0.1 -0.1)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-22" d="M 26 0 
+L 1613 4691 
+L 2272 4691 
+L 3866 0 
+L 3238 0 
+L 2419 2624 
+Q 2291 3027 2176 3414 
+Q 2061 3802 1946 4211 
+L 1920 4211 
+Q 1811 3802 1692 3414 
+Q 1574 3027 1453 2624 
+L 621 0 
+L 26 0 
+z
+M 851 1434 
+L 851 1901 
+L 3014 1901 
+L 3014 1434 
+L 851 1434 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-22"/>
+    </g>
+   </g>
+   <g id="text_2">
+    <g id="patch_3">
+     <path d="M 138.922044 103.0208 
+L 145.492356 103.0208 
+Q 146.392356 103.0208 146.392356 102.1208 
+L 146.392356 92.1208 
+Q 146.392356 91.2208 145.492356 91.2208 
+L 138.922044 91.2208 
+Q 138.022044 91.2208 138.022044 92.1208 
+L 138.022044 102.1208 
+Q 138.022044 103.0208 138.922044 103.0208 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- B -->
+    <g transform="translate(138.922044 100.9208) scale(0.1 -0.1)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-23" d="M 646 0 
+L 646 4691 
+L 2035 4691 
+Q 2515 4691 2876 4576 
+Q 3238 4461 3443 4211 
+Q 3648 3962 3648 3546 
+Q 3648 3315 3568 3107 
+Q 3488 2899 3334 2748 
+Q 3181 2598 2963 2528 
+L 2963 2496 
+Q 3379 2419 3648 2137 
+Q 3917 1856 3917 1376 
+Q 3917 915 3689 611 
+Q 3462 307 3062 153 
+Q 2662 0 2138 0 
+L 646 0 
+z
+M 1235 2701 
+L 1933 2701 
+Q 2541 2701 2803 2905 
+Q 3066 3110 3066 3469 
+Q 3066 3885 2787 4054 
+Q 2509 4224 1958 4224 
+L 1235 4224 
+L 1235 2701 
+z
+M 1235 474 
+L 2054 474 
+Q 2656 474 2995 698 
+Q 3334 922 3334 1395 
+Q 3334 1837 3001 2038 
+Q 2669 2240 2054 2240 
+L 1235 2240 
+L 1235 474 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-23"/>
+    </g>
+   </g>
+   <g id="text_3">
+    <g id="patch_4">
+     <path d="M 139.017356 16.8656 
+L 145.397044 16.8656 
+Q 146.297044 16.8656 146.297044 15.9656 
+L 146.297044 5.9656 
+Q 146.297044 5.0656 145.397044 5.0656 
+L 139.017356 5.0656 
+Q 138.117356 5.0656 138.117356 5.9656 
+L 138.117356 15.9656 
+Q 138.117356 16.8656 139.017356 16.8656 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- C -->
+    <g transform="translate(139.017356 14.7656) scale(0.1 -0.1)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-24" d="M 2413 -83 
+Q 1978 -83 1603 80 
+Q 1229 243 953 556 
+Q 678 870 524 1321 
+Q 371 1773 371 2342 
+Q 371 2912 528 3363 
+Q 685 3814 966 4128 
+Q 1248 4442 1625 4608 
+Q 2003 4774 2451 4774 
+Q 2880 4774 3206 4598 
+Q 3533 4422 3738 4198 
+L 3418 3814 
+Q 3232 4013 2995 4134 
+Q 2758 4256 2458 4256 
+Q 2016 4256 1683 4025 
+Q 1350 3795 1164 3369 
+Q 979 2944 979 2362 
+Q 979 1766 1158 1334 
+Q 1338 902 1664 668 
+Q 1990 435 2438 435 
+Q 2771 435 3036 576 
+Q 3302 717 3526 966 
+L 3853 589 
+Q 3578 269 3226 93 
+Q 2874 -83 2413 -83 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-24"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <g id="patch_5">
+     <path d="M 6.632956 16.8656 
+L 13.512644 16.8656 
+Q 14.412644 16.8656 14.412644 15.9656 
+L 14.412644 5.9656 
+Q 14.412644 5.0656 13.512644 5.0656 
+L 6.632956 5.0656 
+Q 5.732956 5.0656 5.732956 5.9656 
+L 5.732956 15.9656 
+Q 5.732956 16.8656 6.632956 16.8656 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- D -->
+    <g transform="translate(6.632956 14.7656) scale(0.1 -0.1)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-25" d="M 646 0 
+L 646 4691 
+L 1818 4691 
+Q 2541 4691 3033 4419 
+Q 3526 4147 3776 3628 
+Q 4026 3110 4026 2362 
+Q 4026 1619 3776 1088 
+Q 3526 557 3040 278 
+Q 2554 0 1843 0 
+L 646 0 
+z
+M 1235 486 
+L 1766 486 
+Q 2317 486 2685 707 
+Q 3053 928 3235 1350 
+Q 3418 1773 3418 2362 
+Q 3418 2963 3235 3372 
+Q 3053 3782 2685 3996 
+Q 2317 4211 1766 4211 
+L 1235 4211 
+L 1235 486 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-25"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <g id="patch_6">
+     <path d="M 100.434938 50.964 
+L 125.501063 50.964 
+Q 126.257063 50.964 126.257063 50.208 
+L 126.257063 41.808 
+Q 126.257063 41.052 125.501063 41.052 
+L 100.434938 41.052 
+Q 99.678938 41.052 99.678938 41.808 
+L 99.678938 50.208 
+Q 99.678938 50.964 100.434938 50.964 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- 접은 선 -->
+    <g transform="translate(100.434938 49.2) scale(0.084 -0.084)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-d5e1" d="M 3405 3891 
+L 4691 3891 
+L 4691 3450 
+L 3405 3450 
+L 3405 3891 
+z
+M 4550 5293 
+L 5075 5293 
+L 5075 2144 
+L 4550 2144 
+L 4550 5293 
+z
+M 1376 1869 
+L 1901 1869 
+L 1901 1158 
+L 4550 1158 
+L 4550 1869 
+L 5075 1869 
+L 5075 -422 
+L 1376 -422 
+L 1376 1869 
+z
+M 1901 736 
+L 1901 13 
+L 4550 13 
+L 4550 736 
+L 1901 736 
+z
+M 1792 4838 
+L 2227 4838 
+L 2227 4365 
+Q 2227 3840 2025 3379 
+Q 1824 2918 1459 2572 
+Q 1094 2227 614 2048 
+L 339 2470 
+Q 659 2586 924 2778 
+Q 1190 2970 1388 3222 
+Q 1587 3475 1689 3766 
+Q 1792 4058 1792 4365 
+L 1792 4838 
+z
+M 1894 4838 
+L 2330 4838 
+L 2330 4365 
+Q 2330 3994 2502 3645 
+Q 2675 3296 2995 3024 
+Q 3315 2752 3731 2598 
+L 3462 2182 
+Q 2989 2355 2637 2681 
+Q 2285 3008 2089 3446 
+Q 1894 3885 1894 4365 
+L 1894 4838 
+z
+M 506 4947 
+L 3597 4947 
+L 3597 4512 
+L 506 4512 
+L 506 4947 
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKKR-Regular-d510" d="M 320 2246 
+L 5549 2246 
+L 5549 1818 
+L 320 1818 
+L 320 2246 
+z
+M 992 64 
+L 4966 64 
+L 4966 -371 
+L 992 -371 
+L 992 64 
+z
+M 992 1306 
+L 1523 1306 
+L 1523 -64 
+L 992 -64 
+L 992 1306 
+z
+M 2931 5094 
+Q 3552 5094 4009 4956 
+Q 4467 4819 4716 4560 
+Q 4966 4301 4966 3942 
+Q 4966 3584 4716 3321 
+Q 4467 3059 4009 2921 
+Q 3552 2784 2931 2784 
+Q 2310 2784 1852 2921 
+Q 1395 3059 1145 3321 
+Q 896 3584 896 3942 
+Q 896 4301 1145 4560 
+Q 1395 4819 1852 4956 
+Q 2310 5094 2931 5094 
+z
+M 2931 4666 
+Q 2483 4666 2147 4579 
+Q 1811 4493 1625 4329 
+Q 1440 4166 1440 3942 
+Q 1440 3718 1625 3555 
+Q 1811 3392 2147 3305 
+Q 2483 3219 2931 3219 
+Q 3392 3219 3725 3305 
+Q 4058 3392 4240 3555 
+Q 4422 3718 4422 3942 
+Q 4422 4166 4240 4329 
+Q 4058 4493 3725 4579 
+Q 3392 4666 2931 4666 
+z
+" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKKR-Regular-1" transform="scale(0.015625)"/>
+      <path id="NotoSansCJKKR-Regular-cef0" d="M 3290 3930 
+L 4742 3930 
+L 4742 3488 
+L 3290 3488 
+L 3290 3930 
+z
+M 1773 4941 
+L 2202 4941 
+L 2202 4230 
+Q 2202 3674 2003 3187 
+Q 1805 2701 1446 2339 
+Q 1088 1978 608 1786 
+L 326 2208 
+Q 653 2330 918 2534 
+Q 1184 2739 1373 3008 
+Q 1562 3277 1667 3587 
+Q 1773 3898 1773 4230 
+L 1773 4941 
+z
+M 1869 4941 
+L 2298 4941 
+L 2298 4211 
+Q 2298 3910 2400 3622 
+Q 2502 3334 2688 3084 
+Q 2874 2835 3133 2643 
+Q 3392 2451 3706 2336 
+L 3418 1920 
+Q 2957 2106 2608 2445 
+Q 2259 2784 2064 3238 
+Q 1869 3693 1869 4211 
+L 1869 4941 
+z
+M 4550 5286 
+L 5082 5286 
+L 5082 960 
+L 4550 960 
+L 4550 5286 
+z
+M 1363 64 
+L 5216 64 
+L 5216 -371 
+L 1363 -371 
+L 1363 64 
+z
+M 1363 1440 
+L 1894 1440 
+L 1894 -134 
+L 1363 -134 
+L 1363 1440 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-d5e1"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-d510" transform="translate(92 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-1" transform="translate(184 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-cef0" transform="translate(206.40625 0)"/>
+    </g>
+   </g>
+   <g id="text_6">
+    <g id="patch_7">
+     <path d="M 85.594613 72.168 
+L 133.198988 72.168 
+Q 133.954988 72.168 133.954988 71.412 
+L 133.954988 63.012 
+Q 133.954988 62.256 133.198988 62.256 
+L 85.594613 62.256 
+Q 84.838613 62.256 84.838613 63.012 
+L 84.838613 71.412 
+Q 84.838613 72.168 85.594613 72.168 
+z
+" style="fill: #ffffff; opacity: 0.92"/>
+    </g>
+    <!-- 접은 선 ⊥ AC -->
+    <g transform="translate(85.594613 70.404) scale(0.084 -0.084)">
+     <defs>
+      <path id="NotoSansCJKKR-Regular-377" d="M 5728 672 
+L 5728 230 
+L 672 230 
+L 672 672 
+L 2982 672 
+L 2982 4730 
+L 3418 4730 
+L 3418 672 
+L 5728 672 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#NotoSansCJKKR-Regular-d5e1"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-d510" transform="translate(92 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-1" transform="translate(184 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-cef0" transform="translate(206.40625 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-1" transform="translate(298.40625 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-377" transform="translate(320.8125 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-1" transform="translate(420.8125 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-22" transform="translate(443.21875 0)"/>
+     <use xlink:href="#NotoSansCJKKR-Regular-24" transform="translate(502.921875 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pce9014613b">
+   <rect x="3.6" y="3.6" width="145.08" height="100.44"/>
+  </clipPath>
+ </defs>
+</svg>

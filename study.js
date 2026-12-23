@@ -11,6 +11,8 @@
   const KEY_SCI = "study_lab_study_science_v1";
   const KEY_KOR = "study_lab_study_korean_v1";
   const KEY_HANJA = "study_lab_hanja_v1";   /* 🀄 漢 독해 한자 — 알겠음(k)·별표(s) 항목별 타임스탬프 LWW · sync.js hanja 필드와 동기화 */
+  const KEY_GEOM = "study_lab_geom_viewed_v1";   /* 📐 도형 개념 봤어요 — 카드별 {v,t} LWW(tombstone) · sync.js geom 필드와 동기화 · geom/index.html 공용 */
+  const GEOM_CARD_TOTAL = 25;
   const NUM = ["①", "②", "③", "④", "⑤"];
   const ASK_CHIPS = [
     "이 개념을 더 쉽게 설명해 줘",
@@ -325,12 +327,30 @@
   }
 
   /* ── 홈(개념·연습 공부 탭) HTML ── */
+  /* ── 📐 도형 개념 ‘봤어요’ 진행률 (study_lab_geom_viewed_v1 · geom/index.html 공용) ── */
+  function geomViewedCount() {
+    const d = loadJSON(KEY_GEOM, {}) || {};
+    let n = 0;
+    if (d.viewed && typeof d.viewed === "object" && !Array.isArray(d.viewed)) {
+      Object.keys(d.viewed).forEach(function (id) {
+        const m = d.viewed[id];
+        if (m && Number(m.v) === 1) n += 1;
+      });
+    } else {
+      /* 옛 단순 맵 { c101: true } 호환 */
+      Object.keys(d).forEach(function (id) { if (d[id] === true) n += 1; });
+    }
+    return Math.min(GEOM_CARD_TOTAL, n);
+  }
+
   function renderHomeHTML() {
     const sp = progressOf("science");
     const kp = progressOf("korean");
     const sci = sciData(), kor = korData();
     const kc = korCounts();
     const hc = hjCounts("all");
+    const gv = geomViewedCount();
+    const gpct = Math.round((gv / GEOM_CARD_TOTAL) * 100);
     const hsubs = hanjaData().subjects || [];
     const hjSteps = hsubs.map(function (s) {
       const c = hjCounts(s.key);
@@ -379,8 +399,19 @@
           </div>
           <span class="sc-cta">漢 독해 한자 훑기 시작 →</span>
         </button>
+        <a class="subject-card study-card geom" href="geom/" data-geom-open="geom">
+          <div class="sc-top"><span class="sc-emoji">📐</span><span class="sc-badge">그림 25 · 수정 도형 60</span></div>
+          <h2>도형 개념·도형 60</h2>
+          <p>내심·외심·무게중심, 각의 이등분선·닮음부터 피타고라스·회전·종이접기, 원주각·방멱·사인법칙까지. 그림 25장으로 개념을 훑고 1권 도형 60문항 도형을 한눈에 봐.</p>
+          <div class="sc-steps"><span class="sc-step">Ch.1 삼각형 9</span><span class="sc-step">Ch.2 피타고라스 8</span><span class="sc-step">Ch.3 원·삼각비 8</span></div>
+          <div class="study-progress">
+            <div class="sp-bar"><div class="sp-fill" style="width:${gpct}%"></div></div>
+            <div class="sp-text"><span>봤어요 ${gv}/${GEOM_CARD_TOTAL}</span><span>문항 도형 60</span></div>
+          </div>
+          <span class="sc-cta">📐 도형 개념 시작 →</span>
+        </a>
       </section>
-      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과·漢 독해 한자 알겠음/별표는 저장되고 기기끼리 동기화돼.</p>
+      <p class="study-home-foot">📌 지문은 문단 번호가 붙어 있고, 문단을 탭하면 노란색 핵심 표시 · ✏️ 메모를 남길 수 있어.<br>푼 답·메모·첨삭 결과·漢 독해 한자 알겠음/별표·도형 개념 봤어요는 저장되고 기기끼리 동기화돼.</p>
     </div>`;
   }
 
@@ -1589,6 +1620,12 @@
       window.addEventListener("storage", function (e) { if (!e || e.key === "c15_gemini_key") maybeRefreshKey(); });
       window.addEventListener("focus", maybeRefreshKey);
       window.addEventListener("pagehide", function () { if (korSaveTimer) flushKorSave(); });
+      /* geom/ 에서 돌아오기(bfcache) · 다른 탭의 봤어요 변경 → 홈 도형 카드 진행률 갱신 */
+      window.addEventListener("pageshow", function (e) {
+        if (!e || !e.persisted) return;
+        const app = document.getElementById("app");
+        if (app && /\bhome\b/.test(app.className || "") && window.StudyLab && typeof window.StudyLab.renderHome === "function") window.StudyLab.renderHome();
+      });
     }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) { if (korSaveTimer) flushKorSave(); return; }

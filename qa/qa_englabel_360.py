@@ -100,7 +100,7 @@ with sync_playwright() as p:
     check("poca.js?v=20261221-rollbackrev" in srcs, f"index.html: poca.js?v=20261221-rollbackrev 적용 — {[s for s in srcs if s.startswith('poca.js')]}")
     sync_src = [s for s in srcs if s.startswith("sync.js?v=")]
     check(len(sync_src) == 1 and not sync_src[0].endswith("20261220-resume"), f"index.html: sync.js 캐시 버스터 최신 유지 — {sync_src}")
-    for s in ("style.css?v=20261223-hanja", "study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261223-hanja", "study.js?v=20261223-hanja"):
+    for s in ("style.css?v=20261223-geom", "study-korean.js?v=20261220-kr2", "gemini.js?v=20261220-kr2", "app.js?v=20261223-geom", "study.js?v=20261223-geom"):
         check(any(x.endswith(s) for x in srcs) or s in page.content(), f"index.html: {s} 유지")
     poca_js = page.evaluate("fetch('poca.js').then(r => r.text())")
     check("/^(ENG_(STREAK|RETRO)_\\d+|HYP_100_)/" in poca_js and "영어 보너스" not in poca_js, "배포 poca.js: ENG_(STREAK|RETRO)·HYP_100_ 정규식 적용 · '영어 보너스' 문자열 제거")

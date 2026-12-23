@@ -40,6 +40,7 @@ REPOS_ROOT = os.environ.get("QA_REPOS_ROOT") or os.path.join(WORKSPACE, "repos")
 FIXED_EPOCH = 1798000000  # 2026-12-23 무렵 고정 시각(초)
 URL = os.environ.get("LIVE_URL_STUDYLAB") or ("https://junhojay0102.github.io/study-lab/" if LIVE else f"http://127.0.0.1:{PORT}/study-lab/index.html")
 BUSTER = "20261223-hanja"
+STUDY_BUSTER = "20261223-geom"   # 2026-12-23 도형 개념·60도형 통합 후 study.js/app.js/sync.js/style.css 버스터
 
 BASE_TIME = {"v": 1, "total_seconds": 600, "bucket_seconds": 600, "reset_seq": 0, "spent_seq": 0,
              "last_active": 0, "updated_at": 0,
@@ -202,12 +203,11 @@ def scenario_cache_data(b):
         srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
         hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
         check(any(f"study-hanja.js?v={BUSTER}" in s for s in srcs), f"index.html: study-hanja.js?v={BUSTER} 로드")
-        for needle in (f"study.js?v={BUSTER}", f"sync.js?v={BUSTER}", f"app.js?v={BUSTER}"):
+        for needle in (f"study.js?v={STUDY_BUSTER}", f"sync.js?v={STUDY_BUSTER}", f"app.js?v={STUDY_BUSTER}"):
             check(any(needle in s for s in srcs), f"index.html: {needle} 로드")
-        check(any(f"style.css?v={BUSTER}" in h for h in hrefs), f"style.css?v={BUSTER}")
+        check(any(f"style.css?v={STUDY_BUSTER}" in h for h in hrefs), f"style.css?v={STUDY_BUSTER}")
         check(any("reward.js?v=20261221-stricttimer" in s for s in srcs) and any("poca.js?v=20261221-rollbackrev" in s for s in srcs),
               "기존 reward.js·poca.js 버스터 유지")
-        check(any(f"style.css?v={BUSTER}-font" in h for h in hrefs), f"style.css?v={BUSTER}-font (한자 서브셋 폰트 추가분)")
         font = page.evaluate("""async () => {
           try {
             await document.fonts.load("400 16px 'Noto Sans KR Hanja'", "氣化脊椎動物");
@@ -236,9 +236,9 @@ def scenario_cache_data(b):
         check(info["sci"] == 30 and info["kor"] == 32, f"기존 데이터 무손상 — 과학 30 · 국어 32문항 ({info['sci']}/{info['kor']})")
         home = page.inner_text("#app")
         check("漢 독해 한자" in home and "3과목 · 80단어" in home and "알겠음 0/80" in home, "홈 漢 카드(3과목 · 80단어 · 알겠음 0/80)")
-        check(page.locator(".subject-card").count() == 3 and page.locator(".study-card").count() == 3, "홈 공부 카드 3개(과학·국어·漢)")
+        check(page.locator(".subject-card").count() == 4 and page.locator(".study-card").count() == 4, "홈 공부 카드 4개(과학·국어·漢·도형)")
         no_overflow(page, "홈")
-        shot(page, "home-3cards.png")
+        shot(page, "home-4cards.png")
         check(len(errs) == 0, f"홈 콘솔·페이지 오류 0 ({errs[:2]})")
     finally:
         ctx.close()

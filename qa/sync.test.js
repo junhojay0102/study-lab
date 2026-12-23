@@ -673,9 +673,9 @@ test("activeSession: sync.js 런타임(pollOnce 포함 K.vocab) 감시 · vocab.
   const core = (t) => t.slice(t.indexOf("var CFG = {"));
   assert.strictEqual(core(a), core(en), "english/study-lab sync.js Core identical");
   const slIdx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261223-hanja/.test(slIdx), "study-lab index.html sync.js cache buster");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx), "study-lab index.html sync.js cache buster");
   const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261223-hanja/.test(vh), "english vocab.html cache busters");
+  assert.ok(/vocab\.js\?v=[\w-]+/.test(vh) && /vocab\.css\?v=[\w-]+/.test(vh) && /sync\.js\?v=20261223-geom/.test(vh), "english vocab.html cache busters");
 });
 
 /* ── 2026-12-21: 여분 중복 소모 인식 병합(dupSeq) — 교환 차감이 옛 dup 최댓값으로 되살아나던 버그 ── */
@@ -1189,9 +1189,9 @@ test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · 
   assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
   assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
   const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261223-hanja/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-hanja/.test(slIdx) && /style\.css\?v=20261223-hanja/.test(slIdx), "study-lab cache busters");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-geom/.test(slIdx) && /style\.css\?v=20261223-geom/.test(slIdx), "study-lab cache busters");
   const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
-  assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-hanja/.test(vh), "english cache busters");
+  assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-geom/.test(vh), "english cache busters");
 });
 
 
@@ -1256,7 +1256,7 @@ test("hanja: study-lab·english sync.js CFG/런타임 배선 · study.js/app.js/
   assert.ok(appJs.indexOf('"study_lab_hanja_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 hanja 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.ok(/study-hanja\.js\?v=20261223-hanja/.test(idx), "index.html study-hanja.js 로드");
-  assert.ok(/study\.js\?v=20261223-hanja/.test(idx) && /sync\.js\?v=20261223-hanja/.test(idx) && /style\.css\?v=20261223-hanja/.test(idx), "20261223-hanja 캐시 버스터");
+  assert.ok(/study\.js\?v=20261223-geom/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-geom/.test(idx), "20261223-geom 캐시 버스터");
 });
 
 test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자수 일치 · 62문항 refs 유효 · 쓰기/획순 필드 없음", () => {
@@ -1290,6 +1290,103 @@ test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자
   const referenced = new Set();
   Object.values(H.sciQRefs).concat(Object.values(H.korQRefs)).forEach((arr) => arr.forEach((x) => referenced.add(x)));
   assert.ok(referenced.size >= 30, "문항 해설에 붙는 한자어 종류: " + referenced.size);
+});
+
+/* ── 📐 도형 개념 봤어요 (study_lab_geom_viewed_v1) — 카드별 {v,t} LWW(tombstone) ── */
+test("geom: normalizeGeom · mergeGeom — 카드별 최신 t · 해제(v:0) tombstone · 합집합 · 멱등 · legacy 맵 호환", () => {
+  const T1 = 1000, T2 = 2000, T3 = 3000;
+  const local = {
+    v: 1, updatedAt: T2,
+    viewed: { c101: { v: 1, t: T1 }, c102: { v: 1, t: T2 } }
+  };
+  const remote = {
+    v: 1, updatedAt: T2,
+    viewed: { c101: { v: 0, t: T2 }, c201: { v: 1, t: T2 } }
+  };
+  const m = Core.mergeGeom(local, remote);
+  assert.ok(!m.viewed.c101.v, "더 새 해제(t=T2)가 옛 봤어요(t=T1)를 되살리지 않음");
+  assert.deepStrictEqual(m.viewed.c102, { v: 1, t: T2 }, "한쪽에만 있는 카드 유지");
+  assert.deepStrictEqual(m.viewed.c201, { v: 1, t: T2 }, "원격에만 있는 카드 합집합");
+  assert.strictEqual(Core.stableStringify(Core.mergeGeom(local, remote)), Core.stableStringify(Core.mergeGeom(remote, local)), "교환법칙");
+  assert.strictEqual(Core.stableStringify(Core.mergeGeom(m, m)), Core.stableStringify(m), "멱등");
+  const tie = Core.mergeGeom({ viewed: { c301: { v: 0, t: 5 } } }, { viewed: { c301: { v: 1, t: 5 } } });
+  assert.strictEqual(tie.viewed.c301.v, 1, "같은 t 이면 켬(1) 우선");
+  const off = Core.mergeGeom(m, { viewed: { c102: { v: 0, t: T3 } } });
+  assert.strictEqual(off.viewed.c102.v, 0, "봤어요 해제 tombstone");
+  const legacy = Core.normalizeGeom({ c101: true, c103: true });
+  assert.deepStrictEqual(legacy.viewed.c101, { v: 1, t: 1 }, "옛 단순 맵 {c101:true} 호환");
+  assert.strictEqual(Core.geomIsEmpty(null), true);
+  assert.strictEqual(Core.geomIsEmpty({ v: 1, viewed: {}, updatedAt: 0 }), true);
+  assert.strictEqual(Core.geomIsEmpty({ viewed: { c101: { v: 1, t: 10 } }, updatedAt: 10 }), false);
+  assert.strictEqual(Core.geomIsEmpty({ viewed: { c101: { v: 0, t: 10 } }, updatedAt: 10 }), false, "tombstone 은 동기화 대상");
+});
+
+test("geom: mergeDocs 왕복 — geom 추가가 poca/time/reward/vocab/study_lab/listStars/hanja 를 건드리지 않음", () => {
+  const remote = Core.emptyDoc();
+  remote.reward = { v: 1, seq: 2, receipt: { payload: { seq: 2 }, signature: "sig" }, verified: true, verified_at: 1, fingerprint: "fp" };
+  remote.time.total_seconds = 500;
+  remote.time.bucket_seconds = 500;
+  remote.hanja = { v: 1, marks: { "氣化": { k: { v: 1, t: 50 } } }, updatedAt: 50 };
+  const before = Core.stableStringify(Object.assign({}, Core.dataOfDoc(remote), { geom: undefined }));
+  const local = { geom: { v: 1, updatedAt: 900, viewed: { c101: { v: 1, t: 900 } } } };
+  const merged = Core.mergeDocs(local, remote, "2026-12-23T13:00:00.000Z");
+  const after = Core.stableStringify(Object.assign({}, Core.dataOfDoc(merged), { geom: undefined }));
+  assert.strictEqual(after, before, "다른 필드 무손상");
+  assert.ok("geom" in Core.dataOfDoc(merged), "dataOfDoc includes geom");
+  assert.deepStrictEqual(Core.dataOfLocal(local).geom.viewed.c101, { v: 1, t: 900 });
+  const round = Core.normalizeDoc(Core.dataOfDoc(merged));
+  assert.strictEqual(Core.stableStringify(Core.dataOfDoc(round)), Core.stableStringify(Core.dataOfDoc(merged)), "geom round-trip");
+  const persisted = Core.mergeDocs({}, Object.assign(Core.emptyDoc(), { geom: merged.geom }), "2026-12-23T13:01:00.000Z");
+  assert.strictEqual(persisted.geom.viewed.c101.v, 1, "원격 pull 만으로도 geom 유지");
+});
+
+test("geom: study-lab·english sync.js CFG/런타임 배선 · 홈 카드·app.js·geom/index.html·캐시 버스터 연동", () => {
+  assert.strictEqual(Core.CFG.keys.geom, "study_lab_geom_viewed_v1");
+  const a = fs.readFileSync(path.join(__dirname, "..", "sync.js"), "utf8");
+  for (const needle of ["K.geom", "Core.geomIsEmpty(val)", "Core.geomForStorage(doc.geom)", "mergeGeom(ls.geom, R.geom)", "geom: normalizeGeom(r.geom)", "geom: geomForStorage(d.geom)", "geom: normalizeGeom(l.geom)", "geom: readJson(K.geom)"]) {
+    assert.ok(a.indexOf(needle) >= 0, "sync.js 누락: " + needle);
+  }
+  const en = fs.readFileSync(path.join(__dirname, "..", "..", "english", "sync.js"), "utf8");
+  assert.strictEqual(a, en, "study-lab·english sync.js 바이트 동일");
+  const studyJs = fs.readFileSync(path.join(__dirname, "..", "study.js"), "utf8");
+  assert.ok(studyJs.indexOf('const KEY_GEOM = "study_lab_geom_viewed_v1"') >= 0, "study.js KEY_GEOM");
+  for (const needle of ['href="geom/"', '그림 25 · 수정 도형 60', '도형 개념·도형 60', 'geomViewedCount()', '봤어요 ${gv}/${GEOM_CARD_TOTAL}', 'pageshow']) {
+    assert.ok(studyJs.indexOf(needle) >= 0, "study.js 누락: " + needle);
+  }
+  const appJs = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  assert.ok(appJs.indexOf('"study_lab_geom_viewed_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 geom 키");
+  const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert.ok(/study\.js\?v=20261223-geom/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-geom/.test(idx), "study-lab 20261223-geom 캐시 버스터");
+  const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
+  assert.ok(css.indexOf(".subject-card.geom") >= 0 && css.indexOf("--geom:") >= 0, "style.css geom 카드 색");
+  const gidx = fs.readFileSync(path.join(__dirname, "..", "geom", "index.html"), "utf8");
+  for (const needle of ['href="../"', '← study-lab으로 돌아가기', '../sync.js?v=20261223-geom', "study_lab_geom_viewed_v1", "doc.viewed[id] = { v: on ? 0 : 1, t: t }", "progresssync:applied"]) {
+    assert.ok(gidx.indexOf(needle) >= 0, "geom/index.html 누락: " + needle);
+  }
+  const vh = fs.readFileSync(path.join(__dirname, "..", "..", "english", "vocab.html"), "utf8");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(vh), "english vocab.html sync.js?v=20261223-geom");
+});
+
+test("geom: 정적 자산 — 개념 카드 25 · 문항 도형 60 · 보조선 패턴 6 · figs 182개 · GEOM_CONCEPTS/GEOM_FIGS 데이터 일치", () => {
+  const vm = require("vm");
+  const root = path.join(__dirname, "..", "geom");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.strictEqual((html.match(/<article class="card"/g) || []).length, 25, "개념 카드 25");
+  assert.strictEqual((html.match(/<div class="figitem">/g) || []).length, 60, "문항 도형 60");
+  assert.strictEqual((html.match(/<div class="patitem">/g) || []).length, 6, "보조선 패턴 6");
+  const ids = Array.from(html.matchAll(/<article class="card"[^>]*id="(c\d+)"/g)).map((m) => m[1]);
+  assert.strictEqual(new Set(ids).size, 25, "개념 카드 id 유일");
+  assert.strictEqual(fs.readdirSync(path.join(root, "figs")).length, 182, "figs 182개(PNG+SVG)");
+  const js = fs.readFileSync(path.join(root, "geometry-concepts.js"), "utf8");
+  const sb = { window: {} };
+  vm.runInNewContext(js, sb);
+  assert.strictEqual(sb.window.GEOM_CONCEPTS.concepts.length, 25, "GEOM_CONCEPTS 25");
+  assert.strictEqual(sb.window.GEOM_FIGS.figures.length, 60, "GEOM_FIGS figures 60");
+  assert.strictEqual(sb.window.GEOM_FIGS.patterns.length, 6, "GEOM_FIGS patterns 6");
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "figs_manifest.json"), "utf8"));
+  assert.ok(manifest && Array.isArray(manifest.figures) && manifest.figures.length === 60, "figs_manifest figures 60");
+  const concept = JSON.parse(fs.readFileSync(path.join(root, "concept_data.json"), "utf8"));
+  assert.ok(concept && Array.isArray(concept.concepts) && concept.concepts.length === 25, "concept_data concepts 25");
 });
 
 console.log(passed + " tests passed");

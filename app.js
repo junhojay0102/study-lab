@@ -329,7 +329,7 @@
    * (예: 다른 탭에서 5초마다 올라가는 타이머 틱 → storage 이벤트)로는
    * 보고 있는 학습 화면을 다시 그리지 않는다 — 서술형 textarea 입력 중 화면이 통째로
    * 갈아끼워져 한글 입력이 씹히고 포커스·스크롤이 튀던 원인(2026-12-20). */
-  var STUDY_SYNC_KEYS = ["study_lab_study_korean_v1", "study_lab_study_science_v1", "study_lab_poca_v1", "study_lab_hanja_v1"];
+  var STUDY_SYNC_KEYS = ["study_lab_study_korean_v1", "study_lab_study_science_v1", "study_lab_poca_v1", "study_lab_hanja_v1", "study_lab_geom_viewed_v1"];
   function isTextInputFocused(root) {
     var ae = document.activeElement;
     if (!ae) return false;
@@ -439,6 +439,8 @@
       else if (/^KR\d{3}$/.test(code)) subject = "korean";
       if ((subject === "science" || subject === "korean" || subject === "hanja") && window.StudyMode && typeof window.StudyMode.open === "function") {
         window.StudyMode.open(subject, code ? { code: code } : null);
+      } else if (subject === "geom") {
+        location.href = "geom/";
       }
     } catch { /* */ }
   }

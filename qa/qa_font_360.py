@@ -76,7 +76,7 @@ with sync_playwright() as p:
     check(not failed_reqs, f"실패한 요청 없음 ({len(failed_reqs)}건)")
     check(not errs, f"콘솔/페이지 오류 없음 ({len(errs)}건)")
     check(checks["scrollWidth"] <= 360, f"가로 넘침 없음 (scrollWidth={checks['scrollWidth']})")
-    check(page.locator(".subject-card").count() == 2, "홈: 공부 카드 2개 표시")
+    check(page.locator(".subject-card").count() == 4, "홈: 공부 카드 4개 표시")
 
     page.screenshot(path=OUT, full_page=True)
     print("SCREENSHOT:", OUT, os.path.getsize(OUT))

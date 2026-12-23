@@ -80,7 +80,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(350)
 
     check(page.locator(".home-tab").count() == 0 and page.locator(".home-tabs").count() == 0, "홈: 탭 바 제거됨 (탭 전환 없음)")
-    check(page.locator(".subject-card").count() == 3 and page.locator(".study-card").count() == 3, "홈: 공부 카드 3개(과학·국어·漢 독해 한자) 바로 표시")
+    check(page.locator(".subject-card").count() == 4 and page.locator(".study-card").count() == 4, "홈: 공부 카드 4개(과학·국어·漢 독해 한자·도형) 바로 표시")
     check(page.locator('[data-study-open="science"]').count() == 1 and page.locator('[data-study-open="korean"]').count() == 1, "홈: 과학/국어 공부 카드 버튼")
     sci_card = page.inner_text('[data-study-open="science"]')
     kor_card = page.inner_text('[data-study-open="korean"]')
@@ -251,7 +251,7 @@ with sync_playwright() as p:
     page.locator('.study-head [data-st-action="home"]').click()
     page.wait_for_selector('[data-study-open="korean"]')
     page.wait_for_timeout(200)
-    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 3, "홈 복귀: 탭 없이 공부 카드 3개")
+    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 4, "홈 복귀: 탭 없이 공부 카드 4개")
     check("푼 문항 2/30" in page.inner_text('[data-study-open="science"]'), "홈: 과학 진행률 반영(푼 문항 2/30)")
 
     page.locator('[data-study-open="korean"]').click()
@@ -338,7 +338,7 @@ with sync_playwright() as p:
 
     # 새로고침 → 진행률 유지(탭 없음)
     page.goto(BASE, wait_until="networkidle"); page.wait_for_timeout(350)
-    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 3, "새로고침: 공부 홈 유지")
+    check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 4, "새로고침: 공부 홈 유지")
     sci_card = page.inner_text('[data-study-open="science"]')
     check("푼 문항 2/30" in sci_card and "맞힌 문항 2/30" in sci_card, "새로고침: 과학 진행률 유지")
     kor_card = page.inner_text('[data-study-open="korean"]')
@@ -378,7 +378,7 @@ with sync_playwright() as p:
     page2.route("**/generativelanguage.googleapis.com/**", mock_gemini)
     page2.goto(BASE + "?mode=study", wait_until="networkidle")
     page2.wait_for_timeout(300)
-    check(page2.locator(".home-tab").count() == 0 and page2.locator(".study-card").count() == 3, "딥링크 ?mode=study(호환): 공부 홈 바로 표시")
+    check(page2.locator(".home-tab").count() == 0 and page2.locator(".study-card").count() == 4, "딥링크 ?mode=study(호환): 공부 홈 바로 표시")
     check("저장됨 · 끝 4자리 7890" in page2.inner_text("#key-panel > summary"), "키 있는 상태: 홈 키 패널에 저장됨 표시")
 
     page2.locator('[data-study-open="korean"]').click()
@@ -490,7 +490,7 @@ with sync_playwright() as p:
     page4.on("console", lambda m: errs4.append(m.text) if m.type == "error" else None)
     page4.goto(BASE, wait_until="networkidle")
     page4.wait_for_timeout(350)
-    check(page4.locator(".study-card").count() == 3 and page4.locator(".home-tab").count() == 0, "데스크톱: 공부 홈 카드 3개(탭 없음)")
+    check(page4.locator(".study-card").count() == 4 and page4.locator(".home-tab").count() == 0, "데스크톱: 공부 홈 카드 3개(탭 없음)")
     box = page4.locator("#app").bounding_box()
     check(box and box["width"] <= 520 and box["x"] > 0, f"데스크톱: 앱 폭 520px 이하 중앙 정렬 (w={box['width']:.0f}, x={box['x']:.0f})")
     sw = page4.evaluate("document.documentElement.scrollWidth")
