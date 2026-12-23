@@ -1500,29 +1500,41 @@ test("omr-geom: stats·필터·약점 개념 — 틀린 문제(아무 회독)·�
   assert.strictEqual(G.weakConcepts({}).length, 0);
 });
 
-test("omr-geom: 딥링크 파싱 — ?card=c107 · #c107 · ?filter=wrong|1|2|3|all · ?mode=figs", () => {
+test("omr-geom: 딥링크 파싱 — ?card=c107 · #c107 · ?q=G-04(=?code= · #G-04) · ?filter=wrong|1|2|3|all · ?mode=figs", () => {
   const G = require(path.join(__dirname, "..", "geom", "geom-omr.js"));
-  assert.deepStrictEqual(G.parseDeepLink("?card=c107", ""), { card: "c107", filter: null, mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("", "#c301"), { card: "c301", filter: null, mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("?card=c999", ""), { card: null, filter: null, mode: null }, "없는 개념 무시");
-  assert.deepStrictEqual(G.parseDeepLink("?filter=wrong", ""), { card: null, filter: "wrong", mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("?filter=any", ""), { card: null, filter: "wrong", mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("?filter=2", ""), { card: null, filter: "2", mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("?filter=9", ""), { card: null, filter: null, mode: null });
-  assert.deepStrictEqual(G.parseDeepLink("?mode=figs&filter=wrong", ""), { card: null, filter: "wrong", mode: "figs" });
+  assert.deepStrictEqual(G.parseDeepLink("?card=c107", ""), { card: "c107", code: null, filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("", "#c301"), { card: "c301", code: null, filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?card=c999", ""), { card: null, code: null, filter: null, mode: null }, "없는 개념 무시");
+  assert.deepStrictEqual(G.parseDeepLink("?filter=wrong", ""), { card: null, code: null, filter: "wrong", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=any", ""), { card: null, code: null, filter: "wrong", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=2", ""), { card: null, code: null, filter: "2", mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?filter=9", ""), { card: null, code: null, filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?mode=figs&filter=wrong", ""), { card: null, code: null, filter: "wrong", mode: "figs" });
+  /* v2026-12-23 — 해설(answer-plz) → 문항 도형 바로가기 ?q=G-04 */
+  assert.strictEqual(G.normalizeCode("G-04"), "G-04");
+  assert.strictEqual(G.normalizeCode("g04"), "G-04", "소문자·하이픈 없음");
+  assert.strictEqual(G.normalizeCode("g-4"), "G-04");
+  assert.strictEqual(G.normalizeCode("G-60"), "G-60");
+  assert.strictEqual(G.normalizeCode("G-61"), null, "없는 번호");
+  assert.strictEqual(G.normalizeCode("c107"), null);
+  assert.deepStrictEqual(G.parseDeepLink("?q=G-04", ""), { card: null, code: "G-04", filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?code=g04", ""), { card: null, code: "G-04", filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("", "#G-07"), { card: null, code: "G-07", filter: null, mode: null });
+  assert.deepStrictEqual(G.parseDeepLink("?q=G-99", ""), { card: null, code: null, filter: null, mode: null }, "없는 문항 무시");
+  assert.deepStrictEqual(G.parseDeepLink("?filter=wrong&q=G-02", ""), { card: null, code: "G-02", filter: "wrong", mode: null });
 });
 
 test("omr-geom: geom/index.html 배선 — geom-omr.js 로드 · 회독 토글·필터·약점·딥링크 · OMR 공유 키 · 단순 링크 없음", () => {
   const sl = path.join(__dirname, "..");
   const gidx = fs.readFileSync(path.join(sl, "geom", "index.html"), "utf8");
   for (const needle of [
-    'geom-omr.js?v=20261223-omr',
+    'geom-omr.js?v=20261223-q',
     "window.GeomOmrCore",
     "omr.v1.wb1.markLww", "omr.v1.wb1.marks", "omr.v1.wb1.updatedAt", "omr.v1.pat",
     "/omr/data/marks.json", "https://api.github.com/repos/junhojay0102/omr/contents/data/marks.json",
     "Core.mergeRoundLww", "Core.projectMarks", "Core.weakConcepts", "Core.parseDeepLink",
     'id="weakWrap"', 'id="figChips"', 'id="figEmpty"', "data-filter=", "omr-tog", "data-jump",
-    "openConcept", "hashchange", "window.addEventListener('storage'", "visibilitychange",
+    "openConcept", "focusCode", "is-target", "from-answer", "hashchange", "window.addEventListener('storage'", "visibilitychange",
     "Core.toggleRound(omr.lww, code, round", "schedulePush(600)", "pullOmr();",
     "틀린 문제만 ", "1회독 오답 ", "2회독 오답 ", "3회독 오답 ", "⚠️ 틀린 문제 많은 개념",
     "개념 사전", '문항 도형 <span class="cnt">60</span>'
