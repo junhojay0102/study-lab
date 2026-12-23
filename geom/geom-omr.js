@@ -53,6 +53,15 @@
   function isObj(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
   function pad2(n) { return String(n).padStart(2, "0"); }
   function validCode(code) { return Object.prototype.hasOwnProperty.call(G2C, code); }
+  /* 문항 코드 정리 — "G-04" · "g04" · "G4" · "g-4" → "G-04" (모르는 코드면 null) */
+  function normalizeCode(raw) {
+    if (raw == null) return null;
+    var s = String(raw).trim().toUpperCase().replace(/\s+/g, "");
+    var m = s.match(/^G-?0*([1-9]|[1-5][0-9]|60)$/);
+    if (!m) return null;
+    var code = "G-" + pad2(parseInt(m[1], 10));
+    return validCode(code) ? code : null;
+  }
   function toRound(r) {
     var s = String(r);
     if (s === "1" || s === "2" || s === "3") return s;
@@ -261,14 +270,16 @@
     });
   }
 
-  /* 딥링크 — ?card=c107 / #c107 / ?filter=wrong|1|2|3|all / ?mode=figs|concept */
+  /* 딥링크 — ?card=c107 / #c107 / ?q=G-04(=?code=G-04 · #G-04) / ?filter=wrong|1|2|3|all / ?mode=figs|concept */
   function parseDeepLink(search, hash) {
-    var out = { card: null, filter: null, mode: null };
+    var out = { card: null, code: null, filter: null, mode: null };
     var p = null;
     try { p = new URLSearchParams(search || ""); } catch (e) { p = null; }
     if (p) {
       var card = p.get("card");
       if (card && /^c\d{3}$/.test(card) && CONCEPT_TAGS[card]) out.card = card;
+      var q = p.get("q") || p.get("code");
+      if (q) { var norm = normalizeCode(q); if (norm) out.code = norm; }
       var f = p.get("filter");
       if (f && (f === "all" || f === "wrong" || f === "any" || f === "1" || f === "2" || f === "3")) {
         out.filter = (f === "any") ? "wrong" : f;
@@ -278,6 +289,7 @@
     }
     var h = String(hash || "");
     if (!out.card && /^#c\d{3}$/.test(h) && CONCEPT_TAGS[h.slice(1)]) out.card = h.slice(1);
+    if (!out.code && /^#g/i.test(h)) { var hc = normalizeCode(h.slice(1)); if (hc) out.code = hc; }
     return out;
   }
 
@@ -295,6 +307,7 @@
     G2C: G2C,
     pad2: pad2,
     validCode: validCode,
+    normalizeCode: normalizeCode,
     conceptOf: conceptOf,
     tagOf: tagOf,
     codesOfConcept: codesOfConcept,

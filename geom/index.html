@@ -28,6 +28,10 @@ img{max-width:100%}
 .figfilters .chip b{font-weight:800;margin-left:2px}
 .fig-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:14px 4px;margin:0}
 .figitem.is-wrong{border-color:#fca5a5;box-shadow:0 0 0 1px #fee2e2 inset}
+.figitem.is-target{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe}
+.figitem .from-answer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px;padding:6px 8px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;font-size:11.5px;font-weight:800;color:#1e3a8a}
+.figitem .from-answer a{margin-left:auto;text-decoration:none;font-size:11.5px;font-weight:800;color:#1d4ed8;background:#fff;border:1px solid #bfdbfe;border-radius:999px;padding:4px 9px;line-height:1.2;white-space:nowrap}
+.figitem .from-answer a:active{transform:scale(.97)}
 .figitem .wrong-badge{margin-left:auto;font-size:10px;font-weight:800;color:#b91c1c;background:#fee2e2;border-radius:999px;padding:1px 6px;white-space:nowrap}
 .omr-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--line)}
 .omr-actions .olbl{font-size:10.5px;font-weight:800;color:var(--muted);margin-right:1px}
@@ -221,7 +225,7 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
 
 <footer>1권 도형 집중 마스터 60제 · 도형 개념 사전 (온라인판)<br>종합 학습실 · 문항 코드 G-01~G-60 · 봤어요는 기기끼리 동기화돼<br>1·2·3회독 오답은 OMR 체크판과 양방향으로 동기화돼</footer>
 </div>
-<script src="geom-omr.js?v=20261223-omr"></script>
+<script src="geom-omr.js?v=20261223-q"></script>
 <script>
 (function(){
   var Core = window.GeomOmrCore;
@@ -625,6 +629,27 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
     return true;
   }
 
+  /* ══════════════ 해설(answer-plz) → 이 문항 도형 딥링크 (?q=G-04 · ?code=G-04 · #G-04) ══════════════ */
+  function focusCode(code, opts){
+    var el = null;
+    for (var i = 0; i < figitems.length; i++) if (figitems[i].getAttribute('data-code') === code) { el = figitems[i]; break; }
+    if (!el) return false;
+    /* 틀린 문제만 필터 등으로 숨겨져 있으면 전체로 풀어 보여 준다 */
+    if (curFilter !== 'all' && !figMatch(code)) { curFilter = 'all'; renderFigChips(); }
+    setMode('figs', true);
+    applyFigFilter();
+    figitems.forEach(function(it){ it.classList.toggle('is-target', it === el); });
+    if (!el.querySelector('.from-answer')) {
+      var note = document.createElement('div');
+      note.className = 'from-answer';
+      note.innerHTML = '<span>📖 해설에서 넘어왔어요 · ' + esc(code) + '</span><a href="https://junhojay0102.github.io/answer-plz/?q=' + encodeURIComponent(code) + '">해설 보기 →</a>';
+      el.insertBefore(note, el.firstChild);
+    }
+    try { el.scrollIntoView({ behavior: (opts && opts.instant) ? 'auto' : 'smooth', block: 'start' }); }
+    catch(e) { try { el.scrollIntoView(); } catch(e2) {} }
+    return true;
+  }
+
   /* ══════════════ 이벤트 ══════════════ */
   chips.forEach(function(b){ b.addEventListener('click', function(){ applyChip(b.getAttribute('data-ch')); }); });
   cards.forEach(function(c){
@@ -666,6 +691,7 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
   window.addEventListener('hashchange', function(){
     var d = Core.parseDeepLink('', location.hash);
     if (d.card) openConcept(d.card, { keepHash: true, instant: true });
+    else if (d.code) focusCode(d.code, { instant: true });
   });
   /* ☁ study-lab sync 반영(봤어요) */
   window.addEventListener('progresssync:applied', function(ev){
@@ -692,12 +718,15 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
   omr.lww = loc0.lww; omr.updatedAt = loc0.updatedAt;
   var dl = Core.parseDeepLink(location.search, location.hash);
   if (dl.filter) curFilter = dl.filter;
+  if (dl.code) curFilter = dl.filter || 'all';
   applyChip('1');
   applyOmr();
   if (dl.card && document.getElementById(dl.card)) {
     setMode('concept', true);
     applyChip('all');
     openConcept(dl.card, { instant: true, keepHash: true });
+  } else if (dl.code && focusCode(dl.code, { instant: true })) {
+    /* 해설(answer-plz)에서 넘어온 문항 도형 — 도형 탭에서 그 문항을 강조·스크롤 */
   } else if (dl.filter) {
     setMode('figs', true);
   } else if (dl.mode === 'figs') {
@@ -712,6 +741,7 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
     push: pushOmr,
     toggle: toggleRound,
     openConcept: openConcept,
+    focusCode: focusCode,
     getState: function(){
       return { lww: JSON.parse(JSON.stringify(omr.lww)), marks: Core.projectMarks(omr.lww), stats: Core.stats(omr.lww),
         weak: Core.weakConcepts(omr.lww), filter: curFilter, mode: curMode, hasToken: !!readPat() };
