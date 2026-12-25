@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-25T15:24:21.123Z",
+  "updated_at": "2026-12-25T15:24:25.117Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7251,
-    "bucket_seconds": 7251,
+    "total_seconds": 7255,
+    "bucket_seconds": 7255,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798212258209,
-    "updated_at": 1798212258902,
+    "last_active": 1798212262359,
+    "updated_at": 1798212263037,
     "proof": {
-      "sci_actions": 5,
+      "sci_actions": 6,
       "kor_actions": 0,
       "vocab_actions": 0,
       "discarded_seconds": 0,
       "discarded_events": 0,
-      "last_action_at": 1798212258902,
+      "last_action_at": 1798212263037,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1997,9 +1997,15 @@
           "v": 1,
           "t": 1798212258902
         }
+      },
+      "質量": {
+        "k": {
+          "v": 1,
+          "t": 1798212263037
+        }
       }
     },
-    "updatedAt": 1798212258902
+    "updatedAt": 1798212263037
   },
   "geom": {
     "v": 1,
