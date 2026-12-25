@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-24T14:59:56.210Z",
+  "updated_at": "2026-12-25T15:24:10.280Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7232,
-    "bucket_seconds": 7232,
+    "total_seconds": 7240,
+    "bucket_seconds": 7240,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798124391470,
-    "updated_at": 1798124395615,
+    "last_active": 1798212247531,
+    "updated_at": 1798212247617,
     "proof": {
-      "sci_actions": 0,
+      "sci_actions": 1,
       "kor_actions": 0,
       "vocab_actions": 0,
       "discarded_seconds": 0,
       "discarded_events": 0,
-      "last_action_at": 0,
+      "last_action_at": 1798212247617,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1967,8 +1967,15 @@
   },
   "hanja": {
     "v": 1,
-    "marks": {},
-    "updatedAt": 0
+    "marks": {
+      "氣化": {
+        "k": {
+          "v": 1,
+          "t": 1798212247616
+        }
+      }
+    },
+    "updatedAt": 1798212247616
   },
   "geom": {
     "v": 1,
