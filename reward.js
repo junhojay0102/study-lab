@@ -459,11 +459,11 @@
     var rc = loadReceipt();
     var signed = (rc && rc.receipt && rc.verified === false) ? '<div class="pt-signed bad">⚠️ 영수증 서명 불일치 — 보상에 반영되지 않아요</div>' : '';
     return '<div class="poca-ticket">' +
-      '<div class="pt-head"><span class="pt-kicker">🎬 시크릿 자컨 상영관</span><b class="pt-count">🎬 영상 시청권 ' + t.balance + '장</b></div>' +
+      '<div class="pt-head"><span class="pt-kicker">🏆 학습 보상 센터</span><b class="pt-count">🎬 영상 시청권 ' + t.balance + '장</b></div>' +
       '<div class="pt-sub">' + esc(sub) + '</div>' +
       proofSummaryHTML(st) +
       signed +
-      '<a class="pt-go" href="' + esc(url) + '" data-reward-link>🎬 시크릿 자컨 상영관 열기 →</a>' +
+      '<a class="pt-go" href="' + esc(url) + '" data-reward-link>🏆 학습 보상 센터 열기 →</a>' +
       '</div>';
   }
 
