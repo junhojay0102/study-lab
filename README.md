@@ -413,3 +413,11 @@ CHROME_PATH=... QA_OUT=downloads/study-lab-qa python3 qa/qa_study_360.py
 - **`geom/index.html`**: `focusCode(code, opts)` — 문항 도형 탭으로 전환 · 그 문항이 필터로 가려져 있으면 `전체 60` 으로 풀어 보여 줌 · `.figitem.is-target` 파란 테두리 강조 + 해당 카드 맨 위로 스크롤(`scroll-margin-top:64px`) · 카드 상단에 `📖 해설에서 넘어왔어요 · G-04` + `해설 보기 →`(`https://junhojay0102.github.io/answer-plz/?q=G-04`, 앱 안에서는 해설 탭으로 자동 전환) 안내. `hashchange` 로 `#G-04` 도 같은 동작. `geom-omr.js?v=20261223-q`.
 - **`answer-plz`(별도 저장소)**: `wb1_solutions.json` 60문항 전부에 `studyUrl: https://junhojay0102.github.io/study-lab/geom/?q=G-xx` · `studyLabel: 📐 종합 학습실에서 도형 G-xx 보기` · `studyNote`, `sc_solutions.json` 30문항 전부에 `studyUrl: …/study-lab/?code=SCxxx`(종합 학습실 과학 탭 기존 `?code=` 딥링크), `kr_solutions.json` 16문항 전부에 `…/study-lab/?code=KRxxx`(서술형 4문항 KR104·108·112·116 은 기존 AI 첨삭 링크·문구 유지). 해설 화면 CTA 카드에 기존 `#btnStudy` 버튼(`target=_blank rel=noopener`)으로 표시된다.
 - **QA**: `qa/qa_answer_geom_360.py` 로컬 **37/37 PASS** · 기존 회귀 `qa_omr_geom_360.py` 107/107 · `qa_geom_360.py` 74/74. 스크린샷 `downloads/answer-study-link-qa/local-geom-g04.png` · `local-geom-g07-hash.png` · `local-answer-g04-studybtn.png` · `local-answer-sc101-studybtn.png` (라이브 검증은 `live-*`).
+
+
+### 🃏 포카 조각 팝업 문구 모순 수정 — 미완성(1/4~3/4)에 여분 중복 안내 제거 (2026-12-26)
+
+- 증상: `poca.js` `awardHTML()` 의 미완성 분기가 `다음 조각까지 N개 · 완성 카드에서 여분 중복 조각 +1! 4개 모으면 스페셜 업그레이드 or 교환` 으로 여분 중복 안내를 붙여, `3/4`(미완성) 새 조각 팝업인데 `완성 카드에서 여분 중복 조각 +1!` 문구가 함께 떴다(함보카 `vocab.js` 와 같은 문구).
+- 수정: 미완성 → `다음 조각까지 N개 · 4조각 모으면 포카 1장 완성!` · 완성 → `완성 카드로 도감 등록! 이 카드 조각이 더 나오면 여분 중복 +1 · 4개 모으면 스페셜 업그레이드 or 교환`(완성 시 dup 은 지급되지 않음) · 여분 중복 → dupHint(1~3개 / 4개 이상 / 이미 스페셜인 카드 구분) 하나로 통일해 sub·banner 에 사용.
+- `style.css` 의 2×2 타일(`.poca-art`, 7/11 = 0.636 · 50% 절대 배치)은 이상 없어 무수정.
+- 캐시 버스터 `index.html` `poca.js?v=20261226-pocafix`. 검증: `work/pocafix-qa/qa.py` (`Poca.showAward` 5케이스 — 1/4·3/4·4/4 완성·여분 중복 +1/4개) PASS.

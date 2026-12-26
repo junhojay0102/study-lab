@@ -670,17 +670,21 @@
     const seasonText = `${card.seasonLabel} · ${card.seasonTitle}`;
     const kicker = justDone ? "🎊 포카 완성!" : dupGained ? "✨ 여분 중복 조각!" : "🎉 새 포카 조각!";
     const progText = justDone ? "완성! 4/4" : dupGained ? `여분 중복 +1 · 총 ${res.dupCount}개` : `${res.progress}/4 조각`;
+    /* 문구는 세 경우를 엄격히 분리한다 — 미완성 새 조각(1/4~3/4)에는 여분 중복 안내를 붙이지 않고,
+       완성(4/4)·여분 중복(+1)에만 여분 중복 안내를 쓴다. */
     let sub, banner;
     if (justDone) {
-      sub = "완성 카드로 도감에 등록! 여분 중복 조각 +1! 4개 모으면 스페셜 업그레이드 or 교환";
+      sub = "완성 카드로 도감에 등록! 이 카드 조각이 더 나오면 여분 중복 +1 · 4개 모으면 스페셜 업그레이드 or 교환";
       banner = `✦ 4조각을 모아 <b>${esc(card.name)}</b> ${esc(card.seasonTag)} 포카 1장 완성! ✦`;
     } else if (dupGained) {
       const ready = res.dupCount >= DUP_UPGRADE_COST;
-      sub = ready ? `여분 중복 ${res.dupCount}개 — 4개 모았어! ✨ 스페셜 업그레이드 or 🔁 교환 가능!`
-        : `여분 중복 조각 +1! 4개 모으면 ✨ 스페셜 업그레이드 or 🔁 교환`;
-      banner = `여분 중복 조각 +1! 4개 모으면 ✨ 스페셜 업그레이드 or 🔁 교환`;
+      const dupHint = ready
+        ? (sp ? `여분 중복 ${res.dupCount}개 — 🔁 교환 가능!` : `여분 중복 ${res.dupCount}개 — 4개 모았어! ✨ 스페셜 업그레이드 or 🔁 교환 가능!`)
+        : (sp ? "여분 중복 조각 +1! 4개 모으면 🔁 교환" : "여분 중복 조각 +1! 4개 모으면 ✨ 스페셜 업그레이드 or 🔁 교환");
+      sub = dupHint;
+      banner = dupHint;
     } else {
-      sub = `다음 조각까지 ${PER_CARD - res.progress}개 · 완성 카드에서 여분 중복 조각 +1! 4개 모으면 스페셜 업그레이드 or 교환`;
+      sub = `다음 조각까지 ${PER_CARD - res.progress}개 · 4조각 모으면 포카 1장 완성!`;
       banner = "";
     }
     return `<div class="modal-overlay poca-overlay poca-award-overlay" data-poca-backdrop>
