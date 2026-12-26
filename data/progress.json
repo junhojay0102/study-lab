@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:32:19.706Z",
+  "updated_at": "2026-12-26T02:32:23.596Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7290,
-    "bucket_seconds": 7290,
+    "total_seconds": 7296,
+    "bucket_seconds": 7296,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252337136,
-    "updated_at": 1798252337211,
+    "last_active": 1798252343158,
+    "updated_at": 1798252343205,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 8,
+      "vocab_actions": 10,
       "discarded_seconds": 8,
       "discarded_events": 1,
-      "last_action_at": 1798252337211,
+      "last_action_at": 1798252343205,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2008,11 +2008,29 @@
         "lapses": 0,
         "last": 1798252337208,
         "due": 1798252937208
+      },
+      "d25-09": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252340518,
+        "due": 1798252940518
+      },
+      "d25-10": {
+        "state": 2,
+        "S": 15.4722,
+        "D": 3.28285649513529,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252343203,
+        "due": 1798437599999
       }
     },
     "customSets": [],
     "poca": {
-      "streak": 8
+      "streak": 9
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2022,11 +2040,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 140,
-      "correct": 128
+      "answered": 142,
+      "correct": 129
     },
     "activeSession": {
-      "updatedAt": 1798252337211,
+      "updatedAt": 1798252343205,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2113,9 +2131,9 @@
           "d26-39",
           "d26-40"
         ],
-        "idx": 8,
-        "correct": 1,
-        "wrong": 7,
+        "idx": 10,
+        "correct": 2,
+        "wrong": 8,
         "wrongIds": [
           "d25-01",
           "d25-02",
@@ -2123,9 +2141,10 @@
           "d25-05",
           "d25-06",
           "d25-07",
-          "d25-08"
+          "d25-08",
+          "d25-09"
         ],
-        "total": 8
+        "total": 10
       }
     },
     "updatedAt": 1798252337634
