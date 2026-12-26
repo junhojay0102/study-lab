@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T03:08:36.657Z",
+  "updated_at": "2026-12-26T03:08:40.450Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -971,19 +971,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8109,
-    "bucket_seconds": 8109,
+    "total_seconds": 8112,
+    "bucket_seconds": 8112,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798254514230,
-    "updated_at": 1798254514283,
+    "last_active": 1798254517167,
+    "updated_at": 1798254517248,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 181,
+      "vocab_actions": 182,
       "discarded_seconds": 28,
       "discarded_events": 4,
-      "last_action_at": 1798254514283,
+      "last_action_at": 1798254517248,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2321,12 +2321,12 @@
       },
       "d25-39": {
         "state": 3,
-        "S": 0.16147530394013618,
-        "D": 9.198653481986167,
-        "reps": 2,
-        "lapses": 1,
-        "last": 1798253487446,
-        "due": 1798254087446
+        "S": 0.1,
+        "D": 9.842818841986166,
+        "reps": 3,
+        "lapses": 2,
+        "last": 1798254517245,
+        "due": 1798255117245
       },
       "d26-01": {
         "state": 2,
@@ -2701,11 +2701,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 313,
+      "answered": 314,
       "correct": 161
     },
     "activeSession": {
-      "updatedAt": 1798254514284,
+      "updatedAt": 1798254517248,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2736,9 +2736,9 @@
           "d26-03",
           "d26-04"
         ],
-        "idx": 20,
+        "idx": 21,
         "correct": 6,
-        "wrong": 14,
+        "wrong": 15,
         "wrongIds": [
           "d25-05",
           "d25-04",
@@ -2753,9 +2753,10 @@
           "d25-30",
           "d25-33",
           "d25-35",
-          "d25-36"
+          "d25-36",
+          "d25-39"
         ],
-        "total": 20
+        "total": 21
       }
     },
     "updatedAt": 1798254514617
