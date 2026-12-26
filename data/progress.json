@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:37:51.892Z",
+  "updated_at": "2026-12-26T02:37:55.174Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7496,
-    "bucket_seconds": 7496,
+    "total_seconds": 7501,
+    "bucket_seconds": 7501,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252668972,
-    "updated_at": 1798252669023,
+    "last_active": 1798252674583,
+    "updated_at": 1798252674631,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 50,
+      "vocab_actions": 52,
       "discarded_seconds": 8,
       "discarded_events": 1,
-      "last_action_at": 1798252669023,
+      "last_action_at": 1798252674631,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2386,6 +2386,24 @@
         "lapses": 0,
         "last": 1798252669022,
         "due": 1798253269022
+      },
+      "d26-12": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252672143,
+        "due": 1798253272143
+      },
+      "d26-13": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252674628,
+        "due": 1798253274628
       }
     },
     "customSets": [],
@@ -2400,11 +2418,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 182,
+      "answered": 184,
       "correct": 131
     },
     "activeSession": {
-      "updatedAt": 1798252669023,
+      "updatedAt": 1798252674631,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2491,9 +2509,9 @@
           "d26-39",
           "d26-40"
         ],
-        "idx": 50,
+        "idx": 52,
         "correct": 4,
-        "wrong": 46,
+        "wrong": 48,
         "wrongIds": [
           "d25-01",
           "d25-02",
@@ -2540,9 +2558,11 @@
           "d26-08",
           "d26-09",
           "d26-10",
-          "d26-11"
+          "d26-11",
+          "d26-12",
+          "d26-13"
         ],
-        "total": 50
+        "total": 52
       }
     },
     "updatedAt": 1798252668332
