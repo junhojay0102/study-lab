@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T03:02:10.196Z",
+  "updated_at": "2026-12-26T03:02:14.206Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -951,19 +951,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7914,
-    "bucket_seconds": 7914,
+    "total_seconds": 7920,
+    "bucket_seconds": 7920,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798254126172,
-    "updated_at": 1798254126740,
+    "last_active": 1798254133273,
+    "updated_at": 1798254133343,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 147,
+      "vocab_actions": 149,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798254126740,
+      "last_action_at": 1798254133343,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2067,12 +2067,12 @@
       },
       "d25-13": {
         "state": 2,
-        "S": 1.1829,
-        "D": 6.508547223894037,
-        "reps": 1,
+        "S": 0.9897559816167899,
+        "D": 6.433066060841082,
+        "reps": 2,
         "lapses": 0,
-        "last": 1798252353590,
-        "due": 1798299424283.547
+        "last": 1798254130663,
+        "due": 1798293515649.4714
       },
       "d25-14": {
         "state": 2,
@@ -2238,12 +2238,12 @@
       },
       "d25-32": {
         "state": 2,
-        "S": 1.1829,
-        "D": 6.508547223894037,
-        "reps": 1,
+        "S": 1.232901809658228,
+        "D": 6.433066060841082,
+        "reps": 2,
         "lapses": 0,
-        "last": 1798252497045,
-        "due": 1798299567738.547
+        "last": 1798254133340,
+        "due": 1798303193736.6997
       },
       "d25-33": {
         "state": 3,
@@ -2671,7 +2671,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 9
+      "streak": 10
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2681,11 +2681,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 279,
-      "correct": 149
+      "answered": 281,
+      "correct": 150
     },
     "activeSession": {
-      "updatedAt": 1798254126741,
+      "updatedAt": 1798254133343,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2770,9 +2770,9 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 63,
-        "correct": 16,
-        "wrong": 47,
+        "idx": 65,
+        "correct": 17,
+        "wrong": 48,
         "wrongIds": [
           "d25-06",
           "d25-05",
@@ -2820,9 +2820,10 @@
           "d26-32",
           "d26-33",
           "d26-36",
-          "d26-37"
+          "d26-37",
+          "d25-13"
         ],
-        "total": 63
+        "total": 65
       }
     },
     "updatedAt": 1798254124616
