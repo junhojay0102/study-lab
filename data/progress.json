@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:40:46.790Z",
+  "updated_at": "2026-12-26T02:40:52.636Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7605,
-    "bucket_seconds": 7605,
+    "total_seconds": 7610,
+    "bucket_seconds": 7610,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252843946,
-    "updated_at": 1798252844044,
+    "last_active": 1798252849793,
+    "updated_at": 1798252849872,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 82,
+      "vocab_actions": 83,
       "discarded_seconds": 9,
       "discarded_events": 2,
-      "last_action_at": 1798252844044,
+      "last_action_at": 1798252849872,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1974,13 +1974,13 @@
         "due": 1798274444041
       },
       "d25-05": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798252292488,
-        "due": 1798252892488
+        "state": 3,
+        "S": 0.16108486063807012,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798252849869,
+        "due": 1798253449869
       },
       "d25-06": {
         "state": 1,
@@ -2661,11 +2661,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 214,
+      "answered": 215,
       "correct": 133
     },
     "activeSession": {
-      "updatedAt": 1798252844045,
+      "updatedAt": 1798252849872,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2750,18 +2750,19 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 3,
+        "idx": 4,
         "correct": 0,
-        "wrong": 3,
+        "wrong": 4,
         "wrongIds": [
           "d25-01",
           "d25-02",
-          "d25-04"
+          "d25-04",
+          "d25-05"
         ],
-        "total": 3
+        "total": 4
       }
     },
-    "updatedAt": 1798252844634
+    "updatedAt": 1798252850635
   },
   "listStars": {
     "v": 1,
