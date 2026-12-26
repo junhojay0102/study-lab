@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:34:59.759Z",
+  "updated_at": "2026-12-26T02:35:03.545Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2235,7 +2235,7 @@
       "clozeInput": "mc",
       "caseInsensitive": true,
       "typo": false,
-      "flashShowEx": false
+      "flashShowEx": true
     },
     "stats": {
       "answered": 164,
