@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T03:02:31.601Z",
+  "updated_at": "2026-12-26T03:02:36.584Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -951,19 +951,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7936,
-    "bucket_seconds": 7936,
+    "total_seconds": 7941,
+    "bucket_seconds": 7941,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798254149126,
-    "updated_at": 1798254149219,
+    "last_active": 1798254153639,
+    "updated_at": 1798254153744,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 153,
+      "vocab_actions": 154,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798254149219,
+      "last_action_at": 1798254153744,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2480,13 +2480,13 @@
         "due": 1798275423560
       },
       "d26-20": {
-        "state": 2,
-        "S": 1.1829,
-        "D": 6.508547223894037,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798252725948,
-        "due": 1798299796641.547
+        "state": 3,
+        "S": 0.3965115472879705,
+        "D": 8.513419380841082,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798254153741,
+        "due": 1798254753741
       },
       "d26-21": {
         "state": 3,
@@ -2681,11 +2681,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 285,
+      "answered": 286,
       "correct": 151
     },
     "activeSession": {
-      "updatedAt": 1798254149220,
+      "updatedAt": 1798254153744,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2770,9 +2770,9 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 69,
+        "idx": 70,
         "correct": 18,
-        "wrong": 51,
+        "wrong": 52,
         "wrongIds": [
           "d25-06",
           "d25-05",
@@ -2824,12 +2824,13 @@
           "d25-13",
           "d25-37",
           "d26-02",
-          "d26-15"
+          "d26-15",
+          "d26-20"
         ],
-        "total": 69
+        "total": 70
       }
     },
-    "updatedAt": 1798254149617
+    "updatedAt": 1798254154616
   },
   "listStars": {
     "v": 1,
