@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:50:52.400Z",
+  "updated_at": "2026-12-26T02:50:54.646Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -18,7 +18,7 @@
     },
     "dup": {
       "beomgyu": 3,
-      "taehyun": 1,
+      "taehyun": 2,
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
@@ -30,7 +30,7 @@
     },
     "dupSeq": {
       "beomgyu": 7,
-      "taehyun": 1,
+      "taehyun": 2,
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
@@ -311,10 +311,30 @@
         "card": "s2_soobin",
         "season": "s2",
         "at": 1797857998621
+      },
+      "ENG_STREAK_7": {
+        "member": "taehyun",
+        "card": "taehyun",
+        "season": "s1",
+        "at": 1798253454330
       }
     },
     "completedCount": 6,
     "history": [
+      {
+        "code": "ENG_STREAK_7",
+        "member": "taehyun",
+        "card": "taehyun",
+        "season": "s1",
+        "grade": "N+",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1798253454330
+      },
       {
         "code": "KR211",
         "member": "soobin",
@@ -931,19 +951,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7746,
-    "bucket_seconds": 7746,
+    "total_seconds": 7750,
+    "bucket_seconds": 7750,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798253450232,
-    "updated_at": 1798253450307,
+    "last_active": 1798253454282,
+    "updated_at": 1798253454335,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 112,
+      "vocab_actions": 113,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798253450307,
+      "last_action_at": 1798253454335,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2235,13 +2255,13 @@
         "due": 1798254050304
       },
       "d25-34": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
+        "state": 2,
+        "S": 0.4359961385640867,
+        "D": 7.118300161986166,
+        "reps": 2,
         "lapses": 0,
-        "last": 1798252512768,
-        "due": 1798253112768
+        "last": 1798253454328,
+        "due": 1798296654328
       },
       "d25-35": {
         "state": 1,
@@ -2651,7 +2671,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 19
+      "streak": 0
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2661,11 +2681,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 244,
-      "correct": 139
+      "answered": 245,
+      "correct": 140
     },
     "activeSession": {
-      "updatedAt": 1798253450308,
+      "updatedAt": 1798253454335,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2750,8 +2770,8 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 28,
-        "correct": 6,
+        "idx": 29,
+        "correct": 7,
         "wrong": 22,
         "wrongIds": [
           "d25-06",
@@ -2777,10 +2797,10 @@
           "d25-31",
           "d25-33"
         ],
-        "total": 28
+        "total": 29
       }
     },
-    "updatedAt": 1798253450319
+    "updatedAt": 1798253450616
   },
   "listStars": {
     "v": 1,
