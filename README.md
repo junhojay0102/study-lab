@@ -420,4 +420,4 @@ CHROME_PATH=... QA_OUT=downloads/study-lab-qa python3 qa/qa_study_360.py
 - 증상: `poca.js` `awardHTML()` 의 미완성 분기가 `다음 조각까지 N개 · 완성 카드에서 여분 중복 조각 +1! 4개 모으면 스페셜 업그레이드 or 교환` 으로 여분 중복 안내를 붙여, `3/4`(미완성) 새 조각 팝업인데 `완성 카드에서 여분 중복 조각 +1!` 문구가 함께 떴다(함보카 `vocab.js` 와 같은 문구).
 - 수정: 미완성 → `다음 조각까지 N개 · 4조각 모으면 포카 1장 완성!` · 완성 → `완성 카드로 도감 등록! 이 카드 조각이 더 나오면 여분 중복 +1 · 4개 모으면 스페셜 업그레이드 or 교환`(완성 시 dup 은 지급되지 않음) · 여분 중복 → dupHint(1~3개 / 4개 이상 / 이미 스페셜인 카드 구분) 하나로 통일해 sub·banner 에 사용.
 - `style.css` 의 2×2 타일(`.poca-art`, 7/11 = 0.636 · 50% 절대 배치)은 이상 없어 무수정.
-- 캐시 버스터 `index.html` `poca.js?v=20261226-pocafix`. 검증: `work/pocafix-qa/qa.py` (`Poca.showAward` 5케이스 — 1/4·3/4·4/4 완성·여분 중복 +1/4개) PASS.
+- 캐시 버스터 `index.html` `poca.js?v=20261226-pocafix`. 검증: `work/pocafix-qa/qa.py` (`Poca.showAward` 5케이스 — 1/4·3/4·4/4 완성·여분 중복 +1/4개) 로컬·라이브 PASS.
