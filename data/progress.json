@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:30:32.892Z",
+  "updated_at": "2026-12-26T02:30:46.392Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1210,7 +1210,7 @@
   "vocab": {
     "v": 1,
     "resetAt": 0,
-    "examDate": "2026-12-21",
+    "examDate": "2026-12-28",
     "examTime": "15:00",
     "selected": [
       "day23",
@@ -1957,7 +1957,7 @@
       "updatedAt": 1797810085678,
       "data": null
     },
-    "updatedAt": 1797810084119
+    "updatedAt": 1798252243634
   },
   "listStars": {
     "v": 1,
