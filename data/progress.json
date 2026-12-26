@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:33:43.364Z",
+  "updated_at": "2026-12-26T02:33:48.690Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7323,
-    "bucket_seconds": 7323,
+    "total_seconds": 7331,
+    "bucket_seconds": 7331,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252418451,
-    "updated_at": 1798252418503,
+    "last_active": 1798252426042,
+    "updated_at": 1798252426082,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 19,
+      "vocab_actions": 20,
       "discarded_seconds": 8,
       "discarded_events": 1,
-      "last_action_at": 1798252418503,
+      "last_action_at": 1798252426082,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2107,11 +2107,20 @@
         "lapses": 0,
         "last": 1798252418501,
         "due": 1798253018501
+      },
+      "d25-20": {
+        "state": 2,
+        "S": 3.1262,
+        "D": 5.314577829570867,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252426080,
+        "due": 1798376825777.4954
       }
     },
     "customSets": [],
     "poca": {
-      "streak": 9
+      "streak": 10
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2121,11 +2130,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 151,
-      "correct": 129
+      "answered": 152,
+      "correct": 130
     },
     "activeSession": {
-      "updatedAt": 1798252418503,
+      "updatedAt": 1798252426082,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2212,8 +2221,8 @@
           "d26-39",
           "d26-40"
         ],
-        "idx": 19,
-        "correct": 2,
+        "idx": 20,
+        "correct": 3,
         "wrong": 17,
         "wrongIds": [
           "d25-01",
@@ -2234,10 +2243,10 @@
           "d25-18",
           "d25-19"
         ],
-        "total": 19
+        "total": 20
       }
     },
-    "updatedAt": 1798252421334
+    "updatedAt": 1798252426634
   },
   "listStars": {
     "v": 1,
