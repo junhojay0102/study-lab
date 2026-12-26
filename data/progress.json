@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:30:46.392Z",
+  "updated_at": "2026-12-26T02:30:53.687Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1213,8 +1213,8 @@
     "examDate": "2026-12-28",
     "examTime": "15:00",
     "selected": [
-      "day23",
-      "day24"
+      "day25",
+      "day26"
     ],
     "cards": {
       "d23-01": {
@@ -1957,7 +1957,7 @@
       "updatedAt": 1797810085678,
       "data": null
     },
-    "updatedAt": 1798252243634
+    "updatedAt": 1798252251634
   },
   "listStars": {
     "v": 1,
