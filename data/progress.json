@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:45:44.927Z",
+  "updated_at": "2026-12-26T02:47:49.713Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -935,15 +935,15 @@
     "bucket_seconds": 7727,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798253135247,
-    "updated_at": 1798253142128,
+    "last_active": 1798253266896,
+    "updated_at": 1798253266966,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 108,
+      "vocab_actions": 109,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798253135308,
+      "last_action_at": 1798253266965,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2190,13 +2190,13 @@
         "due": 1798274735304
       },
       "d25-29": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798252480687,
-        "due": 1798253080687
+        "state": 3,
+        "S": 0.1613622664009895,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798253266963,
+        "due": 1798253866963
       },
       "d25-30": {
         "state": 1,
@@ -2661,11 +2661,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 240,
+      "answered": 241,
       "correct": 139
     },
     "activeSession": {
-      "updatedAt": 1798253135309,
+      "updatedAt": 1798253266966,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2750,9 +2750,9 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 24,
+        "idx": 25,
         "correct": 6,
-        "wrong": 18,
+        "wrong": 19,
         "wrongIds": [
           "d25-06",
           "d25-05",
@@ -2771,12 +2771,13 @@
           "d25-25",
           "d25-26",
           "d25-27",
-          "d25-28"
+          "d25-28",
+          "d25-29"
         ],
-        "total": 24
+        "total": 25
       }
     },
-    "updatedAt": 1798253135617
+    "updatedAt": 1798253267617
   },
   "listStars": {
     "v": 1,
