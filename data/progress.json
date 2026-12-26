@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T03:08:03.685Z",
+  "updated_at": "2026-12-26T03:08:08.707Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -971,19 +971,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8076,
-    "bucket_seconds": 8076,
+    "total_seconds": 8080,
+    "bucket_seconds": 8080,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798254481023,
-    "updated_at": 1798254481085,
+    "last_active": 1798254485617,
+    "updated_at": 1798254485670,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 177,
+      "vocab_actions": 178,
       "discarded_seconds": 28,
       "discarded_events": 4,
-      "last_action_at": 1798254481085,
+      "last_action_at": 1798254485670,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2248,13 +2248,13 @@
         "due": 1798255081082
       },
       "d25-31": {
-        "state": 3,
-        "S": 0.16145672314938353,
-        "D": 9.198653481986167,
-        "reps": 2,
+        "state": 2,
+        "S": 0.1812360076743343,
+        "D": 9.060223832493856,
+        "reps": 3,
         "lapses": 1,
-        "last": 1798253356673,
-        "due": 1798253956673
+        "last": 1798254485665,
+        "due": 1798297685665
       },
       "d25-32": {
         "state": 2,
@@ -2691,7 +2691,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 0
+      "streak": 1
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2701,11 +2701,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 309,
-      "correct": 160
+      "answered": 310,
+      "correct": 161
     },
     "activeSession": {
-      "updatedAt": 1798254481086,
+      "updatedAt": 1798254485670,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2736,8 +2736,8 @@
           "d26-03",
           "d26-04"
         ],
-        "idx": 16,
-        "correct": 5,
+        "idx": 17,
+        "correct": 6,
         "wrong": 11,
         "wrongIds": [
           "d25-05",
@@ -2752,10 +2752,10 @@
           "d25-29",
           "d25-30"
         ],
-        "total": 16
+        "total": 17
       }
     },
-    "updatedAt": 1798254481617
+    "updatedAt": 1798254486617
   },
   "listStars": {
     "v": 1,
