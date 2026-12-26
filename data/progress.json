@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:39:32.658Z",
+  "updated_at": "2026-12-26T02:39:36.646Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7559,
-    "bucket_seconds": 7559,
+    "total_seconds": 7561,
+    "bucket_seconds": 7561,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252772377,
-    "updated_at": 1798252772444,
+    "last_active": 1798252774303,
+    "updated_at": 1798252774364,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 67,
+      "vocab_actions": 68,
       "discarded_seconds": 8,
       "discarded_events": 1,
-      "last_action_at": 1798252772444,
+      "last_action_at": 1798252774364,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2539,6 +2539,15 @@
         "lapses": 0,
         "last": 1798252772442,
         "due": 1798253372442
+      },
+      "d26-29": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798252774362,
+        "due": 1798253374362
       }
     },
     "customSets": [],
@@ -2553,11 +2562,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 199,
+      "answered": 200,
       "correct": 132
     },
     "activeSession": {
-      "updatedAt": 1798252772445,
+      "updatedAt": 1798252774365,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2644,9 +2653,9 @@
           "d26-39",
           "d26-40"
         ],
-        "idx": 67,
+        "idx": 68,
         "correct": 5,
-        "wrong": 62,
+        "wrong": 63,
         "wrongIds": [
           "d25-01",
           "d25-02",
@@ -2709,12 +2718,13 @@
           "d26-25",
           "d26-26",
           "d26-27",
-          "d26-28"
+          "d26-28",
+          "d26-29"
         ],
-        "total": 67
+        "total": 68
       }
     },
-    "updatedAt": 1798252770635
+    "updatedAt": 1798252774635
   },
   "listStars": {
     "v": 1,
