@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:41:56.637Z",
+  "updated_at": "2026-12-26T02:42:00.322Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -931,19 +931,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7643,
-    "bucket_seconds": 7643,
+    "total_seconds": 7645,
+    "bucket_seconds": 7645,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798252914181,
-    "updated_at": 1798252914258,
+    "last_active": 1798252916024,
+    "updated_at": 1798252916900,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 88,
+      "vocab_actions": 89,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798252914258,
+      "last_action_at": 1798252916900,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1939,12 +1939,12 @@
       },
       "d25-01": {
         "state": 2,
-        "S": 0.33948371160575497,
-        "D": 7.118300161986166,
-        "reps": 2,
+        "S": 0.44564144535169675,
+        "D": 5.988374120181856,
+        "reps": 3,
         "lapses": 0,
-        "last": 1798252835437,
-        "due": 1798274435437
+        "last": 1798252916897,
+        "due": 1798309076897
       },
       "d25-02": {
         "state": 2,
@@ -2651,7 +2651,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 14
+      "streak": 15
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2661,11 +2661,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 220,
-      "correct": 134
+      "answered": 221,
+      "correct": 135
     },
     "activeSession": {
-      "updatedAt": 1798252914258,
+      "updatedAt": 1798252916900,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2750,15 +2750,15 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 4,
-        "correct": 1,
+        "idx": 5,
+        "correct": 2,
         "wrong": 3,
         "wrongIds": [
           "d25-06",
           "d25-05",
           "d25-04"
         ],
-        "total": 4
+        "total": 5
       }
     },
     "updatedAt": 1798252914616
