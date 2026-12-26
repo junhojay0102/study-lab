@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T03:01:08.894Z",
+  "updated_at": "2026-12-26T03:02:01.718Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -951,19 +951,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 7852,
-    "bucket_seconds": 7852,
+    "total_seconds": 7906,
+    "bucket_seconds": 7906,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798254064765,
-    "updated_at": 1798254064832,
+    "last_active": 1798254119193,
+    "updated_at": 1798254119258,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
-      "vocab_actions": 142,
+      "vocab_actions": 144,
       "discarded_seconds": 28,
       "discarded_events": 3,
-      "last_action_at": 1798254064832,
+      "last_action_at": 1798254119258,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2597,22 +2597,22 @@
         "due": 1798254664830
       },
       "d26-33": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798252783792,
-        "due": 1798253383792
+        "state": 3,
+        "S": 0.16202557505363352,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798254117901,
+        "due": 1798254717901
       },
       "d26-34": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
+        "state": 2,
+        "S": 0.44793434601443105,
+        "D": 7.118300161986166,
+        "reps": 2,
         "lapses": 0,
-        "last": 1798252785615,
-        "due": 1798253385615
+        "last": 1798254119251,
+        "due": 1798297319251
       },
       "d26-35": {
         "state": 2,
@@ -2671,7 +2671,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 7
+      "streak": 8
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2681,11 +2681,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 274,
-      "correct": 147
+      "answered": 276,
+      "correct": 148
     },
     "activeSession": {
-      "updatedAt": 1798254064833,
+      "updatedAt": 1798254119258,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -2770,9 +2770,9 @@
           "d26-14",
           "d26-35"
         ],
-        "idx": 58,
-        "correct": 14,
-        "wrong": 44,
+        "idx": 60,
+        "correct": 15,
+        "wrong": 45,
         "wrongIds": [
           "d25-06",
           "d25-05",
@@ -2817,12 +2817,13 @@
           "d26-29",
           "d26-30",
           "d26-31",
-          "d26-32"
+          "d26-32",
+          "d26-33"
         ],
-        "total": 58
+        "total": 60
       }
     },
-    "updatedAt": 1798253981617
+    "updatedAt": 1798254119617
   },
   "listStars": {
     "v": 1,
