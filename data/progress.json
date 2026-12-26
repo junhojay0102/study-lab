@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-26T02:59:47.898Z",
+  "updated_at": "2026-12-26T03:00:01.969Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -956,7 +956,7 @@
     "reset_seq": 0,
     "spent_seq": 0,
     "last_active": 1798253983340,
-    "updated_at": 1798253985147,
+    "updated_at": 1798253998953,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
