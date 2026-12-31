@@ -11,7 +11,7 @@
 
 | 항목 | 내용 |
 |---|---|
-| 파일 이름 | `학습지원.apk` |
+| 파일 이름 | `학습지원.apk` (다운로드 링크에서 받으면 `studysupport-v1.5.7.apk` 로 저장됨 — 같은 파일) |
 | 앱 버전 | **v1.5.7** (`versionCode 20`) |
 | 패키지 이름 | `com.junhojay0102.studysupport` |
 | 파일 크기 | 2,482,671 bytes (약 2.37 MB) |
@@ -19,7 +19,7 @@
 | 요구 사항 | Android 8.0(API 26) 이상 |
 | 서명 | 기존 버전과 같은 키로 서명 → 이전 버전이 설치돼 있으면 덮어쓰기(업데이트) 설치 가능 |
 
-**다운로드:** [학습지원.apk (v1.5.7)](https://github.com/junhojay0102/study-lab/releases/download/studysupport-v1.5.7/%ED%95%99%EC%8A%B5%EC%A7%80%EC%9B%90.apk)
+**다운로드:** [studysupport-v1.5.7.apk (학습지원 v1.5.7)](https://github.com/junhojay0102/study-lab/releases/download/studysupport-v1.5.7/studysupport-v1.5.7.apk) — 받은 뒤 원하면 이름을 `학습지원.apk` 로 바꿔도 됩니다.
 
 릴리스 페이지: https://github.com/junhojay0102/study-lab/releases/tag/studysupport-v1.5.7
 
@@ -27,8 +27,8 @@
 
 **다운로드한 파일이 같은지 확인하려면** (선택):
 
-- Windows PowerShell: `Get-FileHash .\학습지원.apk -Algorithm SHA256`
-- macOS / Linux: `shasum -a 256 학습지원.apk`
+- Windows PowerShell: `Get-FileHash .\studysupport-v1.5.7.apk -Algorithm SHA256`
+- macOS / Linux: `shasum -a 256 studysupport-v1.5.7.apk`
 
 결과가 위 SHA256 값과 같으면 정상 파일입니다.
 
@@ -37,7 +37,7 @@
 ## 2. 설치 방법 1 — 기본 (브라우저에서 다운로드 후 설치)
 
 1. 폰브라우저에서 위 **다운로드** 링크를 엽니다. (또는 PC에서 받아 폰으로 옮깁니다.)
-2. 내려받은 `학습지원.apk` 를 알림창이나 파일 앱에서 눌러 설치를 시작합니다.
+2. 내려받은 `studysupport-v1.5.7.apk` (= `학습지원.apk`)를 알림창이나 파일 앱에서 눌러 설치를 시작합니다.
 3. "출처를 알 수 없는 앱 설치" 안내가 나오면, 파일을 연 앱(브라우저 또는 파일 관리자)에 대해 **이 출처 허용**을 켜고 돌아옵니다.
 4. Play Protect(보안 검사) 안내가 나오면 설치를 계속합니다.
 5. **설치** (이전 버전이 있으면 **업데이트**)를 누릅니다. 기존 데이터는 유지됩니다.
@@ -55,7 +55,7 @@
 - Windows / macOS PC, USB 데이터 케이블, 폰
 - PC에 **Android SDK Platform Tools(adb)** 설치: https://developer.android.com/tools/releases/platform-tools
   (압축을 풀고, 그 폴더에서 아래 명령을 실행하거나 `adb` 가 PATH에 잡히게 합니다.)
-- PC에 `학습지원.apk` 를 내려받아 둔 폴더
+- PC에 내려받은 `studysupport-v1.5.7.apk` (= `학습지원.apk`)가 있는 폴더
 
 ### 절차
 1. **폰에서 USB 디버깅 켜기**
@@ -63,11 +63,11 @@
    - 설정 → 개발자 옵션 → **USB 디버깅** 켜기.
 2. USB 케이블로 폰을 PC에 연결합니다. (케이블 연결 후 폰 상단 알림에서 USB 사용 용도를 "파일 전송"으로 바꿔도 됩니다.)
 3. 폰 화면에 **"USB 디버깅을 허용하시겠습니까?"** 창이 뜨면 **허용** 을 누릅니다. (안 뜨면 케이블을 다시 꽂거나 USB 디버깅을 껐다 켭니다.)
-4. PC 터미널(PowerShell / 명령 프롬프트 / 터미널)에서 `학습지원.apk` 가 있는 폴더로 이동한 뒤:
+4. PC 터미널(PowerShell / 명령 프롬프트 / 터미널)에서 APK 파일이 있는 폴더로 이동한 뒤 (파일 이름을 `학습지원.apk` 로 바꿨다면 아래 명령의 파일 이름도 `학습지원.apk` 로):
 
    ```bash
    adb devices
-   adb install -r 학습지원.apk
+   adb install -r studysupport-v1.5.7.apk
    ```
 
    - `adb devices` 목록에 폰이 보여야 합니다(예: `R3CT…	device`). `unauthorized` 로 보이면 3번의 허용 창을 확인하세요.
