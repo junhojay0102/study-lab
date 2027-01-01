@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:50:49.674Z",
+  "updated_at": "2027-01-01T01:50:53.774Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1695,19 +1695,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9090,
-    "bucket_seconds": 9090,
+    "total_seconds": 9094,
+    "bucket_seconds": 9094,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798768246675,
-    "updated_at": 1798768246771,
+    "last_active": 1798768250865,
+    "updated_at": 1798768250944,
     "proof": {
-      "sci_actions": 67,
+      "sci_actions": 68,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 409,
       "discarded_events": 27,
-      "last_action_at": 1798768246771,
+      "last_action_at": 1798768250944,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1754,7 +1754,8 @@
         "SC105": true,
         "SC110": true,
         "SC113": true,
-        "SC114": true
+        "SC114": true,
+        "SC126": true
       },
       "answerAt": {
         "SC101": 1798766990616,
@@ -1804,6 +1805,7 @@
         "SC110": 1798767374950,
         "SC113": 1798767549367,
         "SC114": 1798767725320,
+        "SC126": 1798768250944,
         "SC103": 1798767025079,
         "SC106": 1798767152024,
         "SC107": 1798767315997,
