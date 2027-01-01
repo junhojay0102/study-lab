@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T09:47:37.160Z",
+  "updated_at": "2027-01-01T09:47:43.405Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1875,19 +1875,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9273,
-    "bucket_seconds": 112,
+    "total_seconds": 9277,
+    "bucket_seconds": 116,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798796856286,
-    "updated_at": 1798796856354,
+    "last_active": 1798796859927,
+    "updated_at": 1798796859994,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 18,
-      "vocab_actions": 195,
+      "vocab_actions": 196,
       "discarded_seconds": 532,
       "discarded_events": 32,
-      "last_action_at": 1798796856354,
+      "last_action_at": 1798796859994,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -3866,6 +3866,15 @@
         "lapses": 0,
         "last": 1798796856348,
         "due": 1798797456348
+      },
+      "d27-14": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798796859987,
+        "due": 1798797459987
       }
     },
     "customSets": [],
@@ -3880,11 +3889,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 327,
+      "answered": 328,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798796856354,
+      "updatedAt": 1798796859994,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -3932,9 +3941,9 @@
           "d27-39",
           "d27-40"
         ],
-        "idx": 13,
+        "idx": 14,
         "correct": 4,
-        "wrong": 9,
+        "wrong": 10,
         "wrongIds": [
           "d27-03",
           "d27-04",
@@ -3944,12 +3953,13 @@
           "d27-10",
           "d27-11",
           "d27-12",
-          "d27-13"
+          "d27-13",
+          "d27-14"
         ],
-        "total": 13
+        "total": 14
       }
     },
-    "updatedAt": 1798796850939
+    "updatedAt": 1798796860939
   },
   "listStars": {
     "v": 1,
