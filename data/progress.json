@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T03:14:43.085Z",
+  "updated_at": "2027-01-01T03:15:10.522Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1799,8 +1799,8 @@
     "bucket_seconds": 0,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798773282062,
-    "updated_at": 1798773282776,
+    "last_active": 1798773293877,
+    "updated_at": 1798773294862,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 12,
@@ -2223,8 +2223,8 @@
     "examDate": "2027-01-04",
     "examTime": "15:00",
     "selected": [
-      "day25",
-      "day26"
+      "day27",
+      "day28"
     ],
     "cards": {
       "d23-01": {
@@ -3678,7 +3678,7 @@
       "updatedAt": 1798773282129,
       "data": null
     },
-    "updatedAt": 1798773280859
+    "updatedAt": 1798773308367
   },
   "listStars": {
     "v": 1,
