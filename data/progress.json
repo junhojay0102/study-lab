@@ -1,13 +1,13 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:20:33.087Z",
+  "updated_at": "2027-01-01T01:21:19.183Z",
   "poca": {
     "v": 2,
     "rev": 1,
     "pieces": {
       "beomgyu": 4,
       "taehyun": 4,
-      "soobin": 3,
+      "soobin": 4,
       "yeonjun": 0,
       "hueningkai": 4,
       "s2_beomgyu": 4,
@@ -323,10 +323,30 @@
         "card": "soobin",
         "season": "s1",
         "at": 1798254391186
+      },
+      "KR213": {
+        "member": "soobin",
+        "card": "soobin",
+        "season": "s1",
+        "at": 1798766476642
       }
     },
-    "completedCount": 6,
+    "completedCount": 7,
     "history": [
+      {
+        "code": "KR213",
+        "member": "soobin",
+        "card": "soobin",
+        "season": "s1",
+        "grade": "R",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1798766476642
+      },
       {
         "code": "ENG_STREAK_8",
         "member": "soobin",
@@ -971,19 +991,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8127,
-    "bucket_seconds": 8127,
+    "total_seconds": 8173,
+    "bucket_seconds": 8173,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798766430287,
-    "updated_at": 1798766431048,
+    "last_active": 1798766476033,
+    "updated_at": 1798766476640,
     "proof": {
       "sci_actions": 7,
-      "kor_actions": 2,
+      "kor_actions": 3,
       "vocab_actions": 182,
       "discarded_seconds": 71,
       "discarded_events": 7,
-      "last_action_at": 1798766431048,
+      "last_action_at": 1798766476640,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1019,7 +1039,8 @@
         "KR203": 2,
         "KR209": 3,
         "KR210": 2,
-        "KR211": 2
+        "KR211": 2,
+        "KR213": 2
       },
       "hints": {
         "KR116": true,
@@ -1234,7 +1255,9 @@
           0
         ]
       },
-      "choiceAt": {},
+      "choiceAt": {
+        "KR213": 1798766476640
+      },
       "hintAt": {},
       "explainAt": {},
       "essayAt": {},
@@ -1246,7 +1269,7 @@
     },
     "updated_at": {
       "science": 0,
-      "korean": 1798766431087
+      "korean": 1798766477045
     }
   },
   "vocab": {
