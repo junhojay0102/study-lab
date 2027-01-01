@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:29:53.062Z",
+  "updated_at": "2027-01-01T01:29:57.780Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -23,7 +23,7 @@
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 0,
-      "s2_taehyun": 0,
+      "s2_taehyun": 1,
       "s2_soobin": 0,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
@@ -35,7 +35,7 @@
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 7,
-      "s2_taehyun": 5,
+      "s2_taehyun": 6,
       "s2_soobin": 0,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
@@ -353,10 +353,30 @@
         "card": "yeonjun",
         "season": "s1",
         "at": 1798766990619
+      },
+      "SC102": {
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "at": 1798766995108
       }
     },
     "completedCount": 8,
     "history": [
+      {
+        "code": "SC102",
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "grade": "N+",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1798766995108
+      },
       {
         "code": "SC101",
         "member": "yeonjun",
@@ -1131,19 +1151,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8304,
-    "bucket_seconds": 8304,
+    "total_seconds": 8308,
+    "bucket_seconds": 8308,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798766990571,
-    "updated_at": 1798766990618,
+    "last_active": 1798766995030,
+    "updated_at": 1798766995107,
     "proof": {
-      "sci_actions": 8,
+      "sci_actions": 9,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 291,
       "discarded_events": 13,
-      "last_action_at": 1798766990618,
+      "last_action_at": 1798766995107,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1151,12 +1171,14 @@
   "study_lab": {
     "science": {
       "answers": {
-        "SC101": 3
+        "SC101": 3,
+        "SC102": 3
       },
       "hints": {},
       "explains": {},
       "answerAt": {
-        "SC101": 1798766990616
+        "SC101": 1798766990616,
+        "SC102": 1798766995106
       },
       "hintAt": {},
       "explainAt": {}
@@ -1447,7 +1469,7 @@
       }
     },
     "updated_at": {
-      "science": 1798766990706,
+      "science": 1798766995705,
       "korean": 1798766589046
     }
   },
