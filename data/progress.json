@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T09:47:23.515Z",
+  "updated_at": "2027-01-01T09:47:28.360Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1875,19 +1875,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9259,
-    "bucket_seconds": 98,
+    "total_seconds": 9265,
+    "bucket_seconds": 104,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798796842681,
-    "updated_at": 1798796842758,
+    "last_active": 1798796847880,
+    "updated_at": 1798796847971,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 18,
-      "vocab_actions": 190,
+      "vocab_actions": 192,
       "discarded_seconds": 532,
       "discarded_events": 32,
-      "last_action_at": 1798796842758,
+      "last_action_at": 1798796847971,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -3821,11 +3821,29 @@
         "lapses": 0,
         "last": 1798796842755,
         "due": 1798921242452.4954
+      },
+      "d27-09": {
+        "state": 2,
+        "S": 3.1262,
+        "D": 5.314577829570867,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798796845179,
+        "due": 1798921244876.4954
+      },
+      "d27-10": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798796847966,
+        "due": 1798797447966
       }
     },
     "customSets": [],
     "poca": {
-      "streak": 3
+      "streak": 4
     },
     "pref": {
       "quizDir": "en2ko",
@@ -3835,11 +3853,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 322,
-      "correct": 164
+      "answered": 324,
+      "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798796842758,
+      "updatedAt": 1798796847972,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -3887,20 +3905,21 @@
           "d27-39",
           "d27-40"
         ],
-        "idx": 8,
-        "correct": 3,
-        "wrong": 5,
+        "idx": 10,
+        "correct": 4,
+        "wrong": 6,
         "wrongIds": [
           "d27-03",
           "d27-04",
           "d27-05",
           "d27-06",
-          "d27-07"
+          "d27-07",
+          "d27-10"
         ],
-        "total": 8
+        "total": 10
       }
     },
-    "updatedAt": 1798796832939
+    "updatedAt": 1798796845939
   },
   "listStars": {
     "v": 1,
