@@ -1,7 +1,7 @@
 /*! geom-omr.js — 📐 도형 개념·문항 도형 60 ↔ 📝 1권 도형 OMR 체크판 양방향 연동 코어
  *  - 문항 코드(G-01~G-60) ↔ 개념 카드 id(c101~c308) 매핑
  *  - 1·2·3회독 오답 LWW 문서 정규화 · 병합 · 투영(marks 배열) · 약점 개념 집계 · 딥링크 파싱
- *  - 데이터 단일 진실 원천: junhojay0102/omr main `data/marks.json` workbooks.wb1.{marks, markLww}
+ *  - 데이터 단일 진실 원천: junhojay0102/omr `gh-pages`(Pages 배포·데이터 브랜치) `data/marks.json` workbooks.wb1.{marks, markLww}
  *      · markLww = { "G-04": { "1": { v: 0|1, t: ms } } }  (회독별 타임스탬프 LWW · 해제는 tombstone v:0)
  *      · marks   = markLww 를 회독 켬(v:1)만 남긴 투영 { "G-04": ["1"] }  (기존 OMR 스키마 그대로 호환)
  *      · markLww 가 없는 옛 데이터(marks 만 있는 2026-12-18 marks.json)는 { v:1, t:0 } 로 시드 → 유실 없음

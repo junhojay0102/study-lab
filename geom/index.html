@@ -237,6 +237,8 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
   var OMR_PAT_KEY = 'omr.v1.pat';
   var OMR_MARKS_URL = '/omr/data/marks.json';
   var OMR_API_URL = 'https://api.github.com/repos/junhojay0102/omr/contents/data/marks.json';
+  /* OMR Pages가 서빙하는 데이터 브랜치 (omr/index.html의 DATA_BRANCH와 동일) */
+  var OMR_BRANCH = 'gh-pages';
   var REQ_TIMEOUT_MS = 15000;
 
   var cards = Array.prototype.slice.call(document.querySelectorAll('#cards .card'));
@@ -366,7 +368,7 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
     omr.timer = setTimeout(function(){ omr.timer = null; pushOmr(); }, delay == null ? 600 : delay);
   }
   async function apiGetOmr(token){
-    var res = await fetchTimeout(OMR_API_URL + '?t=' + Date.now(), { method: 'GET', headers: authHeaders(token), cache: 'no-store' });
+    var res = await fetchTimeout(OMR_API_URL + '?ref=' + OMR_BRANCH + '&t=' + Date.now(), { method: 'GET', headers: authHeaders(token), cache: 'no-store' });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error('HTTP ' + res.status);
     var json = await res.json();
@@ -377,7 +379,8 @@ footer{font-size:11px;color:var(--muted);margin-top:20px;text-align:center;line-
   async function apiPutOmr(token, doc, sha){
     var body = {
       message: 'OMR 체크 업데이트 (1회독 ' + countRound(doc, '1') + ' · 2회독 ' + countRound(doc, '2') + ' · 3회독 ' + countRound(doc, '3') + ') · study-lab 도형 연동',
-      content: b64encode(JSON.stringify(doc, null, 2) + '\n')
+      content: b64encode(JSON.stringify(doc, null, 2) + '\n'),
+      branch: OMR_BRANCH
     };
     if (sha) body.sha = sha;
     var res = await fetchTimeout(OMR_API_URL, {
