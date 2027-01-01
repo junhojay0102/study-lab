@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:45:56.370Z",
+  "updated_at": "2027-01-01T01:46:04.325Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1431,19 +1431,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8798,
-    "bucket_seconds": 8798,
+    "total_seconds": 8805,
+    "bucket_seconds": 8805,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798767953205,
-    "updated_at": 1798767954004,
+    "last_active": 1798767961911,
+    "updated_at": 1798767961980,
     "proof": {
-      "sci_actions": 44,
+      "sci_actions": 45,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 409,
       "discarded_events": 27,
-      "last_action_at": 1798767953985,
+      "last_action_at": 1798767961979,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1466,7 +1466,8 @@
         "SC113": 2,
         "SC114": 3,
         "SC115": 1,
-        "SC116": 2
+        "SC116": 2,
+        "SC117": 1
       },
       "hints": {
         "SC111": true,
@@ -1496,7 +1497,8 @@
         "SC113": 1798767554309,
         "SC114": 1798767721933,
         "SC115": 1798767742885,
-        "SC116": 1798767953984
+        "SC116": 1798767953984,
+        "SC117": 1798767961979
       },
       "hintAt": {
         "SC111": 1798767518880,
@@ -1805,7 +1807,7 @@
       }
     },
     "updated_at": {
-      "science": 1798767722328,
+      "science": 1798767962323,
       "korean": 1798766589046
     }
   },
