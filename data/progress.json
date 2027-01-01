@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:26:40.943Z",
+  "updated_at": "2027-01-01T01:27:49.736Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1115,14 +1115,14 @@
     "bucket_seconds": 8301,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798766751954,
-    "updated_at": 1798766757655,
+    "last_active": 1798766813358,
+    "updated_at": 1798766813536,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 12,
       "vocab_actions": 182,
-      "discarded_seconds": 202,
-      "discarded_events": 9,
+      "discarded_seconds": 217,
+      "discarded_events": 11,
       "last_action_at": 1798766604391,
       "idle_cap_s": 90,
       "version": 2
@@ -3015,36 +3015,36 @@
   },
   "reward": {
     "v": 1,
-    "seq": 23,
+    "seq": 30,
     "receipt": {
       "payload": {
         "alg": "RS256",
         "bonus_pieces_total": 8,
-        "bucket_study_seconds": 7232,
-        "completed_cards": 6,
+        "bucket_study_seconds": 8301,
+        "completed_cards": 8,
         "enabled": true,
-        "event_at": "2026-12-24T18:34:23+09:00",
-        "event_id": "ev_my1d7kbj_6ddab8a2fe13fc04fa27",
+        "event_at": "2027-01-01T10:26:53+09:00",
+        "event_id": "ev_mycbbg5l_16b4fa2cc69ab38948db",
         "hyp_claims_count": 8,
         "iss": "study-gate-oracle",
-        "issued_at": "2026-12-24T18:34:23+09:00",
+        "issued_at": "2027-01-01T10:26:53+09:00",
         "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
         "kind": "study",
-        "prev_hash": "e1a8ac7a7eae9e7693e5d6572a77b747f57252660ed09668588717b6d77e357c",
-        "receipt_id": "rcpt_3b50a6f652b83222",
+        "prev_hash": "274b2bebb7b9943c4a9cc2359289d51abdb1defead4272b4b960be07d6492ed8",
+        "receipt_id": "rcpt_80b53d74fa3ca4b1",
         "redemption_seq": 0,
-        "seq": 23,
+        "seq": 30,
         "tickets_balance": 1,
         "tickets_earned": 1,
         "tickets_spent": 0,
-        "total_study_seconds": 7232,
+        "total_study_seconds": 8301,
         "typ": "reward-receipt",
         "v": 1
       },
-      "signature": "CkLDmYEcHNyMUbbByKZXnGW+9cn/N/zsHs9ebI595XbyTwYpCccp1FXAMXuW0WtDrQosjDeGIwzV5WzRvYVIYiJtdTqjvlMxip4jX1N1PmZZFdQuRHk/+DQDYXfiMydoeAYl/nO5cSu+Ek/rvmk0q6BV7ougz0mUbGRwnaz1BPVRodgIpBmNMlomeyk6rzA3JWyZBHXZ4/gvR+8iFSeIBevqOzQGY3/yGEvHv9L1kycLaLbnyhyHQPBCNZgP9pC9ghiyFrHalFFPTFnuFjlw2ywx9tyISKGSmPCQf3KwOWaaNOn6NnrQTpD/TyV9ulkHx2BWLJR5sN1iP5fp+s8xjQ=="
+      "signature": "gXGgOIzOA4zowcOzvjthQ6WMD+hVWPXMFfON5mffhqFb+p7JHMQy9A1T7ngdaXqMZ4tYARB59Cja+z9B3WtZmz5/pLrULQ7rUxbQd15oIAabG4r5UbveeQ1W9DPS36DnfHx1NcfEx7jx2KTwdEUJWsh6wvMiizlyEnITzqo623RVAznAwDpNqnK5s69BWKSdXRMflU9u0UGCh7OBesAznuJeuNLRCgeMXsFCZGiBqVJVliho8RtotUVWCnpPDK+3RkF533ZxqrLK2jPkDSuUJekXYxNn26JMB9DnLg6eFxgrxXS5K/86Xw53oG85z4/LpX41TdCYTQfYoXHDkE9ODw=="
     },
     "verified": true,
-    "verified_at": 1798104869563,
+    "verified_at": 1798766866904,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
