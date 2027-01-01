@@ -366,9 +366,9 @@
     return `<div class="study-home">
       <section class="subject-cards" aria-label="공부 모드 과목 선택">
         <button type="button" class="subject-card study-card sci" data-study-open="science">
-          <div class="sc-top"><span class="sc-emoji">🔬</span><span class="sc-badge">중1 · 6단원 · 30문항</span></div>
-          <h2>과학 · 중1 개념 1회독</h2>
-          <p>핵심 개념 카드를 읽고 바로 확인 퀴즈 5문항. 생물의 다양성부터 지권의 변화·광합성까지.</p>
+          <div class="sc-top"><span class="sc-emoji">🔬</span><span class="sc-badge">${sci.units.length}단원 · ${sci.questions.length}문항</span></div>
+          <h2>과학 · 개념 1회독 + 취약 보강</h2>
+          <p>핵심 개념 카드를 읽고 바로 확인 퀴즈. 생물의 다양성부터 지권의 변화·광합성까지, 이어서 취약 보강(생물 분류·상태 변화·이온·소화·유전)과 계산·그래프 응용까지.</p>
           <div class="sc-steps">${sci.units.map((u) => `<span class="sc-step">${esc(u.shortTitle)}</span>`).join("")}</div>
           <div class="study-progress">
             <div class="sp-bar"><div class="sp-fill" style="width:${sp.pct}%"></div></div>
@@ -379,7 +379,7 @@
         <button type="button" class="subject-card study-card kor" data-study-open="korean">
           <div class="sc-top"><span class="sc-emoji">📖</span><span class="sc-badge">${kor.sets.length}세트 · ${kc.total}문항</span></div>
           <h2>국어 · 탈내신 교양 비문학</h2>
-          <p>롤스·쿤·카너먼·벤야민에 이어 공리·칸트, 오스트롬, 엔트로피, 소쉬르까지 — 지문 ${kor.sets.length}편을 읽고, 문법·근거 따지기 객관식 3문항 + 서술형 AI 첨삭 1문항.</p>
+          <p>롤스·쿤·카너먼·벤야민, 공리·칸트, 오스트롬, 엔트로피, 소쉬르에 이어 시즌 3은 중등 문법(문장 성분·품사·어절)과 근거·사례 서술형 — 지문 ${kor.sets.length}편, 객관식과 서술형 AI 첨삭.</p>
           <div class="sc-steps">${korSteps}</div>
           <div class="study-progress">
             <div class="sp-bar"><div class="sp-fill" style="width:${kp.pct}%"></div></div>
@@ -440,6 +440,7 @@
         <span class="qi-code">${q.code}</span>
         <span class="qi-topic">${esc(q.topic)}</span>
       </div>
+      ${q.box ? q.box : ""}
       <h4 class="qi-stem">${q.stem}</h4>
       <div class="qi-opts" role="radiogroup" aria-label="${q.code} 선지">${options}</div>
       ${isAns ? `<div class="qi-result ${ok ? "ok" : "no"}">${ok ? "⭕ 정답!" : `❌ 아쉬워! 정답은 ${NUM[q.answer]} ${esc(q.options[q.answer])}`}${!ok && !explained ? " — 해설을 꼭 확인해 봐." : ""}</div>` : ""}
@@ -484,7 +485,7 @@
         <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
         <div class="study-head-main">
           <div class="study-kicker">STUDY MODE · 과학 개념 1회독</div>
-          <div class="study-title">🔬 중1 과학 · ${esc(unit.title)}</div>
+          <div class="study-title">🔬 중등 과학 · ${esc(unit.title)}</div>
         </div>
         <span class="study-count-pill">${ST.sciIdx + 1}/${units.length} 단원</span>
       </header>
@@ -505,10 +506,10 @@
         <div class="cc-caution"><b>⚠️ 헷갈리기 쉬운 포인트</b> ${esc(unit.concept.caution)}</div>
       </section>
 
-      <section class="unit-quiz" aria-label="확인 퀴즈 5문항">
+      <section class="unit-quiz" aria-label="확인 퀴즈 ${unit.questions.length}문항">
         <div class="uq-head">
-          <h3>✏️ 확인 퀴즈 5문항</h3>
-          <span class="uq-score">${answeredCount}/5 풀이 · <b>${correctCount}/5 정답</b></span>
+          <h3>✏️ 확인 퀴즈 ${unit.questions.length}문항</h3>
+          <span class="uq-score">${answeredCount}/${unit.questions.length} 풀이 · <b>${correctCount}/${unit.questions.length} 정답</b></span>
         </div>
         ${unit.questions.map(sciQuestionHTML).join("")}
       </section>
@@ -708,7 +709,10 @@
     const paras = set.passage.paragraphs.map((p, i) => paragraphHTML(set, p, i)).join("");
     const choiceQs = set.questions.filter((q) => q.type === "choice");
     const essayQs = set.questions.filter((q) => q.type === "essay");
-    const ordered = set.questions; // 데이터 순서: 객관식 3 → 서술형 1
+    /* 세트마다 구성이 다르다: 기존 8세트 = 객관식 3 + 서술형 1 · 시즌 3 문법 = 객관식 4 · 시즌 3 비문학 = 객관식 2 + 서술형 2 */
+    const quizLabel = (choiceQs.length && essayQs.length) ? `객관식 ${choiceQs.length}문항과 서술형 ${essayQs.length}문항` : (choiceQs.length ? `객관식 ${choiceQs.length}문항` : `서술형 ${essayQs.length}문항`);
+    const quizTitle = (choiceQs.length && essayQs.length) ? `✏️ 객관식 ${choiceQs.length}문항 + ✍️ 서술형 ${essayQs.length}문항` : (choiceQs.length ? `✏️ 객관식 ${choiceQs.length}문항` : `✍️ 서술형 ${essayQs.length}문항`);
+    const ordered = set.questions; // 데이터 순서 그대로(객관식 → 서술형)
     let qi = 0;
     const quizHTML = ordered.map((q) => {
       const idx = qi++;
@@ -742,9 +746,9 @@
         </div>
       </details>
 
-      <section class="unit-quiz" aria-label="객관식 3문항과 서술형 1문항">
+      <section class="unit-quiz" aria-label="${quizLabel}">
         <div class="uq-head">
-          <h3>✏️ 객관식 3문항 + ✍️ 서술형 1문항</h3>
+          <h3>${quizTitle}</h3>
           <span class="uq-score">${choiceQs.length}객관식 · ${essayQs.length}서술형</span>
         </div>
         ${quizHTML}

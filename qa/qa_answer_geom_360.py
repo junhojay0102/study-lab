@@ -270,8 +270,10 @@ def scenario_static_parity():
     kor = json.load(open(os.path.join(STUDY_REPO, "study-korean.json"), encoding="utf-8"))
     sci_codes = {q["code"] for q in sci["questions"]}
     kor_codes = {q["code"] for q in kor["questions"]}
-    check(len(geom_codes) == 60 and len(sci_codes) == 30 and len(kor_codes) == 32,
-          "study-lab 코드: geom 60 · 과학 30 · 국어 32 (%s/%s/%s)" % (len(geom_codes), len(sci_codes), len(kor_codes)))
+    old_sci = {"SC1%02d" % i for i in range(1, 31)}
+    old_kor = {"KR1%02d" % i for i in range(1, 17)} | {"KR2%02d" % i for i in range(1, 17)}
+    check(len(geom_codes) == 60 and len(sci_codes) == 50 and len(kor_codes) == 48 and old_sci <= sci_codes and old_kor <= kor_codes,
+          "study-lab 코드: geom 60 · 과학 50(기존 30 포함) · 국어 48(기존 32 포함) (%s/%s/%s)" % (len(geom_codes), len(sci_codes), len(kor_codes)))
 
     wb1 = json.load(open(os.path.join(ANSWER_REPO, "wb1_solutions.json"), encoding="utf-8"))["items"]
     sc = json.load(open(os.path.join(ANSWER_REPO, "sc_solutions.json"), encoding="utf-8"))["items"]

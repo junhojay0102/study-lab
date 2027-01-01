@@ -1,5 +1,5 @@
-/*! study-lab · 🔬 중1 과학 개념 1회독 (6단원 · 개념 카드 + 확인 퀴즈 30문항)
- *  문항 코드: SC101 ~ SC130 (단원별 5문항 × 6단원) — 종이 학습지 PDF / answer-plz / OMR 연동용 고정 코드
+/*! study-lab · 🔬 중등 과학 개념 1회독 + 취약 보강 (11단원 · 개념 카드 + 확인 퀴즈 50문항)
+ *  문항 코드: SC101 ~ SC130 (중1 6단원 × 5문항) · SC201 ~ SC220 (취약 보강 5단원 × 4문항) — 종이 학습지 PDF / answer-plz / OMR 연동용 고정 코드
  *  정답(answer)은 options 배열의 0부터 세는 인덱스.
  *  concept.diagram 은 신뢰된 저작 HTML(인라인 SVG)이며 그대로 화면에 넣는다.
  *  맨 아래에서 각 단원 문항을 평탄화한 SCIENCE_STUDY.questions 배열을 만들어 둔다.
@@ -197,11 +197,11 @@
     id: "science-mid1-concept",
     subject: "science",
     emoji: "🔬",
-    title: "중1 과학 개념 1회독",
+    title: "중등 과학 개념 1회독 + 취약 보강",
     shortTitle: "과학 개념",
-    subtitle: "6단원 · 개념 카드 + 확인 퀴즈 30문항",
-    intro: "생물의 다양성 → 물질의 상태 변화 → 기체의 성질 → 여러 가지 힘 → 빛과 파동 → 지권의 변화 & 광합성",
-    codeSystem: { prefix: "SC", first: "SC101", last: "SC130", perUnit: 5 },
+    subtitle: "11단원 · 개념 카드 + 확인 퀴즈 50문항 (중1 6단원 SC101~SC130 + 취약 보강 5단원 SC201~SC220)",
+    intro: "생물의 다양성 → 물질의 상태 변화 → 기체의 성질 → 여러 가지 힘 → 빛과 파동 → 지권의 변화 & 광합성 · 취약 보강: 생물 분류 → 상태 변화 → 이온·화학 반응 → 소화·유전 → 계산·그래프 응용",
+    codeSystem: { prefix: "SC", first: "SC101", last: "SC220", perUnit: [5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4] },
     units: [
       /* ══════════════ 1단원 · 생물의 다양성 (SC101–SC105) ══════════════ */
       {
@@ -665,6 +665,734 @@
             answer: 1,
             hint: "광합성으로 만든 포도당은 바로 쓰이거나 ‘녹말’로 바뀌어 저장돼. 아이오딘-아이오딘화 칼륨 용액은 녹말과 만나면 어떤 색이 될까?",
             explanation: "광합성으로 만든 포도당은 잎에서 녹말로 바뀌어 저장돼. 녹말은 아이오딘-아이오딘화 칼륨 용액과 반응하면 청람색으로 변해. 그래서 햇빛을 받은 잎에 이 용액을 떨어뜨리면 청람색으로 변하는 것으로 광합성이 일어났는지 확인할 수 있어."
+          }
+        ]
+      },
+
+{
+        id: "SC7",
+        unitNo: 7,
+        title: "생물 분류 다시 잡기",
+        shortTitle: "생물 분류 2",
+        subtitle: "척추동물 5무리 · 무척추동물 · 식물 분류(포자/종자 · 겉씨/속씨)",
+        codeFrom: "SC201",
+        codeTo: "SC204",
+        concept: {
+          headline: "생물은 ‘등뼈(척추)의 유무’, ‘번식 방법(포자/종자)’, ‘씨방의 유무’ 같은 차이점을 기준으로 단계적으로 나눠.",
+          points: [
+            {
+              term: "척추동물 5무리",
+              text: "어류(아가미·비늘, 물속) · 양서류(올챙이 아가미 → 어른 폐·피부) · 파충류(비늘·껍질 있는 알, 땅) · 조류(깃털·부리) · 포유류(새끼 낳아 젖 먹임·털)."
+            },
+            {
+              term: "헷갈림 동물",
+              text: "고래·박쥐는 겉모습이 달라도 포유류, 펭귄은 헤엄쳐도 조류, 개구리는 양서류 — 모두 척추동물! 지렁이·오징어·거미·불가사리는 무척추동물."
+            },
+            {
+              term: "무척추동물",
+              text: "절지동물(곤충: 머리·가슴·배, 다리 6개 / 거미·게: 다리 8개 등) · 연체동물(조개·오징어) · 환형동물(지렁이) · 자포동물(해파리) · 극피동물(불가사리)."
+            },
+            {
+              term: "식물 분류",
+              text: "포자로 번식(이끼·고사리) ↔ 종자로 번식. 종자식물은 꽃·씨방이 없는 겉씨식물(소나무·은행나무)과 꽃·씨방이 있는 속씨식물(벚나무·장미·사과나무)로 나뉘어."
+            },
+            {
+              term: "분류의 목표",
+              text: "차이점이 큰 것부터 공통점이 많은 작은 무리로 단계적으로 나누고, 진화적으로 가까운(계통이 가까운) 생물을 묶는 것이 기본 목표야."
+            }
+          ],
+          diagram: `
+<svg viewBox="0 0 320 250" role="img" aria-label="생물 분류: 동물은 척추 유무로 척추동물(어류·양서류·파충류·조류·포유류)과 무척추동물로, 식물은 번식 방법으로 포자 식물과 종자 식물(겉씨·속씨)로 나눈다">
+  <rect x="106" y="6" width="108" height="26" rx="13" fill="var(--sci-soft)" stroke="var(--sci)" stroke-width="1.5"/>
+  <text x="160" y="23" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--sci)">생물 분류</text>
+  <line x1="160" y1="32" x2="81" y2="44" stroke="var(--muted)" stroke-width="1.5"/>
+  <line x1="160" y1="32" x2="239" y2="44" stroke="var(--muted)" stroke-width="1.5"/>
+  <rect x="6" y="44" width="150" height="200" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="81" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="var(--sci)">동물 — 척추 유무</text>
+  <rect x="14" y="74" width="134" height="82" rx="10" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.3"/>
+  <text x="22" y="92" font-size="11" font-weight="800" fill="var(--ink)">척추동물 (등뼈 O)</text>
+  <text x="22" y="109" font-size="9.5" fill="var(--muted)">어류 · 양서류 · 파충류</text>
+  <text x="22" y="124" font-size="9.5" fill="var(--muted)">조류 · 포유류</text>
+  <text x="22" y="142" font-size="8.5" font-weight="700" fill="var(--sci)">고래·박쥐=포유류, 펭귄=조류</text>
+  <rect x="14" y="164" width="134" height="72" rx="10" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.3"/>
+  <text x="22" y="182" font-size="11" font-weight="800" fill="var(--ink)">무척추동물 (등뼈 X)</text>
+  <text x="22" y="199" font-size="9.5" fill="var(--muted)">절지동물: 곤충·거미·게·새우</text>
+  <text x="22" y="214" font-size="9.5" fill="var(--muted)">연체동물: 조개·오징어</text>
+  <text x="22" y="229" font-size="9.5" fill="var(--muted)">지렁이·해파리·불가사리</text>
+  <rect x="164" y="44" width="150" height="200" rx="12" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="239" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="var(--sci)">식물 — 번식 방법</text>
+  <rect x="172" y="74" width="134" height="48" rx="10" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.3"/>
+  <text x="180" y="92" font-size="11" font-weight="800" fill="var(--ink)">포자 식물</text>
+  <text x="180" y="109" font-size="9" fill="var(--muted)">이끼 · 고사리 (꽃·종자 X)</text>
+  <rect x="172" y="130" width="134" height="106" rx="10" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.3"/>
+  <text x="180" y="148" font-size="11" font-weight="800" fill="var(--ink)">종자 식물</text>
+  <text x="180" y="166" font-size="9.5" font-weight="700" fill="var(--ink)">겉씨: 소나무 · 은행나무</text>
+  <text x="180" y="180" font-size="8.5" fill="var(--muted)">꽃 X · 씨방 없이 씨를 만듦</text>
+  <text x="180" y="200" font-size="9.5" font-weight="700" fill="var(--ink)">속씨: 벚나무 · 장미</text>
+  <text x="180" y="214" font-size="8.5" fill="var(--muted)">꽃 O · 씨방 안에 씨를 만듦</text>
+  <text x="180" y="230" font-size="8.5" fill="var(--muted)">사과나무도 속씨식물!</text>
+</svg>`,
+          diagramCaption: "생물 분류 — 동물은 척추 유무, 식물은 번식 방법으로 나눠",
+          caution: "‘물에 사는 동물=어류’, ‘나는 동물=조류’가 아니야! 고래·박쥐=포유류, 펭귄=조류. 소나무·은행나무는 꽃이 없어도 종자로 번식하는 겉씨식물이야."
+        },
+        questions: [
+          {
+            code: "SC201",
+            unitNo: 7,
+            unitTitle: "생물 분류 다시 잡기",
+            topic: "식물 분류 — 겉씨/속씨",
+            type: "choice",
+            stem: "다음 중 겉씨식물과 속씨식물을 바르게 나눈 것은?",
+            options: [
+              "겉씨식물: 소나무, 은행나무 / 속씨식물: 벚나무, 사과나무",
+              "겉씨식물: 벚나무, 사과나무 / 속씨식물: 소나무, 은행나무",
+              "겉씨식물: 이끼, 고사리 / 속씨식물: 소나무, 은행나무",
+              "겉씨식물: 장미, 사과나무 / 속씨식물: 고사리, 이끼"
+            ],
+            answer: 0,
+            hint: "겉씨식물은 꽃이 없고 씨방 없이 ‘맨씨앗’을 만들어. 소나무·은행나무처럼 우리 주변에서 흔히 보는 바늘잎·은행잎 나무를 떠올려 봐. 이끼와 고사리는 애초에 꽃도 종자도 없지.",
+            explanation: "①이 옳아. 소나무와 은행나무는 꽃이 없고 씨방 없이 씨를 만드는 겉씨식물이고, 벚나무·사과나무·장미는 꽃이 피고 씨방 안에 씨를 만드는 속씨식물이야. 이끼와 고사리는 포자로 번식하는 식물이라 종자식물이 아니야."
+          },
+          {
+            code: "SC202",
+            unitNo: 7,
+            unitTitle: "생물 분류 다시 잡기",
+            topic: "척추동물 5무리",
+            type: "choice",
+            stem: "다음 중 동물의 무리와 그 특징을 바르게 짝지은 것은?",
+            options: [
+              "펭귄 — 어류: 아가미로 숨 쉬고 비늘로 덮여 있다.",
+              "박쥐 — 조류: 깃털과 날개가 있어 하늘을 난다.",
+              "개구리 — 파충류: 비늘로 덮인 피부로 땅 위에서만 산다.",
+              "고래 — 포유류: 새끼를 낳아 젖을 먹인다."
+            ],
+            answer: 3,
+            hint: "겉모습이나 사는 곳이 아니라 ‘숨 쉬는 방법, 새끼 키우는 방법, 몸을 덮은 것’을 기준으로 떠올려 봐. 펭귄은 헤엄치지만 폐로 숨 쉬고 깃털이 있지.",
+            explanation: "④가 옳아. 고래는 물속에 살아도 폐로 숨 쉬고 새끼를 낳아 젖을 먹이는 포유류야. 펭귄은 아가미가 아니라 폐로 숨 쉬고 깃털·날개가 있는 조류이고, 박쥐는 털이 있고 새끼에게 젖을 먹이는 포유류이며, 개구리는 어릴 때 아가미·어른이 되면 폐와 피부로 숨 쉬는 양서류야."
+          },
+          {
+            code: "SC203",
+            unitNo: 7,
+            unitTitle: "생물 분류 다시 잡기",
+            topic: "절지동물 — 곤충과 거미",
+            type: "choice",
+            stem: "다음 중 곤충과 거미에 대한 설명으로 옳은 것은?",
+            options: [
+              "거미는 몸이 머리·가슴·배로 나뉘고 다리가 6개이다.",
+              "곤충과 거미는 모두 등뼈가 있는 척추동물이다.",
+              "곤충은 몸이 머리·가슴·배 세 부분으로 나뉘고, 다리가 6개이다.",
+              "게와 새우는 곤충과 같은 무리로, 다리가 6개이다."
+            ],
+            answer: 2,
+            hint: "사슴벌레·개미·나비를 떠올려 봐. 머리·가슴·배로 나뉘고 다리가 6개인 동물이 곤충이야. 거미는 다리가 몇 개였지?",
+            explanation: "③이 옳아. 곤충은 머리·가슴·배 세 부분, 다리 6개(가슴에 붙음)에 보통 날개가 있어. 거미는 머리·가슴 부분과 배의 두 부분, 다리 8개로 곤충과 다른 절지동물이고, 곤충·거미·게·새우는 모두 등뼈가 없는 무척추동물(절지동물)이야."
+          },
+          {
+            code: "SC204",
+            unitNo: 7,
+            unitTitle: "생물 분류 다시 잡기",
+            topic: "생물 분류 기준과 계통",
+            type: "choice",
+            stem: "생물 분류에 대한 설명으로 옳지 <u>않은</u> 것은?",
+            options: [
+              "차이점이 큰 것부터 공통점이 많은 작은 무리로 단계적으로 나눈다.",
+              "같은 ‘종’은 같은 지역에 살며 서로 교배해 번식 능력이 있는 자손을 낳을 수 있는 생물들의 집단이다.",
+              "겉모습이 닮은 생물은 모두 가까운 계통이므로 같은 무리로 분류한다.",
+              "진화적으로 가까운 생물, 곧 유연관계가 가까운 생물을 묶는 것이 분류의 기본 목표이다."
+            ],
+            answer: 2,
+            hint: "겉모습은 환경에 따라 닮을 수 있어(고래는 물고기처럼 생겼지만 포유류). 분류의 기준은 ‘얼마나 가까운 친척인가(계통)’라는 점을 떠올려 봐.",
+            explanation: "③이 옳지 않아. 고래는 물고기처럼 생겼지만 포유류이고, 박쥐의 날개와 곤충의 날개는 겉모습만 비슷할 뿐 가까운 계통이 아니야. 분류는 겉모습의 유사함만이 아니라 진화적 유연관계(계통)가 가까운 생물을 묶는 것을 기본 목표로 해. ①·②·④는 옳아."
+          }
+        ]
+      },
+
+{
+        id: "SC8",
+        unitNo: 8,
+        title: "물질의 상태 변화 다시 잡기",
+        shortTitle: "상태 변화 2",
+        subtitle: "입자 배열·운동 · 열출입(흡수/방출) · 물과 얼음의 부피·밀도",
+        codeFrom: "SC205",
+        codeTo: "SC208",
+        concept: {
+          headline: "상태 변화는 입자의 배열과 운동이 바뀌는 현상. 열을 흡수하면 입자 운동이 활발해지고(고→액→기), 방출하면 둔해져. 질량은 그대로, 부피와 밀도는 달라져.",
+          points: [
+            {
+              term: "입자 배열·운동",
+              text: "고체=규칙적으로 배열되어 제자리에서 진동만, 액체=서로 가깝지만 불규칙하게 미끄러지듯 이동, 기체=아주 멀리 떨어져 자유롭게 운동."
+            },
+            {
+              term: "열 흡수",
+              text: "융해(고→액) · 기화(액→기) · 고→기 승화. 입자가 활발해지는 방향이라 열을 흡수해(드라이아이스가 사라지는 것)."
+            },
+            {
+              term: "열 방출",
+              text: "응고(액→고) · 액화(기→액) · 기→고 승화(냉동실 성에). 입자 운동이 둔해지는 방향이라 열을 방출해."
+            },
+            {
+              term: "물 → 얼음",
+              text: "물 분자가 육각형으로 배열되며 사이에 빈 공간 → 부피가 약 9% 커짐. 분자 수는 그대로라 질량 일정 → 밀도 감소 → 얼음이 물 위에 뜸(물은 4℃에서 밀도 최대)."
+            },
+            {
+              term: "헷갈림",
+              text: "수증기는 눈에 보이지 않아! 흰 ‘김’·입김·유리창에 낀 뿌연 것은 수증기가 액화한 작은 물방울이야."
+            }
+          ],
+          diagram: `
+<svg viewBox="0 0 320 192" role="img" aria-label="상태 변화 삼각형: 융해·기화와 고체에서 기체로 가는 승화는 열을 흡수하고, 응고·액화와 기체에서 고체로 가는 승화는 열을 방출한다. 물은 얼면 부피가 커지고 밀도가 작아진다">
+  <defs>
+    <marker id="arrSC8f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sci)"/></marker>
+    <marker id="arrSC8r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--kor)"/></marker>
+  </defs>
+  <text x="160" y="14" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">열 흡수(→) = 입자 운동 활발 · 열 방출(←) = 둔해짐</text>
+  <rect x="4" y="38" width="76" height="42" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="42" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">고체</text>
+  <text x="42" y="72" text-anchor="middle" font-size="8.5" fill="var(--muted)">규칙적 배열</text>
+  <rect x="122" y="38" width="76" height="42" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="160" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">액체</text>
+  <text x="160" y="72" text-anchor="middle" font-size="8.5" fill="var(--muted)">불규칙 · 이동</text>
+  <rect x="240" y="38" width="76" height="42" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="278" y="58" text-anchor="middle" font-size="12.5" font-weight="800" fill="var(--ink)">기체</text>
+  <text x="278" y="72" text-anchor="middle" font-size="8.5" fill="var(--muted)">멀리 · 자유 운동</text>
+  <line x1="84" y1="52" x2="117" y2="52" stroke="var(--sci)" stroke-width="2" marker-end="url(#arrSC8f)"/>
+  <text x="101" y="45" text-anchor="middle" font-size="8" font-weight="700" fill="var(--sci)">융해·흡수</text>
+  <line x1="118" y1="68" x2="85" y2="68" stroke="var(--kor)" stroke-width="2" marker-end="url(#arrSC8r)"/>
+  <text x="101" y="82" text-anchor="middle" font-size="8" font-weight="700" fill="var(--kor)">응고·방출</text>
+  <line x1="202" y1="52" x2="235" y2="52" stroke="var(--sci)" stroke-width="2" marker-end="url(#arrSC8f)"/>
+  <text x="219" y="45" text-anchor="middle" font-size="8" font-weight="700" fill="var(--sci)">기화·흡수</text>
+  <line x1="236" y1="68" x2="203" y2="68" stroke="var(--kor)" stroke-width="2" marker-end="url(#arrSC8r)"/>
+  <text x="219" y="82" text-anchor="middle" font-size="8" font-weight="700" fill="var(--kor)">액화·방출</text>
+  <path d="M14 82 L14 112 L310 112 L310 84" fill="none" stroke="var(--sci)" stroke-width="2" marker-end="url(#arrSC8f)"/>
+  <text x="160" y="107" text-anchor="middle" font-size="9" font-weight="800" fill="var(--sci)">고 → 기 승화 (열 흡수)</text>
+  <path d="M306 84 L306 132 L10 132 L10 84" fill="none" stroke="var(--kor)" stroke-width="2" marker-end="url(#arrSC8r)"/>
+  <text x="160" y="148" text-anchor="middle" font-size="9" font-weight="800" fill="var(--kor)">기 → 고 승화 (열 방출 · 성에)</text>
+  <text x="160" y="169" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">물 → 얼음: 부피 약 9% 커짐 · 질량 그대로</text>
+  <text x="160" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">→ 밀도 작아짐 → 얼음이 물 위에 뜬다</text>
+</svg>`,
+          diagramCaption: "상태 변화 6가지와 열출입 · 물이 얼 때의 부피·밀도",
+          caution: "수증기(눈에 안 보임)와 물방울(흰 김)을 구분! 물이 얼면 부피 ↑·질량 그대로·밀도 ↓. 대부분의 물질은 액체→고체일 때 부피가 줄지만 물은 예외야."
+        },
+        questions: [
+          {
+            code: "SC205",
+            unitNo: 8,
+            unitTitle: "물질의 상태 변화 다시 잡기",
+            topic: "물이 얼 때의 입자 배열",
+            type: "choice",
+            stem: "물이 얼음으로 변할 때의 변화를 바르게 설명한 것은?",
+            options: [
+              "물 분자의 수가 늘어나 부피가 커진다.",
+              "물 분자가 육각형 모양으로 배열되며 사이에 빈 공간이 생겨 부피가 커진다.",
+              "물 분자가 더 활발하게 움직여 부피가 커진다.",
+              "물 분자 사이의 거리가 가까워져 부피가 작아지고 밀도가 커진다."
+            ],
+            answer: 1,
+            hint: "물이 어는 것은 액체→고체, 열을 내보내는 변화야. 분자의 수는 그대로인데 부피가 커졌다면, 분자 사이에 무엇이 생겼을까?",
+            explanation: "②가 옳아. 물은 얼 때 분자들이 규칙적인 육각형 모양으로 배열되면서 분자 사이에 빈 공간이 생겨 부피가 약 9% 커져. 분자 수(=질량)는 그대로이고 부피만 커지므로 밀도는 작아져 얼음이 물 위에 떠. 열을 방출하는 변화라 분자의 운동은 오히려 둔해져."
+          },
+          {
+            code: "SC206",
+            unitNo: 8,
+            unitTitle: "물질의 상태 변화 다시 잡기",
+            topic: "열을 흡수·방출하는 상태 변화",
+            type: "choice",
+            stem: "위 〈보기〉에서 열을 <u>방출</u>하는 상태 변화만을 고른 것은?",
+            options: [
+              "ㄱ, ㄴ",
+              "ㄱ, ㄷ",
+              "ㄴ, ㄹ",
+              "ㄷ, ㄹ"
+            ],
+            answer: 3,
+            hint: "입자가 더 활발해지는 방향(고체→액체→기체)은 열을 흡수, 반대 방향(기체→액체→고체)은 열을 방출해. ㄷ·ㄹ이 각각 어느 방향인지 확인해 봐.",
+            explanation: "④가 옳아. ㄷ은 수증기(기체)→물방울(액체)로 액화, ㄹ은 수증기(기체)→성에(고체)로 기→고 승화이며 둘 다 열을 방출해. ㄱ은 융해(고→액), ㄴ은 기화(액→기)로 열을 흡수하는 변화야.",
+            box: "<div class=\"box\"><b>〈보기〉</b><div class=\"box-line\">ㄱ. 얼음이 녹아 물이 된다.</div><div class=\"box-line\">ㄴ. 젖은 빨래가 마른다.</div><div class=\"box-line\">ㄷ. 수증기가 유리창에 닿아 물방울이 된다.</div><div class=\"box-line\">ㄹ. 냉동실 벽에 성에가 낀다.</div></div>"
+          },
+          {
+            code: "SC207",
+            unitNo: 8,
+            unitTitle: "물질의 상태 변화 다시 잡기",
+            topic: "물과 얼음의 질량·부피·밀도",
+            type: "choice",
+            stem: "물 100g을 얼렸더니 얼음의 부피가 약 109mL가 되었다. 이에 대한 설명으로 옳은 것은? (물 100g의 부피는 100mL)",
+            options: [
+              "얼음의 질량은 100g 그대로이고, 밀도는 물보다 작아졌다.",
+              "얼음의 질량은 100g 그대로이고, 밀도는 물보다 커졌다.",
+              "얼음의 질량은 109g으로 늘어났다.",
+              "얼음의 부피가 커진 것은 물 분자의 수가 늘어났기 때문이다."
+            ],
+            answer: 0,
+            hint: "질량은 물질의 양(입자 수)이라 상태가 변해도 그대로야. 부피가 커졌다면 밀도 = 질량 ÷ 부피는 어떻게 될까?",
+            explanation: "①이 옳아. 상태가 변해도 물 분자의 수는 그대로이므로 질량은 100g으로 일정해. 부피가 100mL에서 약 109mL로 커졌으니 밀도(질량÷부피)는 작아지고(약 0.92g/mL), 그래서 얼음이 물 위에 떠. 참고로 물은 4℃에서 밀도가 가장 커."
+          },
+          {
+            code: "SC208",
+            unitNo: 8,
+            unitTitle: "물질의 상태 변화 다시 잡기",
+            topic: "상태 변화 종합 — 옳지 않은 것",
+            type: "choice",
+            stem: "상태 변화에 대한 설명으로 옳지 <u>않은</u> 것은?",
+            options: [
+              "수증기는 눈에 보이지 않고, 흰 ‘김’은 수증기가 액화한 작은 물방울이다.",
+              "상태 변화가 일어나도 물질을 이루는 입자의 수는 변하지 않는다.",
+              "드라이아이스가 사라지는 것은 고체에서 기체로 곧바로 승화하며 열을 흡수하는 현상이다.",
+              "액체가 고체로 변할 때는 항상 부피가 줄어든다."
+            ],
+            answer: 3,
+            hint: "‘항상’이라는 말이 나오면 예외를 떠올려 봐. 대부분의 물질은 액체→고체가 되면 부피가 줄지만, 우리 주변의 아주 중요한 물질은 반대였지?",
+            explanation: "④가 옳지 않아. 대부분의 물질은 액체→고체가 되면 부피가 줄지만, 물은 얼 때 부피가 약 9% 커져(예외). ①~③은 모두 옳아. 승화는 열을 흡수하는 경우(드라이아이스·고→기)와 방출하는 경우(성에·기→고)가 있어."
+          }
+        ]
+      },
+
+{
+        id: "SC9",
+        unitNo: 9,
+        title: "원소·이온과 화학 반응",
+        shortTitle: "이온·화학 반응",
+        subtitle: "원소 vs 화합물 · 양이온/음이온 · 이온 화합물 · 화학 반응식과 질량 보존",
+        codeFrom: "SC209",
+        codeTo: "SC212",
+        concept: {
+          headline: "원소가 결합해 화합물이 되고, 원자가 전자를 잃거나 얻으면 이온이 돼. 화학 반응에서는 원자의 종류와 수가 그대로여서 질량이 보존돼.",
+          points: [
+            {
+              term: "원소 vs 화합물",
+              text: "원소=한 종류의 원자로만 된 물질(산소 O₂, 구리 Cu, 수소 H₂). 화합물=두 종류 이상의 원소가 일정한 비율로 결합한 물질(물 H₂O, 이산화 탄소 CO₂, 소금 NaCl)."
+            },
+            {
+              term: "원소 기호·분자",
+              text: "H₂O 1분자 = 수소 원자 2개 + 산소 원자 1개. 앞의 큰 숫자는 분자 수 — 2H₂O는 물 분자 2개(수소 원자 4개, 산소 원자 2개)."
+            },
+            {
+              term: "이온",
+              text: "원자가 전자를 잃으면 (+)전하 양이온(Na⁺ · Mg²⁺는 전자 2개 잃음), 얻으면 (−)전하 음이온(Cl⁻ · O²⁻는 전자 2개 얻음). 이온식의 윗첨자 = 전하(잃거나 얻은 전자 수)."
+            },
+            {
+              term: "이온 화합물",
+              text: "양이온과 음이온이 전기적 인력으로 결합. 전체 전하가 0이 되게 수를 맞춰 — Mg²⁺ 1개 + Cl⁻ 2개 = MgCl₂."
+            },
+            {
+              term: "화학 반응·질량 보존",
+              text: "화학 변화는 성질이 다른 새 물질이 생기는 변화(녹이 슴, 연소). 화학 반응식에서 반응 전후 원자의 종류와 수가 같아 → 질량 보존 법칙. 2H₂ + O₂ → 2H₂O(수소 원자 4개, 산소 원자 2개 그대로)."
+            }
+          ],
+          diagram: `
+<svg viewBox="0 0 320 192" role="img" aria-label="이온의 형성: 나트륨 원자가 전자 1개를 잃으면 Na+ 양이온, 염소 원자가 전자 1개를 얻으면 Cl- 음이온이 된다">
+  <defs>
+    <marker id="arrSC9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sci)"/></marker>
+  </defs>
+  <text x="10" y="20" font-size="10.5" font-weight="800" fill="var(--ink)">① 전자를 잃으면 (+) 양이온</text>
+  <rect x="8" y="30" width="92" height="40" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="54" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">Na 원자</text>
+  <text x="54" y="62" text-anchor="middle" font-size="8.5" fill="var(--muted)">전자 11 · 양성자 11</text>
+  <line x1="104" y1="52" x2="137" y2="52" stroke="var(--sci)" stroke-width="2" marker-end="url(#arrSC9)"/>
+  <text x="121" y="45" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--sci)">전자 1개</text>
+  <text x="121" y="66" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--sci)">잃음</text>
+  <rect x="142" y="30" width="170" height="40" rx="10" fill="var(--sci-soft)" stroke="var(--sci)" stroke-width="1.5"/>
+  <text x="227" y="48" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--sci)">Na⁺ (양이온)</text>
+  <text x="227" y="62" text-anchor="middle" font-size="8.5" fill="var(--muted)">전자 10 &lt; 양성자 11 → (+)전하</text>
+  <text x="10" y="96" font-size="10.5" font-weight="800" fill="var(--ink)">② 전자를 얻으면 (−) 음이온</text>
+  <rect x="8" y="106" width="92" height="40" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="54" y="124" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">Cl 원자</text>
+  <text x="54" y="138" text-anchor="middle" font-size="8.5" fill="var(--muted)">전자 17 · 양성자 17</text>
+  <line x1="104" y1="128" x2="137" y2="128" stroke="var(--sci)" stroke-width="2" marker-end="url(#arrSC9)"/>
+  <text x="121" y="121" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--sci)">전자 1개</text>
+  <text x="121" y="142" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--sci)">얻음</text>
+  <rect x="142" y="106" width="170" height="40" rx="10" fill="var(--warn-soft)" stroke="var(--warn)" stroke-width="1.5"/>
+  <text x="227" y="124" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--warn)">Cl⁻ (음이온)</text>
+  <text x="227" y="138" text-anchor="middle" font-size="8.5" fill="var(--muted)">전자 18 &gt; 양성자 17 → (−)전하</text>
+  <text x="160" y="168" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)">Mg²⁺(전자 2개 잃음) · O²⁻(전자 2개 얻음)</text>
+  <text x="160" y="185" text-anchor="middle" font-size="9" font-weight="800" fill="var(--sci)">Mg²⁺ 1개 + Cl⁻ 2개 → MgCl₂ (전하 합 0)</text>
+</svg>`,
+          diagramCaption: "이온의 형성 — 전자를 잃으면 양이온, 얻으면 음이온",
+          caution: "윗첨자는 ‘전하’! Mg²⁺는 전자 2개를 잃은 양이온, O²⁻는 전자 2개를 얻은 음이온. 전자를 잃으면 (+) 양이온이라는 방향을 헷갈리지 마."
+        },
+        questions: [
+          {
+            code: "SC209",
+            unitNo: 9,
+            unitTitle: "원소·이온과 화학 반응",
+            topic: "원소와 화합물 구분",
+            type: "choice",
+            stem: "다음 중 화합물만 바르게 묶은 것은?",
+            options: [
+              "산소, 구리",
+              "수소, 소금",
+              "물, 이산화 탄소",
+              "구리, 산화 구리"
+            ],
+            answer: 2,
+            hint: "한 종류의 원자로만 되어 있으면 원소, 두 종류 이상의 원소가 결합해 있으면 화합물이야. ‘소금’(염화 나트륨)과 ‘산화 구리’의 이름 속에 여러 원소가 들어 있지?",
+            explanation: "③이 옳아. 물(H₂O)과 이산화 탄소(CO₂)는 각각 수소와 산소, 탄소와 산소가 결합한 화합물이야. 산소(O₂)·구리(Cu)·수소(H₂)는 원소이고, 소금(NaCl)과 산화 구리(CuO)는 화합물이라 ②·④처럼 원소와 섞이면 ‘화합물만’이 아니며 ①은 원소만 묶은 거야."
+          },
+          {
+            code: "SC210",
+            unitNo: 9,
+            unitTitle: "원소·이온과 화학 반응",
+            topic: "이온의 형성 — 양이온/음이온",
+            type: "choice",
+            stem: "다음 중 이온에 대한 설명으로 옳은 것은?",
+            options: [
+              "원자가 전자를 잃으면 음이온이 된다.",
+              "마그네슘 원자가 전자 2개를 잃으면 Mg²⁺ 양이온이 된다.",
+              "염소 원자가 전자 1개를 잃으면 Cl⁻ 음이온이 된다.",
+              "이온식에서 윗첨자 2−는 전자를 2개 잃었다는 뜻이다."
+            ],
+            answer: 1,
+            hint: "전자를 잃으면 (+)전하(양이온), 얻으면 (−)전하(음이온)야. 윗첨자는 ‘전하’를 뜻하고, Mg²⁺의 2+는 전자 2개를 잃었다는 뜻이야.",
+            explanation: "②가 옳아. 마그네슘 원자는 전자 2개를 잃어 Mg²⁺ 양이온이 돼. ①은 반대(전자를 잃으면 양이온), ③ 염소는 전자 1개를 ‘얻어’ Cl⁻ 음이온이 되고, ④ 윗첨자 2−는 전자 2개를 ‘얻었다’는 뜻이야."
+          },
+          {
+            code: "SC211",
+            unitNo: 9,
+            unitTitle: "원소·이온과 화학 반응",
+            topic: "질량 보존 법칙 계산",
+            type: "choice",
+            stem: "탄산 칼슘 10g을 가열했더니 이산화 탄소 4.4g과 산화 칼슘이 남았다. 남은 산화 칼슘의 질량은?",
+            options: [
+              "5.6g",
+              "4.4g",
+              "10g",
+              "14.4g"
+            ],
+            answer: 0,
+            hint: "화학 반응이 일어나도 원자는 없어지지 않아(질량 보존 법칙). 반응 전 질량의 합 = 반응 후 생성물 질량의 합이야. 10g = 4.4g + (산화 칼슘) →?",
+            explanation: "① 5.6g이 옳아. 탄산 칼슘 10g이 이산화 탄소 4.4g과 산화 칼슘으로 분해됐으므로 질량 보존 법칙에 따라 10g = 4.4g + (산화 칼슘) → 산화 칼슘 = 5.6g이야. 원자의 종류와 수, 질량은 반응 전후로 같아."
+          },
+          {
+            code: "SC212",
+            unitNo: 9,
+            unitTitle: "원소·이온과 화학 반응",
+            topic: "이온 화합물과 화학 반응식",
+            type: "choice",
+            stem: "다음 중 이온 화합물과 화학 반응에 대한 설명으로 옳지 <u>않은</u> 것은?",
+            options: [
+              "염화 마그네슘은 Mg²⁺ 1개와 Cl⁻ 2개가 결합해 전체 전하가 0이 된다.",
+              "2H₂ + O₂ → 2H₂O에서 반응 전후 수소 원자 4개, 산소 원자 2개로 원자 수가 같다.",
+              "철이 산소와 만나 녹이 슬면 철과 다른 새 물질인 산화 철이 생긴다.",
+              "화학 반응이 일어나면 원자의 종류가 다른 원자로 바뀌므로 질량이 달라질 수 있다."
+            ],
+            answer: 3,
+            hint: "화학 반응에서 ‘원자의 종류와 수’가 바뀔까? 원자들은 다른 원자로 바뀌지 않고 자리만 바꿔 결합해. 그래서 질량이 보존돼.",
+            explanation: "④가 옳지 않아. 화학 반응은 원자의 종류와 수가 그대로인 채 결합 방식만 바뀌는 것이므로 질량이 보존돼. ①은 이온 화합물 MgCl₂의 전하 균형(2+ + 2×1− = 0), ②는 수소 원자 4개·산소 원자 2개가 그대로인 화학 반응식, ③은 철이 산화 철로 변하는 화학 변화의 예야."
+          }
+        ]
+      },
+
+{
+        id: "SC10",
+        unitNo: 10,
+        title: "소화와 유전 기초",
+        shortTitle: "소화·유전",
+        subtitle: "소화 효소와 최종 산물 · 영양소 검출 · 유전 용어 · 멘델 3:1",
+        codeFrom: "SC213",
+        codeTo: "SC216",
+        concept: {
+          headline: "소화는 큰 영양소를 흡수할 수 있는 작은 단위로 쪼개는 과정, 유전은 부모의 유전자가 생식세포를 통해 자손에 전해지는 것.",
+          points: [
+            {
+              term: "녹말 소화",
+              text: "아밀레이스(침·이자액) → 엿당 → 말타아제(소장) → 포도당."
+            },
+            {
+              term: "단백질·지방 소화",
+              text: "단백질: 펩신(위) → 트립신(소장) → 아미노산. 지방: 담즙으로 유화(소화 효소 아님!) → 라이페이스(이자액) → 지방산 + 글리세롤."
+            },
+            {
+              term: "영양소 검출",
+              text: "녹말 + 아이오딘-아이오딘화 칼륨 → 청람색 · 단백질 + 뷰렛 → 보라색 · 지방 + 수단Ⅲ → 선홍색 · 포도당 + 베네딕트 → 황적색."
+            },
+            {
+              term: "유전 용어",
+              text: "형질=겉으로 드러나는 특징. 대립유전자=한 형질을 결정하는 한 쌍의 유전자(A와 a). 유전자형=AA·Aa·aa, 표현형=겉에 나타난 모습. 우성(A)·열성(a), 순종 AA·aa · 잡종 Aa."
+            },
+            {
+              term: "멘델의 법칙",
+              text: "순종 둥근(RR) × 주름(rr) → F1 모두 둥근(Rr) → F1끼리 교배 F2는 유전자형 RR:Rr:rr = 1:2:1, 표현형 둥근:주름 = 3:1."
+            }
+          ],
+          diagram: `
+<svg viewBox="0 0 320 222" role="img" aria-label="소화: 녹말은 아밀레이스와 말타아제를 거쳐 포도당, 단백질은 펩신과 트립신을 거쳐 아미노산, 지방은 담즙으로 유화된 뒤 라이페이스로 지방산과 글리세롤이 된다. 유전: Rr 곱하기 Rr에서 유전자형 RR 대 Rr 대 rr 은 1 대 2 대 1, 표현형 둥근 대 주름은 3 대 1">
+  <text x="10" y="18" font-size="10.5" font-weight="800" fill="var(--sci)">① 소화 — 영양소를 흡수할 수 있는 단위로</text>
+  <rect x="6" y="26" width="308" height="88" rx="12" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="16" y="47" font-size="10" font-weight="800" fill="var(--ink)">녹말</text>
+  <text x="46" y="47" font-size="9.5" fill="var(--sci)">→ 엿당 → 포도당</text>
+  <text x="150" y="47" font-size="8" fill="var(--muted)">아밀레이스(침·이자액) → 말타아제(소장)</text>
+  <text x="16" y="72" font-size="10" font-weight="800" fill="var(--ink)">단백질</text>
+  <text x="52" y="72" font-size="9.5" fill="var(--sci)">→ 아미노산</text>
+  <text x="150" y="72" font-size="8" fill="var(--muted)">펩신(위) → 트립신(소장)</text>
+  <text x="16" y="97" font-size="10" font-weight="800" fill="var(--ink)">지방</text>
+  <text x="46" y="97" font-size="9.5" fill="var(--sci)">→ 지방산 + 글리세롤</text>
+  <text x="150" y="97" font-size="8" fill="var(--muted)">담즙(유화·효소 X) → 라이페이스(이자액)</text>
+  <text x="10" y="134" font-size="10.5" font-weight="800" fill="var(--sci)">② 유전 — Rr × Rr 교배 (F1끼리)</text>
+  <text x="79" y="148" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--muted)">R</text>
+  <text x="109" y="148" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--muted)">r</text>
+  <text x="50" y="171" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--muted)">R</text>
+  <text x="50" y="201" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--muted)">r</text>
+  <rect x="64" y="152" width="30" height="30" fill="var(--sci-soft)" stroke="var(--line)" stroke-width="1.3"/>
+  <rect x="94" y="152" width="30" height="30" fill="var(--sci-soft)" stroke="var(--line)" stroke-width="1.3"/>
+  <rect x="64" y="182" width="30" height="30" fill="var(--sci-soft)" stroke="var(--line)" stroke-width="1.3"/>
+  <rect x="94" y="182" width="30" height="30" fill="var(--warn-soft)" stroke="var(--line)" stroke-width="1.3"/>
+  <text x="79" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">RR</text>
+  <text x="109" y="172" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">Rr</text>
+  <text x="79" y="202" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">Rr</text>
+  <text x="109" y="202" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--ink)">rr</text>
+  <text x="138" y="164" font-size="9.5" fill="var(--ink)">유전자형 RR : Rr : rr</text>
+  <text x="138" y="181" font-size="11.5" font-weight="800" fill="var(--ink)">= 1 : 2 : 1</text>
+  <text x="138" y="201" font-size="10.5" font-weight="800" fill="var(--sci)">표현형 둥근 : 주름 = 3 : 1</text>
+  <text x="138" y="216" font-size="8.5" fill="var(--muted)">둥근(R)이 주름(r)보다 우성 · rr만 주름</text>
+</svg>`,
+          diagramCaption: "소화 효소와 최종 산물 · Rr × Rr 교배(3:1)",
+          caution: "담즙은 소화 효소가 아니라 지방을 잘게 흩어지게(유화) 하는 액체! 생식세포에는 대립유전자 중 하나만 들어가고, F2에서 주름(rr)은 1/4(25%)이야."
+        },
+        questions: [
+          {
+            code: "SC213",
+            unitNo: 10,
+            unitTitle: "소화와 유전 기초",
+            topic: "녹말 소화 효소와 산물",
+            type: "choice",
+            stem: "녹말이 포도당까지 소화되는 과정에 관여하는 소화 효소를 순서대로 바르게 짝지은 것은?",
+            options: [
+              "아밀레이스 → 말타아제",
+              "펩신 → 트립신",
+              "라이페이스 → 아밀레이스",
+              "말타아제 → 트립신"
+            ],
+            answer: 0,
+            hint: "녹말은 먼저 침과 이자액의 아밀레이스에 의해 엿당이 되고, 다시 소장에서 말타아제에 의해 포도당이 돼. 펩신·트립신은 무슨 영양소를 소화할까?",
+            explanation: "①이 옳아. 녹말은 아밀레이스(침·이자액)에 의해 엿당으로, 엿당은 말타아제(소장)에 의해 포도당으로 분해돼. 펩신·트립신은 단백질을 아미노산까지 분해하는 효소이고, 라이페이스는 지방을 지방산과 글리세롤로 분해해."
+          },
+          {
+            code: "SC214",
+            unitNo: 10,
+            unitTitle: "소화와 유전 기초",
+            topic: "지방의 소화와 담즙",
+            type: "choice",
+            stem: "지방의 소화에 대한 설명으로 옳은 것은?",
+            options: [
+              "담즙에는 지방을 분해하는 소화 효소가 들어 있다.",
+              "담즙이 지방을 잘게 흩어지게 해(유화) 라이페이스가 작용하기 쉽게 한다.",
+              "지방은 아밀레이스에 의해 아미노산으로 분해된다.",
+              "단백질은 라이페이스에 의해 지방산과 글리세롤로 분해된다."
+            ],
+            answer: 1,
+            hint: "담즙은 간에서 만들어져 쓸개에 저장되는 액체야. 효소가 아니라 ‘기름때를 잘게 쪼개는 세제’ 같은 역할을 해. 지방을 실제로 분해하는 효소는 이자액의 라이페이스지.",
+            explanation: "②가 옳아. 담즙은 소화 효소가 없지만 지방을 작은 방울로 잘게 흩어지게 해(유화) 라이페이스가 작용할 수 있는 표면적을 넓혀 줘. 지방은 라이페이스에 의해 지방산과 글리세롤로, 단백질은 펩신·트립신에 의해 아미노산으로, 녹말은 아밀레이스·말타아제에 의해 포도당으로 분해돼."
+          },
+          {
+            code: "SC215",
+            unitNo: 10,
+            unitTitle: "소화와 유전 기초",
+            topic: "유전 용어 — 유전자형·표현형",
+            type: "choice",
+            stem: "완두의 둥근 씨앗 유전자를 R(우성), 주름진 씨앗 유전자를 r(열성)이라고 하자. 유전자형이 Rr인 완두에 대한 설명으로 옳은 것은?",
+            options: [
+              "표현형은 주름진 씨앗이고, 순종이다.",
+              "유전자형 Rr을 ‘표현형’이라고 한다.",
+              "생식세포에는 R와 r가 함께 들어 있다.",
+              "표현형은 둥근 씨앗이고, 잡종이다."
+            ],
+            answer: 3,
+            hint: "유전자형은 기호(RR·Rr·rr)로 나타낸 유전 구성, 표현형은 겉으로 드러난 모습(둥근/주름)이야. 우성 R이 하나만 있어도 R의 형질이 겉으로 나타나. 생식세포에는 대립유전자 중 하나만 들어가.",
+            explanation: "④가 옳아. Rr은 우성 R과 열성 r를 하나씩 가진 잡종(순종이 아님)이고, 우성인 R의 형질이 겉으로 나타나므로 표현형은 둥근 씨앗이야. Rr 같은 기호는 유전자형이고, 생식세포에는 대립유전자 R, r 중 하나만 들어가."
+          },
+          {
+            code: "SC216",
+            unitNo: 10,
+            unitTitle: "소화와 유전 기초",
+            topic: "멘델 유전 비율 계산",
+            type: "choice",
+            stem: "순종 둥근 완두(RR)와 순종 주름진 완두(rr)를 교배해 F1을 얻고, F1끼리 교배해 F2 800개를 얻었다. F2에서 주름진 완두는 약 몇 개일까?",
+            options: [
+              "100개",
+              "200개",
+              "400개",
+              "600개"
+            ],
+            answer: 1,
+            hint: "RR × rr → F1은 모두 Rr(둥근). Rr × Rr의 F2는 RR:Rr:rr = 1:2:1, 표현형 둥근:주름 = 3:1이야. 800개의 1/4은?",
+            explanation: "② 200개가 옳아. F1은 모두 Rr(둥근)이고, Rr끼리 교배하면 F2는 RR:Rr:rr = 1:2:1, 표현형은 둥근:주름 = 3:1로 나와. 주름진 완두(rr)의 비율은 1/4이므로 800 × 1/4 = 200개야(유전자형 RR:Rr:rr = 200:400:200)."
+          }
+        ]
+      },
+
+{
+        id: "SC11",
+        unitNo: 11,
+        title: "계산·그래프 응용 (중2~3)",
+        shortTitle: "계산·그래프",
+        subtitle: "속력-시간 그래프 넓이 · 옴의 법칙 V=IR · 밀도=질량÷부피 · 그래프 기울기",
+        codeFrom: "SC217",
+        codeTo: "SC220",
+        concept: {
+          headline: "그래프는 ‘가로·세로 축이 무엇인지, 기울기와 넓이가 무엇을 뜻하는지’를 먼저 읽고, 공식은 단위를 맞춘 뒤 대입해.",
+          points: [
+            {
+              term: "속력-시간 그래프",
+              text: "세로축=속력, 가로축=시간. 기울기 = 속력이 변하는 빠르기, 그래프 아래 넓이 = 이동 거리. 속력이 일정한 구간은 가로선으로 그려져."
+            },
+            {
+              term: "옴의 법칙",
+              text: "V = I × R (전압 V, 전류 I, 저항 R). 직렬: 전류는 같고 전압은 나눠 가짐(합성 저항 R₁+R₂). 병렬: 전압은 같고 전류는 나눠 흐름."
+            },
+            {
+              term: "전압-전류 그래프",
+              text: "가로축이 전류 I, 세로축이 전압 V이면 원점을 지나는 직선의 기울기 = 저항 R(기울기가 클수록 저항이 커)."
+            },
+            {
+              term: "밀도",
+              text: "밀도(g/mL) = 질량(g) ÷ 부피(mL). 질량-부피 그래프의 기울기 = 밀도. 물에 넣은 물체의 부피 = (넣은 뒤 물 높이) − (처음 물 높이)."
+            },
+            {
+              term: "비례·반비례",
+              text: "비례: y/x가 일정(샤를 V/T, 용수철 F/x). 반비례: x×y가 일정(보일 P×V). 한 점의 값을 읽어 식을 세우면 미지수가 구해져."
+            }
+          ],
+          diagram: `
+<svg viewBox="0 0 320 190" role="img" aria-label="그래프 읽기: 속력-시간 그래프 아래의 넓이는 이동 거리, 전압-전류 그래프의 기울기는 저항">
+  <rect x="6" y="8" width="150" height="174" rx="12" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="81" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="var(--sci)">속력-시간 그래프</text>
+  <line x1="28" y1="150" x2="148" y2="150" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="28" y1="150" x2="28" y2="48" stroke="currentColor" stroke-width="1.8"/>
+  <path d="M28 150 L84 78 L140 78 L140 150 Z" fill="var(--sci-soft)"/>
+  <path d="M28 150 L84 78 L140 78" fill="none" stroke="var(--sci)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="84" y1="78" x2="84" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="84" y="163" text-anchor="middle" font-size="8.5" fill="var(--muted)">4</text>
+  <text x="140" y="163" text-anchor="middle" font-size="8.5" fill="var(--muted)">8</text>
+  <text x="22" y="81" text-anchor="end" font-size="8.5" fill="var(--muted)">8</text>
+  <text x="44" y="42" font-size="8.5" fill="var(--muted)">속력(m/s)</text>
+  <text x="146" y="175" text-anchor="end" font-size="8.5" fill="var(--muted)">시간(s)</text>
+  <text x="88" y="120" text-anchor="middle" font-size="9" font-weight="800" fill="var(--sci)">넓이 = 이동 거리</text>
+  <rect x="164" y="8" width="150" height="174" rx="12" fill="var(--paper2)" stroke="var(--line)" stroke-width="1.5"/>
+  <text x="239" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="var(--sci)">전압-전류 그래프</text>
+  <line x1="186" y1="150" x2="306" y2="150" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="186" y1="150" x2="186" y2="48" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="186" y1="150" x2="282" y2="62" stroke="var(--sci)" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="234" cy="106" r="3.5" fill="var(--sci)"/>
+  <text x="190" y="42" font-size="8.5" fill="var(--muted)">전압 V</text>
+  <text x="304" y="164" text-anchor="end" font-size="8.5" fill="var(--muted)">전류 I</text>
+  <text x="246" y="118" font-size="8.5" fill="var(--muted)">V = I × R</text>
+  <text x="239" y="177" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--ink)">기울기 = 저항 R</text>
+</svg>`,
+          diagramCaption: "그래프 읽기 — 속력-시간 그래프의 넓이 = 이동 거리, 전압-전류 그래프의 기울기 = 저항",
+          caution: "속력-시간 그래프에서 ‘높이’는 속력, ‘넓이’가 거리! 그래프의 기울기는 속력이지 거리가 아니야. 단위(km/h → m/s)를 먼저 맞추고 대입해."
+        },
+        questions: [
+          {
+            code: "SC217",
+            unitNo: 11,
+            unitTitle: "계산·그래프 응용 (중2~3)",
+            topic: "속력-시간 그래프 — 넓이=이동 거리",
+            type: "choice",
+            stem: "위 속력-시간 그래프에서 0초부터 8초까지 물체가 이동한 거리는?",
+            options: [
+              "24m",
+              "32m",
+              "48m",
+              "64m"
+            ],
+            answer: 2,
+            hint: "속력-시간 그래프에서 ‘그래프 아래의 넓이’가 이동 거리야. 0~4초는 삼각형(밑 4 × 높이 8 ÷ 2), 4~8초는 직사각형(밑 4 × 높이 8)으로 나눠 더해 봐.",
+            explanation: "③ 48m가 옳아. 0~4초 삼각형의 넓이 = ½ × 4초 × 8m/s = 16m, 4~8초 직사각형의 넓이 = 4초 × 8m/s = 32m. 합계 16 + 32 = 48m야. 0~4초 구간에서 그래프의 기울기(2m/s²)는 속력이 1초에 2m/s씩 늘어난다는 뜻이야.",
+            box: `<div class="box"><b>〈그래프〉</b>
+<svg class="q-fig" viewBox="0 0 300 184" role="img" aria-label="속력-시간 그래프: 0초 0m/s에서 4초 8m/s까지 일정하게 증가하고, 4초에서 8초까지 8m/s 일정, 8초에서 10초까지 0m/s로 감소한다">
+  <line x1="40" y1="150" x2="272" y2="150" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="40" y1="150" x2="40" y2="44" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="128" y1="78" x2="128" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="216" y1="78" x2="216" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="40" y1="78" x2="216" y2="78" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <polyline points="40,150 128,78 216,78 260,150" fill="none" stroke="var(--sci)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="40" cy="150" r="3" fill="var(--sci)"/>
+  <circle cx="128" cy="78" r="3" fill="var(--sci)"/>
+  <circle cx="216" cy="78" r="3" fill="var(--sci)"/>
+  <circle cx="260" cy="150" r="3" fill="var(--sci)"/>
+  <text x="40" y="164" text-anchor="middle" font-size="9" fill="var(--muted)">0</text>
+  <text x="128" y="164" text-anchor="middle" font-size="9" fill="var(--muted)">4</text>
+  <text x="216" y="164" text-anchor="middle" font-size="9" fill="var(--muted)">8</text>
+  <text x="260" y="164" text-anchor="middle" font-size="9" fill="var(--muted)">10</text>
+  <text x="34" y="82" text-anchor="end" font-size="9" fill="var(--muted)">8</text>
+  <text x="46" y="32" font-size="9.5" fill="var(--muted)">속력(m/s)</text>
+  <text x="268" y="177" text-anchor="end" font-size="9.5" fill="var(--muted)">시간(s)</text>
+</svg></div>`
+          },
+          {
+            code: "SC218",
+            unitNo: 11,
+            unitTitle: "계산·그래프 응용 (중2~3)",
+            topic: "옴의 법칙 — 직렬 회로 계산",
+            type: "choice",
+            stem: "저항 4Ω과 6Ω을 직렬로 연결하고 양단에 10V의 전압을 걸었다. 이 회로에 흐르는 전류의 세기는?",
+            options: [
+              "0.1A",
+              "0.4A",
+              "1A",
+              "1.6A"
+            ],
+            answer: 2,
+            hint: "직렬 연결에서는 두 저항에 같은 전류가 흐르고, 전체 저항은 4Ω + 6Ω이야. 옴의 법칙 I = V ÷ R에 대입해 봐.",
+            explanation: "③ 1A가 옳아. 직렬 연결에서는 전체 저항이 R = R₁ + R₂ = 4Ω + 6Ω = 10Ω이고 전류는 어디서나 같아. 옴의 법칙 I = V/R = 10V ÷ 10Ω = 1A야. 이때 4Ω에는 4V, 6Ω에는 6V가 나뉘어 걸려."
+          },
+          {
+            code: "SC219",
+            unitNo: 11,
+            unitTitle: "계산·그래프 응용 (중2~3)",
+            topic: "밀도 계산 — 물에 잠긴 부피 차",
+            type: "choice",
+            stem: "질량이 60g인 돌을 물 200mL가 든 눈금실린더에 넣었더니 물의 높이가 220mL가 되었다. 이 돌의 밀도는?",
+            options: [
+              "0.3g/mL",
+              "2.7g/mL",
+              "3g/mL",
+              "12g/mL"
+            ],
+            answer: 2,
+            hint: "돌의 부피 = 220mL − 200mL = 20mL. 밀도 = 질량 ÷ 부피 = 60g ÷ 20mL야. 단위도 g/mL로 맞춰.",
+            explanation: "③ 3g/mL가 옳아. 돌이 물속에 잠기며 물의 부피를 20mL만큼 밀어냈으므로 돌의 부피는 220 − 200 = 20mL(=20cm³)야. 밀도 = 질량 ÷ 부피 = 60g ÷ 20mL = 3g/mL이고, 이는 3g/cm³와 같아."
+          },
+          {
+            code: "SC220",
+            unitNo: 11,
+            unitTitle: "계산·그래프 응용 (중2~3)",
+            topic: "전압-전류 그래프 — 기울기=저항",
+            type: "choice",
+            stem: "위 그래프는 어떤 저항에 걸린 전압과 흐르는 전류의 관계를 나타낸 것이다. 이 저항에 12V의 전압을 걸었을 때 흐르는 전류는?",
+            options: [
+              "0.2A",
+              "0.4A",
+              "0.6A",
+              "1.2A"
+            ],
+            answer: 2,
+            hint: "그래프에서 전압 ÷ 전류를 계산해 저항을 먼저 구해 봐. 예: 6V일 때 0.3A → R = 6V ÷ 0.3A. 그다음 I = V ÷ R에 12V를 넣어.",
+            explanation: "③ 0.6A가 옳아. 그래프에서 6V일 때 전류가 0.3A이므로 저항 R = V/I = 6V ÷ 0.3A = 20Ω이야(전압-전류 그래프의 기울기 = 저항). 12V를 걸면 I = V/R = 12V ÷ 20Ω = 0.6A가 흘러. 전압이 2배가 되면 전류도 2배(비례)야.",
+            box: `<div class="box"><b>〈그래프〉</b>
+<svg class="q-fig" viewBox="0 0 300 184" role="img" aria-label="전압-전류 그래프: 원점을 지나는 직선으로 2V에서 0.1A, 4V에서 0.2A, 6V에서 0.3A이고 8V는 0.4A이다">
+  <line x1="48" y1="150" x2="272" y2="150" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="48" y1="150" x2="48" y2="44" stroke="currentColor" stroke-width="1.8"/>
+  <line x1="98" y1="126" x2="98" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="148" y1="102" x2="148" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="198" y1="78" x2="198" y2="150" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="48" y1="126" x2="98" y2="126" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="48" y1="102" x2="148" y2="102" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="48" y1="78" x2="198" y2="78" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="48" y1="150" x2="248" y2="54" stroke="var(--sci)" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="98" cy="126" r="3" fill="var(--sci)"/>
+  <circle cx="148" cy="102" r="3" fill="var(--sci)"/>
+  <circle cx="198" cy="78" r="3" fill="var(--sci)"/>
+  <text x="98" y="164" text-anchor="middle" font-size="8.5" fill="var(--muted)">0.1</text>
+  <text x="148" y="164" text-anchor="middle" font-size="8.5" fill="var(--muted)">0.2</text>
+  <text x="198" y="164" text-anchor="middle" font-size="8.5" fill="var(--muted)">0.3</text>
+  <text x="248" y="164" text-anchor="middle" font-size="8.5" fill="var(--muted)">0.4</text>
+  <text x="40" y="130" text-anchor="end" font-size="9" fill="var(--muted)">2</text>
+  <text x="40" y="106" text-anchor="end" font-size="9" fill="var(--muted)">4</text>
+  <text x="40" y="82" text-anchor="end" font-size="9" fill="var(--muted)">6</text>
+  <text x="40" y="58" text-anchor="end" font-size="9" fill="var(--muted)">8</text>
+  <text x="54" y="34" font-size="9.5" fill="var(--muted)">전압 V(V)</text>
+  <text x="268" y="177" text-anchor="end" font-size="9.5" fill="var(--muted)">전류 I(A)</text>
+</svg></div>`
           }
         ]
       }

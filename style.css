@@ -462,6 +462,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .box b { display: block; font-size: 11px; color: var(--accent); margin-bottom: 4px; }
 .box-line { padding-left: 2px; }
 .box-line + .box-line { margin-top: 3px; }
+/* 과학 계산·그래프 문항의 인라인 SVG 그래프(〈그래프〉 box 안) */
+.box .q-fig { display: block; width: 100%; max-width: 300px; height: auto; margin: 6px auto 2px; color: var(--ink); }
 
 /* ─────────── 국어 지문 · 문단 메모 ─────────── */
 .study-passage { margin-bottom: 12px; }

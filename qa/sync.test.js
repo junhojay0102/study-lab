@@ -934,12 +934,12 @@ test("mergeDocs 통합: 구 서버 문서(옛 답안·핵심 표시 ON·별표 O
 });
 
 
-test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개별 다시 풀기 tombstone 이 옛 서버 답안·채점을 이긴다", () => {
+test("study_lab 전 문항(과학 50 · 국어 객관식 36 · 서술형 12): 개별 다시 풀기 tombstone 이 옛 서버 답안·채점을 이긴다", () => {
   const sciData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "study-science.json"), "utf8"));
   const korData = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "study-korean.json"), "utf8"));
   const T = 1700000000000;
   const sciCodes = sciData.questions.map((q) => q.code);
-  assert.strictEqual(sciCodes.length, 30, "과학 30문항");
+  assert.strictEqual(sciCodes.length, 50, "과학 50문항 (SC101~SC130 + 취약 보강 SC201~SC220)");
   const sciRemote = { answers: {}, hints: {}, explains: {} };
   sciCodes.forEach((c, i) => { sciRemote.answers[c] = i % 5; sciRemote.hints[c] = true; sciRemote.explains[c] = true; });
   sciCodes.forEach((c, i) => {
@@ -948,13 +948,13 @@ test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개
     assert.strictEqual(m.answers[c], undefined, c + " answer tombstone");
     assert.strictEqual(m.hints[c], undefined, c + " hint tombstone");
     assert.strictEqual(m.explains[c], undefined, c + " explain tombstone");
-    assert.strictEqual(Object.keys(m.answers).length, 29, c + " 다른 29문항 유지");
+    assert.strictEqual(Object.keys(m.answers).length, 49, c + " 다른 49문항 유지");
   });
   const korQs = korData.questions;
   const choiceCodes = korQs.filter((q) => q.type === "choice").map((q) => q.code);
   const essayCodes = korQs.filter((q) => q.type === "essay").map((q) => q.code).sort();
-  assert.strictEqual(choiceCodes.length, 24, "국어 객관식 24문항");
-  assert.deepStrictEqual(essayCodes, ["KR104", "KR108", "KR112", "KR116", "KR204", "KR208", "KR212", "KR216"], "국어 서술형 8문항(시즌1·2)");
+  assert.strictEqual(choiceCodes.length, 36, "국어 객관식 36문항");
+  assert.deepStrictEqual(essayCodes, ["KR104", "KR108", "KR112", "KR116", "KR204", "KR208", "KR212", "KR216", "KR311", "KR312", "KR315", "KR316"], "국어 서술형 12문항(시즌1·2·3)");
   const korRemote = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {} };
   choiceCodes.forEach((c, i) => { korRemote.choice[c] = i % 4; korRemote.hints[c] = true; korRemote.explains[c] = true; });
   essayCodes.forEach((c, i) => {
@@ -969,7 +969,7 @@ test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개
     assert.strictEqual(m.choice[c], undefined, c + " choice tombstone");
     assert.strictEqual(m.hints[c], undefined, c + " hint tombstone");
     assert.strictEqual(m.explains[c], undefined, c + " explain tombstone");
-    assert.strictEqual(Object.keys(m.choice).length, 23, c + " 다른 23문항 유지");
+    assert.strictEqual(Object.keys(m.choice).length, 35, c + " 다른 35문항 유지");
   });
   essayCodes.forEach((c) => {
     const local = { choice: {}, hints: {}, explains: {}, essays: {}, grades: {}, memos: {}, highlights: {},
@@ -978,8 +978,8 @@ test("study_lab 전 문항(과학 30 · 국어 객관식 24 · 서술형 8): 개
     assert.strictEqual(m.essays[c], undefined, c + " essay tombstone");
     assert.strictEqual(m.grades[c], undefined, c + " grade tombstone");
     assert.strictEqual(m.hints[c], undefined, c + " essay hint tombstone");
-    assert.strictEqual(Object.keys(m.essays).length, 7, c + " 다른 7서술형 유지");
-    assert.strictEqual(Object.keys(m.grades).length, 7, c + " 다른 7채점 유지");
+    assert.strictEqual(Object.keys(m.essays).length, 11, c + " 다른 11서술형 유지");
+    assert.strictEqual(Object.keys(m.grades).length, 11, c + " 다른 11채점 유지");
   });
 });
 
@@ -1189,7 +1189,7 @@ test("strict timer 배선: study.js 액션 훅 · reward.js 바인더 요약 · 
   assert.ok(vocabJs.indexOf('TimeReward.noteStudyAction("vocab"') >= 0 && vocabJs.indexOf("IDLE_CAP_MS = 90 * 1000") >= 0 && vocabJs.indexOf("PENDING_CAP_MS = 180 * 1000") >= 0, "vocab.js strict timer");
   assert.ok(vocabJs.indexOf('type: "flash"') >= 0 && vocabJs.indexOf('type: "exam"') >= 0, "vocab exam/flash hooks");
   const slIdx = fs.readFileSync(path.join(sl, "index.html"), "utf8");
-  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261221-stricttimer/.test(slIdx) && /study\.js\?v=20261223-omr/.test(slIdx) && /style\.css\?v=20261223-omr/.test(slIdx), "study-lab cache busters");
+  assert.ok(/sync\.js\?v=20261223-geom/.test(slIdx) && /reward\.js\?v=20261225-rewardcenter/.test(slIdx) && /study\.js\?v=20270101-season3/.test(slIdx) && /style\.css\?v=20270101-season3/.test(slIdx), "study-lab cache busters");
   const vh = fs.readFileSync(path.join(en, "vocab.html"), "utf8");
   assert.ok(/vocab\.js\?v=20261221-stricttimer/.test(vh) && /sync\.js\?v=20261223-geom/.test(vh), "english cache busters");
 });
@@ -1256,7 +1256,7 @@ test("hanja: study-lab·english sync.js CFG/런타임 배선 · study.js/app.js/
   assert.ok(appJs.indexOf('"study_lab_hanja_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 hanja 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert.ok(/study-hanja\.js\?v=20261223-hanja/.test(idx), "index.html study-hanja.js 로드");
-  assert.ok(/study\.js\?v=20261223-omr/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20261223-omr/.test(idx), "20261223-omr 캐시 버스터");
+  assert.ok(/study\.js\?v=20270101-season3/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /style\.css\?v=20270101-season3/.test(idx), "20270101-season3 캐시 버스터");
 });
 
 test("hanja: study-hanja.js 데이터 — 80단어 · id 유일 · 한자/글자수 일치 · 62문항 refs 유효 · 쓰기/획순 필드 없음", () => {
@@ -1356,7 +1356,7 @@ test("geom: study-lab·english sync.js CFG/런타임 배선 · 홈 카드·app.j
   const appJs = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
   assert.ok(appJs.indexOf('"study_lab_geom_viewed_v1"') >= 0, "app.js STUDY_SYNC_KEYS 에 geom 키");
   const idx = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-  assert.ok(/study\.js\?v=20261223-omr/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-title/.test(idx) && /style\.css\?v=20261223-omr/.test(idx), "study-lab 캐시 버스터 (study.js·style.css 20261223-omr · app.js 20261223-title · sync.js 20261223-geom)");
+  assert.ok(/study\.js\?v=20270101-season3/.test(idx) && /sync\.js\?v=20261223-geom/.test(idx) && /app\.js\?v=20261223-title/.test(idx) && /style\.css\?v=20270101-season3/.test(idx), "study-lab 캐시 버스터 (study.js·style.css 20261223-omr · app.js 20261223-title · sync.js 20261223-geom)");
   const css = fs.readFileSync(path.join(__dirname, "..", "style.css"), "utf8");
   assert.ok(css.indexOf(".subject-card.geom") >= 0 && css.indexOf("--geom:") >= 0, "style.css geom 카드 색");
   const gidx = fs.readFileSync(path.join(__dirname, "..", "geom", "index.html"), "utf8");
