@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:42:22.743Z",
+  "updated_at": "2027-01-01T01:42:26.465Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -22,7 +22,7 @@
       "soobin": 2,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 1,
+      "s2_beomgyu": 2,
       "s2_taehyun": 2,
       "s2_soobin": 1,
       "s2_yeonjun": 1,
@@ -34,7 +34,7 @@
       "soobin": 2,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 8,
+      "s2_beomgyu": 9,
       "s2_taehyun": 7,
       "s2_soobin": 1,
       "s2_yeonjun": 1,
@@ -431,10 +431,30 @@
         "card": "s2_taehyun",
         "season": "s2",
         "at": 1798767721934
+      },
+      "SC115": {
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "at": 1798767742886
       }
     },
     "completedCount": 9,
     "history": [
+      {
+        "code": "SC115",
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1798767742886
+      },
       {
         "code": "SC114",
         "member": "taehyun",
@@ -1391,19 +1411,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8617,
-    "bucket_seconds": 8617,
+    "total_seconds": 8618,
+    "bucket_seconds": 8618,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798767733545,
-    "updated_at": 1798767738618,
+    "last_active": 1798767744031,
+    "updated_at": 1798767744108,
     "proof": {
-      "sci_actions": 41,
+      "sci_actions": 43,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 378,
       "discarded_events": 20,
-      "last_action_at": 1798767725320,
+      "last_action_at": 1798767744108,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1424,12 +1444,14 @@
         "SC111": 1,
         "SC112": 1,
         "SC113": 2,
-        "SC114": 3
+        "SC114": 3,
+        "SC115": 1
       },
       "hints": {
         "SC111": true,
         "SC113": true,
-        "SC114": true
+        "SC114": true,
+        "SC115": true
       },
       "explains": {
         "SC105": true,
@@ -1451,12 +1473,14 @@
         "SC111": 1798767510721,
         "SC112": 1798767526690,
         "SC113": 1798767554309,
-        "SC114": 1798767721933
+        "SC114": 1798767721933,
+        "SC115": 1798767742885
       },
       "hintAt": {
         "SC111": 1798767518880,
         "SC113": 1798767538625,
         "SC114": 1798767723794,
+        "SC115": 1798767744108,
         "SC103": 1798767025079,
         "SC106": 1798767152024,
         "SC107": 1798767315997,
