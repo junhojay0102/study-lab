@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T08:53:39.026Z",
+  "updated_at": "2027-01-01T08:53:49.244Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -17,7 +17,7 @@
       "s2_hueningkai": 4
     },
     "dup": {
-      "beomgyu": 6,
+      "beomgyu": 7,
       "taehyun": 1,
       "soobin": 1,
       "yeonjun": 1,
@@ -29,7 +29,7 @@
       "s2_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 17,
+      "beomgyu": 18,
       "taehyun": 6,
       "soobin": 6,
       "yeonjun": 1,
@@ -539,10 +539,30 @@
         "card": "beomgyu",
         "season": "s1",
         "at": 1798793612725
+      },
+      "KR303": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1798793626745
       }
     },
     "completedCount": 10,
     "history": [
+      {
+        "code": "KR303",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 7,
+        "special": false,
+        "at": 1798793626745
+      },
       {
         "code": "KR302",
         "member": "beomgyu",
@@ -1835,19 +1855,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9204,
-    "bucket_seconds": 43,
+    "total_seconds": 9215,
+    "bucket_seconds": 54,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798793614299,
-    "updated_at": 1798793615023,
+    "last_active": 1798793626653,
+    "updated_at": 1798793626744,
     "proof": {
       "sci_actions": 75,
-      "kor_actions": 15,
+      "kor_actions": 16,
       "vocab_actions": 182,
       "discarded_seconds": 518,
       "discarded_events": 30,
-      "last_action_at": 1798793615023,
+      "last_action_at": 1798793626744,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1994,7 +2014,8 @@
         "KR214": 3,
         "KR215": 0,
         "KR301": 2,
-        "KR302": 0
+        "KR302": 0,
+        "KR303": 2
       },
       "hints": {
         "KR116": true,
@@ -2241,7 +2262,8 @@
         "KR214": 1798766491180,
         "KR215": 1798766501069,
         "KR301": 1798793594886,
-        "KR302": 1798793612722
+        "KR302": 1798793612722,
+        "KR303": 1798793626744
       },
       "hintAt": {
         "KR302": 1798793616550
@@ -2260,7 +2282,7 @@
     },
     "updated_at": {
       "science": 1798768318323,
-      "korean": 1798793612834
+      "korean": 1798793626834
     }
   },
   "vocab": {
