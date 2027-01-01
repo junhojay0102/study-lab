@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:26:01.049Z",
+  "updated_at": "2027-01-01T01:26:40.943Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -23,9 +23,9 @@
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 0,
-      "s2_taehyun": 4,
+      "s2_taehyun": 0,
       "s2_soobin": 0,
-      "s2_yeonjun": 0,
+      "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
     "dupSeq": {
@@ -35,9 +35,9 @@
       "yeonjun": 0,
       "hueningkai": 0,
       "s2_beomgyu": 7,
-      "s2_taehyun": 4,
+      "s2_taehyun": 5,
       "s2_soobin": 0,
-      "s2_yeonjun": 0,
+      "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
     "special": {},
@@ -351,6 +351,26 @@
     },
     "completedCount": 8,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "yeonjun",
+        "card": "s2_yeonjun",
+        "season": "s2",
+        "grade": "SR",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "deducted": [
+          {
+            "card": "s2_taehyun",
+            "n": 4
+          }
+        ],
+        "at": 1798766798293
+      },
       {
         "type": "exchange",
         "code": "교환",
