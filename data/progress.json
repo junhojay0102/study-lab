@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:23:11.322Z",
+  "updated_at": "2027-01-01T01:23:27.060Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -22,7 +22,7 @@
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 3,
+      "s2_beomgyu": 4,
       "s2_taehyun": 4,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
@@ -34,7 +34,7 @@
       "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 5,
+      "s2_beomgyu": 6,
       "s2_taehyun": 4,
       "s2_soobin": 0,
       "s2_yeonjun": 0,
@@ -341,10 +341,30 @@
         "card": "beomgyu",
         "season": "s1",
         "at": 1798766501072
+      },
+      "KR216": {
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "at": 1798766606770
       }
     },
     "completedCount": 7,
     "history": [
+      {
+        "code": "KR216",
+        "member": "beomgyu",
+        "card": "s2_beomgyu",
+        "season": "s2",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 4,
+        "special": false,
+        "at": 1798766606770
+      },
       {
         "code": "KR215",
         "member": "beomgyu",
@@ -1031,19 +1051,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8284,
-    "bucket_seconds": 8284,
+    "total_seconds": 8301,
+    "bucket_seconds": 8301,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798766588161,
-    "updated_at": 1798766588236,
+    "last_active": 1798766604285,
+    "updated_at": 1798766604391,
     "proof": {
       "sci_actions": 7,
-      "kor_actions": 11,
+      "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 71,
       "discarded_events": 7,
-      "last_action_at": 1798766588236,
+      "last_action_at": 1798766604391,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1286,6 +1306,32 @@
           "model": "gemini-3.5-flash-lite",
           "fallback": false,
           "ts": 1797858092914
+        },
+        "KR216": {
+          "source": "ai",
+          "level": "중",
+          "score": 0.5,
+          "criteria": [
+            {
+              "index": 1,
+              "met": false,
+              "note": "기표와 기의를 소리와 개념이 아닌 '뇌에서 생각하고 있는 개념과 실제로 쓰는 언어의 차이'로 잘못 이해함"
+            },
+            {
+              "index": 2,
+              "met": true,
+              "note": "나무와 tree(트리)의 예시를 활용하여 둘 사이에 필연적인 연관성이 없음을 언급함"
+            },
+            {
+              "index": 3,
+              "met": true,
+              "note": "소와 개 등의 예시를 들며 다른 기호와의 구별을 통한 의미 형성을 서술함"
+            }
+          ],
+          "feedback": "구체적인 예시를 들어 언어의 자의성과 차이의 개념을 잘 설명해 주었어요. 하지만 첫 부분에서 기표와 기의의 개념을 정확하게 서술하지 못한 점이 조금 아쉬워요.",
+          "model": "gemini-3.5-flash-lite",
+          "fallback": false,
+          "ts": 1798766606770
         }
       },
       "memos": {
@@ -1308,7 +1354,9 @@
       "essayAt": {
         "KR216": 1798766588233
       },
-      "gradeAt": {},
+      "gradeAt": {
+        "KR216": 1798766606770
+      },
       "memoAt": {},
       "highlightAt": {
         "KR8:1": 1798766431048
