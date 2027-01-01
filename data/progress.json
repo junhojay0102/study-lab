@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:21:56.029Z",
+  "updated_at": "2027-01-01T01:21:59.551Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1304,7 +1304,9 @@
       },
       "hintAt": {},
       "explainAt": {},
-      "essayAt": {},
+      "essayAt": {
+        "KR216": 1798766517962
+      },
       "gradeAt": {},
       "memoAt": {},
       "highlightAt": {
