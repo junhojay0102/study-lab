@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:35:20.121Z",
+  "updated_at": "2027-01-01T01:35:29.641Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -17,7 +17,7 @@
       "s2_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 1,
+      "beomgyu": 2,
       "taehyun": 4,
       "soobin": 2,
       "yeonjun": 0,
@@ -29,7 +29,7 @@
       "s2_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 10,
+      "beomgyu": 11,
       "taehyun": 4,
       "soobin": 2,
       "yeonjun": 0,
@@ -389,10 +389,30 @@
         "card": "soobin",
         "season": "s1",
         "at": 1798767317006
+      },
+      "SC108": {
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "at": 1798767325634
       }
     },
     "completedCount": 8,
     "history": [
+      {
+        "code": "SC108",
+        "member": "beomgyu",
+        "card": "beomgyu",
+        "season": "s1",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 2,
+        "special": false,
+        "at": 1798767325634
+      },
       {
         "code": "SC107",
         "member": "soobin",
@@ -1251,19 +1271,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8457,
-    "bucket_seconds": 8457,
+    "total_seconds": 8465,
+    "bucket_seconds": 8465,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798767316939,
-    "updated_at": 1798767317006,
+    "last_active": 1798767325590,
+    "updated_at": 1798767325634,
     "proof": {
-      "sci_actions": 22,
+      "sci_actions": 23,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 322,
       "discarded_events": 17,
-      "last_action_at": 1798767317006,
+      "last_action_at": 1798767325634,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1277,7 +1297,8 @@
         "SC104": 1,
         "SC105": 3,
         "SC106": 2,
-        "SC107": 1
+        "SC107": 1,
+        "SC108": 1
       },
       "hints": {},
       "explains": {
@@ -1290,7 +1311,8 @@
         "SC104": 1798767033501,
         "SC105": 1798767042582,
         "SC106": 1798767153234,
-        "SC107": 1798767317005
+        "SC107": 1798767317005,
+        "SC108": 1798767325634
       },
       "hintAt": {
         "SC103": 1798767025079,
@@ -1590,7 +1612,7 @@
       }
     },
     "updated_at": {
-      "science": 1798767314323,
+      "science": 1798767326323,
       "korean": 1798766589046
     }
   },
