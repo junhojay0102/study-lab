@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:29:35.778Z",
+  "updated_at": "2027-01-01T01:29:53.062Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -8,7 +8,7 @@
       "beomgyu": 4,
       "taehyun": 4,
       "soobin": 4,
-      "yeonjun": 0,
+      "yeonjun": 1,
       "hueningkai": 4,
       "s2_beomgyu": 4,
       "s2_taehyun": 4,
@@ -347,10 +347,30 @@
         "card": "s2_beomgyu",
         "season": "s2",
         "at": 1798766606770
+      },
+      "SC101": {
+        "member": "yeonjun",
+        "card": "yeonjun",
+        "season": "s1",
+        "at": 1798766990619
       }
     },
     "completedCount": 8,
     "history": [
+      {
+        "code": "SC101",
+        "member": "yeonjun",
+        "card": "yeonjun",
+        "season": "s1",
+        "grade": "SR",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1798766990619
+      },
       {
         "type": "exchange",
         "code": "교환",
@@ -1111,29 +1131,33 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8301,
-    "bucket_seconds": 8301,
+    "total_seconds": 8304,
+    "bucket_seconds": 8304,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798766967742,
-    "updated_at": 1798766972702,
+    "last_active": 1798766990571,
+    "updated_at": 1798766990618,
     "proof": {
-      "sci_actions": 7,
+      "sci_actions": 8,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 291,
       "discarded_events": 13,
-      "last_action_at": 1798766604391,
+      "last_action_at": 1798766990618,
       "idle_cap_s": 90,
       "version": 2
     }
   },
   "study_lab": {
     "science": {
-      "answers": {},
+      "answers": {
+        "SC101": 3
+      },
       "hints": {},
       "explains": {},
-      "answerAt": {},
+      "answerAt": {
+        "SC101": 1798766990616
+      },
       "hintAt": {},
       "explainAt": {}
     },
@@ -1423,7 +1447,7 @@
       }
     },
     "updated_at": {
-      "science": 0,
+      "science": 1798766990706,
       "korean": 1798766589046
     }
   },
