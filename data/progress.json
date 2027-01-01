@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:51:53.363Z",
+  "updated_at": "2027-01-01T01:52:00.382Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -23,7 +23,7 @@
       "yeonjun": 1,
       "hueningkai": 1,
       "s2_beomgyu": 0,
-      "s2_taehyun": 0,
+      "s2_taehyun": 1,
       "s2_soobin": 3,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
@@ -35,7 +35,7 @@
       "yeonjun": 1,
       "hueningkai": 1,
       "s2_beomgyu": 11,
-      "s2_taehyun": 10,
+      "s2_taehyun": 11,
       "s2_soobin": 3,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
@@ -521,10 +521,30 @@
         "card": "beomgyu",
         "season": "s1",
         "at": 1798768311003
+      },
+      "SC130": {
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "at": 1798768317806
       }
     },
     "completedCount": 10,
     "history": [
+      {
+        "code": "SC130",
+        "member": "taehyun",
+        "card": "s2_taehyun",
+        "season": "s2",
+        "grade": "N+",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1798768317806
+      },
       {
         "code": "SC129",
         "member": "beomgyu",
@@ -1775,19 +1795,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9155,
-    "bucket_seconds": 9155,
+    "total_seconds": 9161,
+    "bucket_seconds": 9161,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798768310723,
-    "updated_at": 1798768311003,
+    "last_active": 1798768317673,
+    "updated_at": 1798768317806,
     "proof": {
-      "sci_actions": 74,
+      "sci_actions": 75,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 409,
       "discarded_events": 27,
-      "last_action_at": 1798768311003,
+      "last_action_at": 1798768317806,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1823,7 +1843,8 @@
         "SC126": 2,
         "SC127": 3,
         "SC128": 3,
-        "SC129": 1
+        "SC129": 1,
+        "SC130": 1
       },
       "hints": {
         "SC111": true,
@@ -1868,7 +1889,8 @@
         "SC126": 1798768260490,
         "SC127": 1798768274160,
         "SC128": 1798768287310,
-        "SC129": 1798768311003
+        "SC129": 1798768311003,
+        "SC130": 1798768317805
       },
       "hintAt": {
         "SC111": 1798767518880,
@@ -2191,7 +2213,7 @@
       }
     },
     "updated_at": {
-      "science": 1798768311323,
+      "science": 1798768318323,
       "korean": 1798766589046
     }
   },
