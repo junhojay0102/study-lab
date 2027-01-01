@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2026-12-30T08:14:31.282Z",
+  "updated_at": "2027-01-01T00:28:56.928Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -975,8 +975,8 @@
     "bucket_seconds": 8112,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798618423378,
-    "updated_at": 1798618424138,
+    "last_active": 1798759908411,
+    "updated_at": 1798759909862,
     "proof": {
       "sci_actions": 7,
       "kor_actions": 0,
@@ -2691,7 +2691,7 @@
     },
     "customSets": [],
     "poca": {
-      "streak": 1
+      "streak": 0
     },
     "pref": {
       "quizDir": "en2ko",
@@ -2759,7 +2759,7 @@
         "total": 21
       }
     },
-    "updatedAt": 1798254514617
+    "updatedAt": 1798702396150
   },
   "listStars": {
     "v": 1,
