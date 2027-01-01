@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:46:41.465Z",
+  "updated_at": "2027-01-01T01:47:01.418Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -14,28 +14,28 @@
       "s2_taehyun": 4,
       "s2_soobin": 4,
       "s2_yeonjun": 4,
-      "s2_hueningkai": 0
+      "s2_hueningkai": 4
     },
     "dup": {
-      "beomgyu": 2,
-      "taehyun": 4,
-      "soobin": 4,
+      "beomgyu": 1,
+      "taehyun": 0,
+      "soobin": 0,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 3,
-      "s2_taehyun": 4,
+      "s2_beomgyu": 0,
+      "s2_taehyun": 0,
       "s2_soobin": 1,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 11,
-      "taehyun": 4,
-      "soobin": 4,
+      "beomgyu": 12,
+      "taehyun": 5,
+      "soobin": 5,
       "yeonjun": 0,
       "hueningkai": 0,
-      "s2_beomgyu": 10,
-      "s2_taehyun": 9,
+      "s2_beomgyu": 11,
+      "s2_taehyun": 10,
       "s2_soobin": 1,
       "s2_yeonjun": 1,
       "s2_hueningkai": 0
@@ -469,8 +469,92 @@
         "at": 1798767999090
       }
     },
-    "completedCount": 9,
+    "completedCount": 10,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "hueningkai",
+        "card": "s2_hueningkai",
+        "season": "s2",
+        "grade": "SSR",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "s2_beomgyu",
+            "n": 3
+          },
+          {
+            "card": "beomgyu",
+            "n": 1
+          }
+        ],
+        "at": 1798768019018
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "hueningkai",
+        "card": "s2_hueningkai",
+        "season": "s2",
+        "grade": "SSR",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "s2_taehyun",
+            "n": 4
+          }
+        ],
+        "at": 1798768018198
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "hueningkai",
+        "card": "s2_hueningkai",
+        "season": "s2",
+        "grade": "SSR",
+        "total": 2,
+        "progress": 2,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "soobin",
+            "n": 4
+          }
+        ],
+        "at": 1798768017668
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "hueningkai",
+        "card": "s2_hueningkai",
+        "season": "s2",
+        "grade": "SSR",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "taehyun",
+            "n": 4
+          }
+        ],
+        "at": 1798768016398
+      },
       {
         "code": "SC120",
         "member": "beomgyu",
