@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:30:48.587Z",
+  "updated_at": "2027-01-01T01:31:02.937Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1215,14 +1215,14 @@
     "bucket_seconds": 8344,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798767044197,
-    "updated_at": 1798767045082,
+    "last_active": 1798767059382,
+    "updated_at": 1798767060256,
     "proof": {
       "sci_actions": 16,
       "kor_actions": 12,
       "vocab_actions": 182,
-      "discarded_seconds": 296,
-      "discarded_events": 14,
+      "discarded_seconds": 312,
+      "discarded_events": 16,
       "last_action_at": 1798767045082,
       "idle_cap_s": 90,
       "version": 2
