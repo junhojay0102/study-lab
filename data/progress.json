@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T02:37:59.904Z",
+  "updated_at": "2027-01-01T02:55:42.604Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1799,8 +1799,8 @@
     "bucket_seconds": 9161,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798771032645,
-    "updated_at": 1798771033185,
+    "last_active": 1798772140344,
+    "updated_at": 1798772140630,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 12,
@@ -3805,36 +3805,36 @@
   },
   "reward": {
     "v": 1,
-    "seq": 30,
+    "seq": 31,
     "receipt": {
       "payload": {
         "alg": "RS256",
         "bonus_pieces_total": 8,
-        "bucket_study_seconds": 8301,
-        "completed_cards": 8,
+        "bucket_study_seconds": 9161,
+        "completed_cards": 10,
         "enabled": true,
-        "event_at": "2027-01-01T10:26:53+09:00",
-        "event_id": "ev_mycbbg5l_16b4fa2cc69ab38948db",
+        "event_at": "2027-01-01T11:54:40+09:00",
+        "event_id": "ev_mycegc4o_a432301474922433e765",
         "hyp_claims_count": 8,
         "iss": "study-gate-oracle",
-        "issued_at": "2027-01-01T10:26:53+09:00",
+        "issued_at": "2027-01-01T11:54:40+09:00",
         "key_fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
         "kind": "study",
-        "prev_hash": "274b2bebb7b9943c4a9cc2359289d51abdb1defead4272b4b960be07d6492ed8",
-        "receipt_id": "rcpt_80b53d74fa3ca4b1",
+        "prev_hash": "652be6ea67c78b9217eef3c62858f15a3eff891c49374fae3557414d08b44e37",
+        "receipt_id": "rcpt_5c31747d06e23cfd",
         "redemption_seq": 0,
-        "seq": 30,
-        "tickets_balance": 1,
-        "tickets_earned": 1,
+        "seq": 31,
+        "tickets_balance": 2,
+        "tickets_earned": 2,
         "tickets_spent": 0,
-        "total_study_seconds": 8301,
+        "total_study_seconds": 9161,
         "typ": "reward-receipt",
         "v": 1
       },
-      "signature": "gXGgOIzOA4zowcOzvjthQ6WMD+hVWPXMFfON5mffhqFb+p7JHMQy9A1T7ngdaXqMZ4tYARB59Cja+z9B3WtZmz5/pLrULQ7rUxbQd15oIAabG4r5UbveeQ1W9DPS36DnfHx1NcfEx7jx2KTwdEUJWsh6wvMiizlyEnITzqo623RVAznAwDpNqnK5s69BWKSdXRMflU9u0UGCh7OBesAznuJeuNLRCgeMXsFCZGiBqVJVliho8RtotUVWCnpPDK+3RkF533ZxqrLK2jPkDSuUJekXYxNn26JMB9DnLg6eFxgrxXS5K/86Xw53oG85z4/LpX41TdCYTQfYoXHDkE9ODw=="
+      "signature": "w7Mh6HJwllOOarIQFMBt/eGIBeCg8JBqep9lsrgGYf/LyKkyLnANSf6O9NE9PkStWJknmX/2/sng3zEC62piwUd+Z3c9GqTxu6YIC9stx408pjy4/gUdR+76f9jswi1BWJORqOeOqmaFUr0gnJ68NuQEuyrX4CETGJ78tx4p0L20Y8O5d1rFrHgxS3hWRpMx3RsmMWn02/rsAms+XqIVLwzi1iLjLhDe5hDdT4nP0WIjth2cwa4eIC6xIt717wxMi7P21N7oLqEab96L2z9SY1IJbH3uNfMVbw+Q0Xu79p6aCkcc+CkO6Q/+tqA/E/NweK365ty5wZQylBR2l59KAg=="
     },
     "verified": true,
-    "verified_at": 1798766866904,
+    "verified_at": 1798772138124,
     "fingerprint": "3b48f667f52f0c5879ac734dd2890da929e845dbcd8bfe05494677aa93cd8bd1",
     "error": ""
   }
