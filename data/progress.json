@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:51:21.401Z",
+  "updated_at": "2027-01-01T01:51:29.471Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -21,7 +21,7 @@
       "taehyun": 1,
       "soobin": 1,
       "yeonjun": 1,
-      "hueningkai": 0,
+      "hueningkai": 1,
       "s2_beomgyu": 0,
       "s2_taehyun": 0,
       "s2_soobin": 3,
@@ -33,7 +33,7 @@
       "taehyun": 6,
       "soobin": 6,
       "yeonjun": 1,
-      "hueningkai": 0,
+      "hueningkai": 1,
       "s2_beomgyu": 11,
       "s2_taehyun": 10,
       "s2_soobin": 3,
@@ -509,10 +509,30 @@
         "card": "s2_soobin",
         "season": "s2",
         "at": 1798768274160
+      },
+      "SC128": {
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "at": 1798768287311
       }
     },
     "completedCount": 10,
     "history": [
+      {
+        "code": "SC128",
+        "member": "hueningkai",
+        "card": "hueningkai",
+        "season": "s1",
+        "grade": "SSR",
+        "total": 4,
+        "progress": 4,
+        "completed": false,
+        "duplicate": true,
+        "dup": 1,
+        "special": false,
+        "at": 1798768287311
+      },
       {
         "code": "SC127",
         "member": "soobin",
@@ -1735,19 +1755,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9119,
-    "bucket_seconds": 9119,
+    "total_seconds": 9131,
+    "bucket_seconds": 9131,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798768275724,
-    "updated_at": 1798768275846,
+    "last_active": 1798768286722,
+    "updated_at": 1798768287310,
     "proof": {
-      "sci_actions": 71,
+      "sci_actions": 72,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 409,
       "discarded_events": 27,
-      "last_action_at": 1798768275846,
+      "last_action_at": 1798768287310,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1781,7 +1801,8 @@
         "SC124": 1,
         "SC125": 1,
         "SC126": 2,
-        "SC127": 3
+        "SC127": 3,
+        "SC128": 3
       },
       "hints": {
         "SC111": true,
@@ -1824,7 +1845,8 @@
         "SC124": 1798768137922,
         "SC125": 1798768195138,
         "SC126": 1798768260490,
-        "SC127": 1798768274160
+        "SC127": 1798768274160,
+        "SC128": 1798768287310
       },
       "hintAt": {
         "SC111": 1798767518880,
@@ -1847,7 +1869,6 @@
         "SC110": 1798767374950,
         "SC113": 1798767549367,
         "SC114": 1798767725320,
-        "SC127": 1798768278883,
         "SC103": 1798767025079,
         "SC106": 1798767152024,
         "SC107": 1798767315997,
@@ -1856,7 +1877,8 @@
         "SC123": 1798768124075,
         "SC124": 1798768131272,
         "SC125": 1798768194281,
-        "SC126": 1798768259485
+        "SC126": 1798768259485,
+        "SC127": 1798768278883
       }
     },
     "korean": {
@@ -2145,7 +2167,7 @@
       }
     },
     "updated_at": {
-      "science": 1798768279324,
+      "science": 1798768287353,
       "korean": 1798766589046
     }
   },
