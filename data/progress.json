@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-01T01:39:12.917Z",
+  "updated_at": "2027-01-01T01:39:16.577Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -8,7 +8,7 @@
       "beomgyu": 4,
       "taehyun": 4,
       "soobin": 4,
-      "yeonjun": 3,
+      "yeonjun": 4,
       "hueningkai": 4,
       "s2_beomgyu": 4,
       "s2_taehyun": 4,
@@ -419,10 +419,30 @@
         "card": "s2_soobin",
         "season": "s2",
         "at": 1798767526690
+      },
+      "SC113": {
+        "member": "yeonjun",
+        "card": "yeonjun",
+        "season": "s1",
+        "at": 1798767554309
       }
     },
-    "completedCount": 8,
+    "completedCount": 9,
     "history": [
+      {
+        "code": "SC113",
+        "member": "yeonjun",
+        "card": "yeonjun",
+        "season": "s1",
+        "grade": "SR",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "special": false,
+        "at": 1798767554309
+      },
       {
         "code": "SC112",
         "member": "soobin",
@@ -1351,19 +1371,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 8607,
-    "bucket_seconds": 8607,
+    "total_seconds": 8612,
+    "bucket_seconds": 8612,
     "reset_seq": 0,
     "spent_seq": 0,
-    "last_active": 1798767548799,
-    "updated_at": 1798767549367,
+    "last_active": 1798767553856,
+    "updated_at": 1798767554309,
     "proof": {
-      "sci_actions": 37,
+      "sci_actions": 38,
       "kor_actions": 12,
       "vocab_actions": 182,
       "discarded_seconds": 347,
       "discarded_events": 18,
-      "last_action_at": 1798767549367,
+      "last_action_at": 1798767554309,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -1382,7 +1402,8 @@
         "SC109": 2,
         "SC110": 3,
         "SC111": 1,
-        "SC112": 1
+        "SC112": 1,
+        "SC113": 2
       },
       "hints": {
         "SC111": true,
@@ -1406,7 +1427,7 @@
         "SC110": 1798767373065,
         "SC111": 1798767510721,
         "SC112": 1798767526690,
-        "SC113": 1798767537849
+        "SC113": 1798767554309
       },
       "hintAt": {
         "SC111": 1798767518880,
