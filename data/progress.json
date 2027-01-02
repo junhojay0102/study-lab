@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:06:08.617Z",
+  "updated_at": "2027-01-02T10:06:12.109Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9642,
-    "bucket_seconds": 481,
+    "total_seconds": 9648,
+    "bucket_seconds": 487,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884365939,
-    "updated_at": 1798884365972,
+    "last_active": 1798884371675,
+    "updated_at": 1798884371764,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 216,
+      "vocab_actions": 218,
       "discarded_seconds": 645,
       "discarded_events": 35,
-      "last_action_at": 1798884365972,
+      "last_action_at": 1798884371764,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4321,6 +4321,24 @@
         "lapses": 0,
         "last": 1798884365967,
         "due": 1798884965967
+      },
+      "d27-35": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884368775,
+        "due": 1798884968775
+      },
+      "d27-36": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884371761,
+        "due": 1798884971761
       }
     },
     "customSets": [],
@@ -4335,11 +4353,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 348,
+      "answered": 350,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798884365972,
+      "updatedAt": 1798884371764,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4387,9 +4405,9 @@
           "d27-39",
           "d27-40"
         ],
-        "idx": 34,
+        "idx": 36,
         "correct": 4,
-        "wrong": 30,
+        "wrong": 32,
         "wrongIds": [
           "d27-03",
           "d27-04",
@@ -4420,9 +4438,11 @@
           "d27-31",
           "d27-32",
           "d27-33",
-          "d27-34"
+          "d27-34",
+          "d27-35",
+          "d27-36"
         ],
-        "total": 34
+        "total": 36
       }
     },
     "updatedAt": 1798884366354
