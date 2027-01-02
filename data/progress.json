@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:06:50.416Z",
+  "updated_at": "2027-01-02T10:06:54.638Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9676,
-    "bucket_seconds": 515,
+    "total_seconds": 9681,
+    "bucket_seconds": 520,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884408281,
-    "updated_at": 1798884408358,
+    "last_active": 1798884414162,
+    "updated_at": 1798884414260,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 224,
+      "vocab_actions": 226,
       "discarded_seconds": 646,
       "discarded_events": 36,
-      "last_action_at": 1798884408358,
+      "last_action_at": 1798884414260,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4053,13 +4053,13 @@
         "due": 1798885008355
       },
       "d27-05": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798796834297,
-        "due": 1798797434297
+        "state": 3,
+        "S": 0.2557118943080126,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798884410575,
+        "due": 1798885010575
       },
       "d27-06": {
         "state": 2,
@@ -4071,13 +4071,13 @@
         "due": 1798843906612.547
       },
       "d27-07": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798796840181,
-        "due": 1798797440181
+        "state": 3,
+        "S": 0.25570975468691776,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798884414255,
+        "due": 1798885014255
       },
       "d27-08": {
         "state": 2,
@@ -4389,11 +4389,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 356,
+      "answered": 358,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798884408359,
+      "updatedAt": 1798884414260,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4455,14 +4455,16 @@
           "d28-39",
           "d28-40"
         ],
-        "idx": 2,
+        "idx": 4,
         "correct": 0,
-        "wrong": 2,
+        "wrong": 4,
         "wrongIds": [
           "d27-03",
-          "d27-04"
+          "d27-04",
+          "d27-05",
+          "d27-07"
         ],
-        "total": 2
+        "total": 4
       }
     },
     "updatedAt": 1798884408376
