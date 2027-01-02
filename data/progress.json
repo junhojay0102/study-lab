@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:10:06.110Z",
+  "updated_at": "2027-01-02T10:10:10.293Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9813,
-    "bucket_seconds": 652,
+    "total_seconds": 9817,
+    "bucket_seconds": 656,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884602613,
-    "updated_at": 1798884602692,
+    "last_active": 1798884606493,
+    "updated_at": 1798884606574,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 253,
+      "vocab_actions": 254,
       "discarded_seconds": 646,
       "discarded_events": 36,
-      "last_action_at": 1798884602692,
+      "last_action_at": 1798884606574,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4528,11 +4528,20 @@
         "lapses": 0,
         "last": 1798884602690,
         "due": 1798885202690
+      },
+      "d28-18": {
+        "state": 2,
+        "S": 3.1262,
+        "D": 5.314577829570867,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884606568,
+        "due": 1799009006265.4954
       }
     },
     "customSets": [],
     "poca": {
-      "streak": 7
+      "streak": 8
     },
     "pref": {
       "quizDir": "en2ko",
@@ -4542,11 +4551,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 385,
-      "correct": 168
+      "answered": 386,
+      "correct": 169
     },
     "activeSession": {
-      "updatedAt": 1798884602692,
+      "updatedAt": 1798884606574,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4608,8 +4617,8 @@
           "d28-39",
           "d28-40"
         ],
-        "idx": 31,
-        "correct": 3,
+        "idx": 32,
+        "correct": 4,
         "wrong": 28,
         "wrongIds": [
           "d27-03",
@@ -4641,7 +4650,7 @@
           "d28-16",
           "d28-17"
         ],
-        "total": 31
+        "total": 32
       }
     },
     "updatedAt": 1798884596354
