@@ -486,3 +486,17 @@ CHROME_PATH=... QA_OUT=downloads/study-lab-qa python3 qa/qa_study_360.py
 - 수정: 미완성 → `다음 조각까지 N개 · 4조각 모으면 포카 1장 완성!` · 완성 → `완성 카드로 도감 등록! 이 카드 조각이 더 나오면 여분 중복 +1 · 4개 모으면 스페셜 업그레이드 or 교환`(완성 시 dup 은 지급되지 않음) · 여분 중복 → dupHint(1~3개 / 4개 이상 / 이미 스페셜인 카드 구분) 하나로 통일해 sub·banner 에 사용.
 - `style.css` 의 2×2 타일(`.poca-art`, 7/11 = 0.636 · 50% 절대 배치)은 이상 없어 무수정.
 - 캐시 버스터 `index.html` `poca.js?v=20261226-pocafix`. 검증: `work/pocafix-qa/qa.py` (`Poca.showAward` 5케이스 — 1/4·3/4·4/4 완성·여분 중복 +1/4개) 로컬·라이브 PASS.
+
+
+### 🃏 포카 시즌 3·4 (STAR 2019 · LULLABY) — 4시즌 20장 · 시청권 최대 4장 (2027-01-02)
+
+- 사용자 승인: 미리보기 10장 `"오 너므 좋다 배포 ㄱㄱㄱ"` · 룰렛 확장 `"어 같이 확정해줘"` · 시청권 상한 **`B. 20장 · 시청권 최대 4장 (5장 = 1장 유지)`** 확정(2027-01-02).
+- 이미지 10장: `downloads/poca_s3_s4/s3_*.webp`·`s4_*.webp` → `images/poca/s3-*.webp`·`s4-*.webp` (509×800 WEBP q86 · manifest 바이트 일치 · 시즌 3 `STAR 2019` CROWN 그린 ver. 5장 · 시즌 4 `LULLABY` TEMPTATION Lullaby 4장 + 연준 NO LABELS 새깅룩).
+- **`poca.js`**: `SEASONS` 4시즌(`s3 STAR 2019` · `s4 LULLABY`) · `cardOf` `seasonById` 일반화 · `pickSeason`/`seasonProb` = **미완성 weight 10(1.0) · 완성 weight 3(0.3)** → 누적 가중치 경계 `floor(cum*100/total)` 정수 눈금(오라클 `hyp_score_sync.py` 와 동일 계산 · 전부 미완성·전부 완성이면 25%씩 · 3미완성 1완성 = 30/30/30/10) · 탭 `전체 (20)` + 시즌 1~4 각 `(5)` · 탭 클릭 `seasonById(s)` · kicker `시즌 1 ~ 시즌 4` · 규칙 문구 · history 시즌 칩 · 업그레이드 flash 시즌 일반화 · `seasonBias` 제거(`seasonWeights`·`seasonProb` 노출).
+- **`style.css`**: `.poca-season-chip.s3`(민트-그린) · `.s4`(딥퍼플-핑크) · 탭 2열(`전체` full-width + 시즌 2×2).
+- **`sync.js`**(english 바이트 동일): `POCA_CARD_IDS` **20장**(s3_* · s4_* 10개 추가) — 기존 시즌 1·2 완성 10장 · dup · dupSeq · special · awardedQuestions · history 100% 보존, 새 카드는 0에서 병합(실제 `sync-data` 스냅샷 병합 시뮬로 확인).
+- **`reward.js`**: `CARDS_TOTAL 10 → 20` (5장 = 시청권 1장 유지 · 최대 4장). 캐시 버스터 `poca.js`·`reward.js`·`style.css`·`sync.js`·`geom` = `20270102-poca34`.
+- **오라클**(백업 `app.py.bak-20270102-poca4` · `hyp_score_sync.py.bak-20270102-poca4` · `tests/test_hyp_score_sync.py.bak-20270102-poca4` · `reward_data.json.bak-20270102-poca4`): `hyp_score_sync.py` 4시즌 20장 ID · `season_weights`/`season_bounds`/`season_probs`/`draw_piece` 20장 추첨 · `__version__ 2027.01.02.1` / `app.py` `REWARD_CARDS_TOTAL 10 → 20`(`REWARD_MAX_TICKETS = 4`) · `public_reward_state.max_tickets` 추가 · 최대 20장→4장 문구 동적화 · claim 409 `%d/%d장` → `study-gate` 재시작 `active` · `/study/health` 200(`ledger seq 36 · verified true · tickets_balance 1`) · `/study/reward/` 200(`cards_total 20 · max_tickets 4 · completed_cards 10 · tickets_balance 1`) · `/cdb/` 200 · `/afk/state` 403(기존 PIN 보호) · **`reward_data.json` 보상 데이터 무변경**(completed_cards 10 · redemption_seq 1 · ledger seq 36 · hyp_awards 4건 claim 동일 · 정기 `github-check` 타임스탬프만 갱신).
+- **검증**: `qa/test_poca_v2_logic.py` **141/141 PASS** · `qa/sync.test.js` 포카 20장 병합 테스트 추가 · 오라클 단위 + 패치 통합 테스트 **11/11 OK** · Playwright 360×800 `qa/qa_poca_s34_360.py` 로컬 **62/62** · 라이브 **62/62 PASS**(study-lab `4a47fdc` · english `59811a4` · Pages `built` · 콘솔 오류 0 · 가로 넘침 0 · 포카 이미지 20장 HTTP 200/디코드 · 새 10장 509×800 · 전체 (20)·시즌 3·4 탭 전환 · HYP 룰렛 20칸(18°) → s3_yeonjun 결과 `S3 · 시즌 3 · STAR 2019` · 시청권 20장 완성 → 4장).
+- 스크린샷: `downloads/poca-s3-s4-deploy-qa/` (`01_studylab_binder_all_20.png` · `02_studylab_binder_s3_tab.png` · `03_studylab_binder_s4_tab.png` · `06_english_hyp_roulette_20.png` · `07_english_hyp_result_s3.png`).
+- 바로 가기: https://junhojay0102.github.io/study-lab/ · https://junhojay0102.github.io/english/vocab.html · http://151.145.74.100:5000/study/reward/
