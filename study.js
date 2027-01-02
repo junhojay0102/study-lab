@@ -1,8 +1,10 @@
-/*! study-lab · 📖 개념·연습 공부 모드 (과학 6단원 30문항 + 국어 8세트 32문항 · 시즌 1 + 시즌 2)
+/*! study-lab · 📖 개념·연습 공부 모드 (과학 26단원 110문항 + 국어 24세트 96문항 · 시즌 1~6)
  *  의존: study-science.js(SCIENCE_STUDY) · study-korean.js(KOREAN_STUDY) · gemini.js(StudyGemini)
  *        app.js가 노출하는 StudyLab(goHome·toast·geminiKey·geminiModel·savePref·loadPref)
  *  - 홈(#app)의 과학·국어 공부 카드에서 진입한다.
- *  - 데이터는 SC101~SC130 / KR101~KR116(시즌 1)·KR201~KR216(시즌 2) 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
+ *  - 데이터는 SC101~SC620 / KR101~KR616 코드로 고정되어 학습지·answer-plz·OMR과 공유한다.
+ *    과학: 시즌 1(SC1xx 중1 6단원) · 시즌 2(SC2xx 취약 보강 5단원) · 시즌 4(SC4xx 물리) · 시즌 5(SC5xx 지구과학) · 시즌 6(SC6xx 화학·생명)
+ *    국어: 시즌 1~3(KR1xx~KR3xx) · 시즌 4(KR4xx 문법 심화·추론) · 시즌 5(KR5xx 현대시·현대소설) · 시즌 6(KR6xx 고전·경제 융합)
  *  - 진행 상황(답·힌트·메모·첨삭 결과)은 localStorage에 자동 저장한다.
  */
 (function () {
@@ -343,6 +345,14 @@
     return Math.min(GEOM_CARD_TOTAL, n);
   }
 
+  /* ── 🧪 과학 시즌(1·2 기존 + 4·5·6 심화) — 단원의 season 필드, 없으면 코드(SC2xx)로 판정 ── */
+  const SCI_SEASON_LABEL = { 1: "시즌 1 · 중1 개념", 2: "시즌 2 · 취약 보강", 4: "시즌 4 · 물리", 5: "시즌 5 · 지구과학", 6: "시즌 6 · 화학·생명" };
+  function sciSeasonOf(u) {
+    if (u && u.season) return u.season;
+    return (u && u.codeFrom && u.codeFrom.charAt(2) === "2") ? 2 : 1;
+  }
+  function sciSeasonLabel(sn) { return SCI_SEASON_LABEL[sn] || `시즌 ${sn}`; }
+
   function renderHomeHTML() {
     const sp = progressOf("science");
     const kp = progressOf("korean");
@@ -363,13 +373,19 @@
       const sep = (!prev || (prev.season || 1) !== sn) ? `<span class="sc-step-sep">시즌 ${sn}</span>` : "";
       return sep + `<span class="sc-step">${esc(s.shortTitle)}</span>`;
     }).join("");
+    const sciSteps = sci.units.map(function (u, i) {
+      const prev = i > 0 ? sci.units[i - 1] : null;
+      const sn = sciSeasonOf(u);
+      const sep = (!prev || sciSeasonOf(prev) !== sn) ? `<span class="sc-step-sep">${esc(sciSeasonLabel(sn))}</span>` : "";
+      return sep + `<span class="sc-step">${esc(u.shortTitle)}</span>`;
+    }).join("");
     return `<div class="study-home">
       <section class="subject-cards" aria-label="공부 모드 과목 선택">
         <button type="button" class="subject-card study-card sci" data-study-open="science">
           <div class="sc-top"><span class="sc-emoji">🔬</span><span class="sc-badge">${sci.units.length}단원 · ${sci.questions.length}문항</span></div>
           <h2>과학 · 개념 1회독 + 취약 보강</h2>
-          <p>핵심 개념 카드를 읽고 바로 확인 퀴즈. 생물의 다양성부터 지권의 변화·광합성까지, 이어서 취약 보강(생물 분류·상태 변화·이온·소화·유전)과 계산·그래프 응용까지.</p>
-          <div class="sc-steps">${sci.units.map((u) => `<span class="sc-step">${esc(u.shortTitle)}</span>`).join("")}</div>
+          <p>핵심 개념 카드를 읽고 바로 확인 퀴즈. 생물의 다양성·지권의 변화부터 취약 보강(생물 분류·상태 변화·이온·소화·유전·계산·그래프)에 이어, 시즌 4 물리(힘·부력·운동 그래프·전기 회로·자기장) → 시즌 5 지구과학(지구 내부·기권·해수·달·태양계) → 시즌 6 화학·생명(질량 보존·흡열·발열·신경·호르몬·멘델 유전·생태계) 심화까지.</p>
+          <div class="sc-steps">${sciSteps}</div>
           <div class="study-progress">
             <div class="sp-bar"><div class="sp-fill" style="width:${sp.pct}%"></div></div>
             <div class="sp-text"><span>푼 문항 ${sp.answered}/${sp.total}</span><span>맞힌 문항 ${sp.correct}/${sp.total}</span></div>
@@ -379,7 +395,7 @@
         <button type="button" class="subject-card study-card kor" data-study-open="korean">
           <div class="sc-top"><span class="sc-emoji">📖</span><span class="sc-badge">${kor.sets.length}세트 · ${kc.total}문항</span></div>
           <h2>국어 · 탈내신 교양 비문학</h2>
-          <p>롤스·쿤·카너먼·벤야민, 공리·칸트, 오스트롬, 엔트로피, 소쉬르에 이어 시즌 3은 중등 문법(문장 성분·품사·어절)과 근거·사례 서술형 — 지문 ${kor.sets.length}편, 객관식과 서술형 AI 첨삭.</p>
+          <p>롤스·쿤·카너먼·벤야민에서 시작해 시즌 2 윤리·경제·과학·기호, 시즌 3 중등 문법·파스퇴르·확증 편향, 시즌 4 음운 변동·형태소·귀납·연역·상관과 인과, 시즌 5 현대시(서시·산유화)·현대소설, 시즌 6 고전시가·고전산문(주몽 설화)·수요·공급·죄수의 딜레마까지 — 지문 ${kor.sets.length}편, 객관식과 서술형 AI 첨삭.</p>
           <div class="sc-steps">${korSteps}</div>
           <div class="study-progress">
             <div class="sp-bar"><div class="sp-fill" style="width:${kp.pct}%"></div></div>
@@ -471,7 +487,10 @@
 
     const tabs = units.map((u, i) => {
       const done = u.questions.every((q) => ans[q.code] === q.answer);
-      return `<button type="button" class="unit-tab ${i === ST.sciIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="sci-unit" data-i="${i}" role="tab" aria-selected="${i === ST.sciIdx}">${done ? "✓ " : ""}${u.unitNo}. ${esc(u.shortTitle)}</button>`;
+      const prev = i > 0 ? units[i - 1] : null;
+      const sn = sciSeasonOf(u);
+      const sep = (!prev || sciSeasonOf(prev) !== sn) ? `<span class="unit-tab-sep" aria-hidden="true">${esc(sciSeasonLabel(sn))}</span>` : "";
+      return sep + `<button type="button" class="unit-tab season-${sn} ${i === ST.sciIdx ? "active" : ""} ${done ? "done" : ""}" data-st-action="sci-unit" data-i="${i}" role="tab" aria-selected="${i === ST.sciIdx}">${done ? "✓ " : ""}${u.unitNo}. ${esc(u.shortTitle)}</button>`;
     }).join("");
 
     const points = unit.concept.points.map((p) => `<div class="cc-point"><span class="cc-term">${esc(p.term)}</span><span class="cc-text">${esc(p.text)}</span></div>`).join("");
@@ -484,7 +503,7 @@
       <header class="study-head">
         <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
         <div class="study-head-main">
-          <div class="study-kicker">STUDY MODE · 과학 개념 1회독</div>
+          <div class="study-kicker">STUDY MODE · 과학 개념 1회독 · ${esc(sciSeasonLabel(sciSeasonOf(unit)))}</div>
           <div class="study-title">🔬 중등 과학 · ${esc(unit.title)}</div>
         </div>
         <span class="study-count-pill">${ST.sciIdx + 1}/${units.length} 단원</span>
@@ -709,7 +728,7 @@
     const paras = set.passage.paragraphs.map((p, i) => paragraphHTML(set, p, i)).join("");
     const choiceQs = set.questions.filter((q) => q.type === "choice");
     const essayQs = set.questions.filter((q) => q.type === "essay");
-    /* 세트마다 구성이 다르다: 기존 8세트 = 객관식 3 + 서술형 1 · 시즌 3 문법 = 객관식 4 · 시즌 3 비문학 = 객관식 2 + 서술형 2 */
+    /* 세트마다 구성이 다르다: 기존 8세트 = 객관식 3 + 서술형 1 · 시즌 3 문법 = 객관식 4 · 그 밖의 비문학·문학 세트 = 객관식 2 + 서술형 2 */
     const quizLabel = (choiceQs.length && essayQs.length) ? `객관식 ${choiceQs.length}문항과 서술형 ${essayQs.length}문항` : (choiceQs.length ? `객관식 ${choiceQs.length}문항` : `서술형 ${essayQs.length}문항`);
     const quizTitle = (choiceQs.length && essayQs.length) ? `✏️ 객관식 ${choiceQs.length}문항 + ✍️ 서술형 ${essayQs.length}문항` : (choiceQs.length ? `✏️ 객관식 ${choiceQs.length}문항` : `✍️ 서술형 ${essayQs.length}문항`);
     const ordered = set.questions; // 데이터 순서 그대로(객관식 → 서술형)
@@ -724,7 +743,7 @@
       <header class="study-head">
         <button type="button" class="icon-btn" data-st-action="home" aria-label="공부 모드 나가기">✕</button>
         <div class="study-head-main">
-          <div class="study-kicker">STUDY MODE · 국어 교양 비문학</div>
+          <div class="study-kicker">STUDY MODE · 국어 교양 비문학 · 시즌 ${set.season || 1}</div>
           <div class="study-title">📖 ${esc(set.field)} · ${esc(set.shortTitle)}</div>
         </div>
         <span class="study-count-pill">${ST.korIdx + 1}/${sets.length} 세트</span>

@@ -38,7 +38,7 @@ REPOS_ROOT = os.environ.get("QA_REPOS_ROOT") or os.path.join(WORKSPACE, "repos")
 FIXED_EPOCH = 1798000000  # 2026-12-23 무렵 고정 시각(초)
 URL = os.environ.get("LIVE_URL_STUDYLAB") or ("https://junhojay0102.github.io/study-lab/" if LIVE else f"http://127.0.0.1:{PORT}/study-lab/index.html")
 GEOM_URL = urllib.parse.urljoin(URL, "geom/")
-BUSTER = "20270101-season3"  # study.js·style.css (2027-01-01 시즌 3 과학 SC201~220·국어 KR301~316) · app.js 는 20261223-title 유지
+BUSTER = "20270102-season456"  # study.js·style.css (2027-01-02 시즌 4~6 과학 SC401~620·국어 KR401~616) · app.js 는 20261223-title 유지
 SYNC_BUSTER = "20261223-geom"  # sync.js 는 그대로
 APP_BUSTER = "20261223-title"  # app.js 는 그대로
 
@@ -224,15 +224,15 @@ def scenario_home_and_cache(b):
           geomHref: (document.querySelector('a.geom') || {}).getAttribute ? document.querySelector('a.geom').getAttribute('href') : '',
           geomTag: (document.querySelector('a.geom') || {}).tagName || ''
         })""")
-        check(info["sci"] == 50 and info["kor"] == 48, f"데이터 무손상 — 기존 62문항 + 시즌 3 보강 = 과학 {info['sci']} · 국어 {info['kor']}문항")
+        check(info["sci"] == 110 and info["kor"] == 96, f"데이터 무손상 — 기존 62문항 + 시즌 3~6 보강 = 과학 {info['sci']} · 국어 {info['kor']}문항")
         check(info["hanja"] == 80, f"漢 독해 한자 80단어 무손상 ({info['hanja']})")
         check(info["study"] and info["poca"] and info["reward"], "StudyMode·Poca·StudyReward 로드")
         check(info["cards"] == 4 and info["studyCards"] == 4, f"홈 공부 카드 4개 ({info['cards']}/{info['studyCards']})")
         check(info["geomA"] and info["geomTag"] == "A" and info["geomHref"] == "geom/", f"4번째 카드 = geom/ 링크 <a> ({info['geomHref']})")
 
         cards_txt = page.locator(".subject-card").all_inner_texts()
-        check("과학 · 개념 1회독 + 취약 보강" in cards_txt[0] and "푼 문항 1/50" in cards_txt[0], "1번 카드 과학 무손상(1회독 + 취약 보강 · 1/50)")
-        check("국어 · 탈내신 교양 비문학" in cards_txt[1] and "객관식 0/36" in cards_txt[1], "2번 카드 국어 무손상(12세트 48문항 · 0/36)")
+        check("과학 · 개념 1회독 + 취약 보강" in cards_txt[0] and "푼 문항 1/110" in cards_txt[0], "1번 카드 과학 무손상(1회독 + 취약 보강 · 1/110)")
+        check("국어 · 탈내신 교양 비문학" in cards_txt[1] and "객관식 0/64" in cards_txt[1], "2번 카드 국어 무손상(24세트 96문항 · 0/64)")
         check("漢 독해 한자" in cards_txt[2] and "3과목 · 80단어" in cards_txt[2] and "알겠음 0/80" in cards_txt[2], "3번 카드 漢 독해 한자 무손상")
         g = cards_txt[3]
         check("도형 개념·도형 60" in g and "그림 25 · 수정 도형 60" in g and "봤어요 0/25" in g, f"4번 카드 도형 개념·도형 60 (그림 25 · 수정 도형 60 · 봤어요 0/25)")

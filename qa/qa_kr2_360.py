@@ -56,7 +56,7 @@ MOCK_ANSWER = "2번 기준이 ✗인 이유는 지문의 핵심 용어를 직접
 SEASON1_CHOICE_CODES = ["KR101", "KR102", "KR103", "KR105", "KR106", "KR107", "KR109", "KR110", "KR111", "KR113", "KR114", "KR115"]
 SEASON1_ESSAY_CODES = ["KR104", "KR108", "KR112", "KR116"]
 NEW_ESSAY_CODES = ["KR204", "KR208", "KR212", "KR216"]
-ALL_CODES = [f"KR1{i:02d}" for i in range(1, 17)] + [f"KR2{i:02d}" for i in range(1, 17)] + [f"KR3{i:02d}" for i in range(1, 17)]
+ALL_CODES = sum([[f"KR{sn}{i:02d}" for i in range(1, 17)] for sn in (1, 2, 3, 4, 5, 6)], [])
 SET_CODES = {
     0: ["KR101", "KR102", "KR103", "KR104"], 1: ["KR105", "KR106", "KR107", "KR108"],
     2: ["KR109", "KR110", "KR111", "KR112"], 3: ["KR113", "KR114", "KR115", "KR116"],
@@ -64,9 +64,17 @@ SET_CODES = {
     6: ["KR209", "KR210", "KR211", "KR212"], 7: ["KR213", "KR214", "KR215", "KR216"],
     8: ["KR301", "KR302", "KR303", "KR304"], 9: ["KR305", "KR306", "KR307", "KR308"],
     10: ["KR309", "KR310", "KR311", "KR312"], 11: ["KR313", "KR314", "KR315", "KR316"],
+    12: ["KR401", "KR402", "KR403", "KR404"], 13: ["KR405", "KR406", "KR407", "KR408"],
+    14: ["KR409", "KR410", "KR411", "KR412"], 15: ["KR413", "KR414", "KR415", "KR416"],
+    16: ["KR501", "KR502", "KR503", "KR504"], 17: ["KR505", "KR506", "KR507", "KR508"],
+    18: ["KR509", "KR510", "KR511", "KR512"], 19: ["KR513", "KR514", "KR515", "KR516"],
+    20: ["KR601", "KR602", "KR603", "KR604"], 21: ["KR605", "KR606", "KR607", "KR608"],
+    22: ["KR609", "KR610", "KR611", "KR612"], 23: ["KR613", "KR614", "KR615", "KR616"],
 }
 SET_SHORT = {0: "롤스", 1: "쿤", 2: "카너먼", 3: "벤야민", 4: "공리·칸트", 5: "하딘·오스트롬", 6: "엔트로피", 7: "소쉬르",
-             8: "문장 성분", 9: "품사·어절", 10: "파스퇴르 실험", 11: "확증 편향·반증"}
+             8: "문장 성분", 9: "품사·어절", 10: "파스퇴르 실험", 11: "확증 편향·반증",
+             12: "음운 변동", 13: "형태소", 14: "귀납", 15: "상관관계", 16: "서시", 17: "산유화",
+             18: "빌린 책", 19: "아버지의 낡은 라디오", 20: "하여가", 21: "주몽", 22: "수요", 23: "죄수의 딜레마"}
 
 passed, failed = [], []
 def check(cond, msg):
@@ -207,15 +215,18 @@ with sync_playwright() as p:
         }))
       };
     }""")
-    check(d["total"] == 48 and len(d["sets"]) == 12, f"G: 국어 48문항 · 12세트 — {d['total']} / {len(d['sets'])}")
-    check("12세트" in d["subtitle"] and "48문항" in d["subtitle"] and "36" in d["subtitle"] and "12" in d["subtitle"], f"G: subtitle — {d['subtitle']}")
+    check(d["total"] == 96 and len(d["sets"]) == 24, f"G: 국어 96문항 · 24세트 — {d['total']} / {len(d['sets'])}")
+    check("24세트" in d["subtitle"] and "96문항" in d["subtitle"] and "64" in d["subtitle"] and "32" in d["subtitle"], f"G: subtitle — {d['subtitle']}")
     all_codes = [q["code"] for s in d["sets"] for q in s["qs"]]
-    check(all_codes == ALL_CODES and len(set(all_codes)) == 48, "G: 문항 코드 KR101~KR116 · KR201~KR216 · KR301~KR316 연속·고유 48개")
-    s1_ok = all(s["setNo"] == i + 1 and s["season"] == (1 if i < 4 else 2 if i < 8 else 3) for i, s in enumerate(d["sets"]))
-    check(s1_ok, "G: 세트 1~4=시즌 1 · 세트 5~8=시즌 2 · 세트 9~12=시즌 3 메타")
+    check(all_codes == ALL_CODES and len(set(all_codes)) == 96, "G: 문항 코드 KR101~KR116 … KR601~KR616(시즌 1~6) 연속·고유 96개")
+    s1_ok = all(s["setNo"] == i + 1 and s["season"] == (1 + i // 4) for i, s in enumerate(d["sets"]))
+    check(s1_ok, "G: 세트 1~4=시즌 1 · 5~8=시즌 2 · 9~12=시즌 3 · 13~16=시즌 4 · 17~20=시즌 5 · 21~24=시즌 6 메타")
     for i, s in enumerate(d["sets"]):
-        ok = ([q["code"] for q in s["qs"]] == SET_CODES[i] and s["paras"] == 4 and 700 <= s["chars"] <= 1100 and s["keyTerms"] >= 4)
-        check(ok, f"G: 세트 {i+1} {s['short']} — 코드 {s['from']}~{s['to']} · 4문단 {s['chars']}자 · 핵심어 {s['keyTerms']}")
+        if i < 12:
+            ok = ([q["code"] for q in s["qs"]] == SET_CODES[i] and s["paras"] == 4 and 700 <= s["chars"] <= 1100 and s["keyTerms"] >= 4)
+        else:
+            ok = ([q["code"] for q in s["qs"]] == SET_CODES[i] and s["paras"] >= 3 and 100 <= s["chars"] <= 1150 and s["keyTerms"] >= 4)
+        check(ok, f"G: 세트 {i+1} {s['short']} — 코드 {s['from']}~{s['to']} · {s['paras']}문단 {s['chars']}자 · 핵심어 {s['keyTerms']}")
     for s in d["sets"][4:8]:
         qs = s["qs"]
         types = [q["type"] for q in qs]
@@ -245,7 +256,8 @@ with sync_playwright() as p:
         check(types == ["choice", "choice", "essay", "essay"] and choice_ok, f"G: 시즌 3 비문학 세트 {si+1} {d['sets'][si]['short']} — 객관식 2 + 서술형 2")
         check(e_ok, f"G: 시즌 3 비문학 세트 {si+1} 서술형 2문항 — 질문형 루브릭 3개 · 힌트·모범답안·키워드")
     check(len({q["code"] for s in d["sets"][4:8] for q in s["qs"]} & set(ALL_CODES[16:32])) == 16, "G: 시즌 2 코드 KR201~KR216 그대로 존재")
-    check(len({q["code"] for s in d["sets"][8:] for q in s["qs"]} & set(ALL_CODES[32:])) == 16, "G: 시즌 3 코드 KR301~KR316 신규 16개")
+    check(len({q["code"] for s in d["sets"][8:12] for q in s["qs"]} & set(ALL_CODES[32:48])) == 16, "G: 시즌 3 코드 KR301~KR316 신규 16개")
+    check(len({q["code"] for s in d["sets"][12:] for q in s["qs"]} & set(ALL_CODES[48:])) == 48, "G: 시즌 4~6 코드 KR401~KR616 신규 48개")
     ctx0.close()
 
     # ═════════════ A) 홈 + 8세트 렌더 ═════════════
@@ -257,33 +269,33 @@ with sync_playwright() as p:
     pageA.route("https://api.github.com/**", api_stub)
     pageA.goto(URL, wait_until="networkidle"); pageA.wait_for_timeout(400)
     kor_card = pageA.inner_text('[data-study-open="korean"]')
-    check("12세트 · 48문항" in kor_card, "A: 홈 국어 카드 배지 '12세트 · 48문항'")
-    check("객관식 0/36 · 서술형 첨삭 0/12" in kor_card and "객관식 정답 0/36" in kor_card, "A: 홈 국어 카드 진행률 0/36 · 0/12")
-    check("시즌 1" in kor_card and "시즌 2" in kor_card and "시즌 3" in kor_card, "A: 홈 국어 카드 시즌 1/2/3 구분 라벨")
+    check("24세트 · 96문항" in kor_card, "A: 홈 국어 카드 배지 '24세트 · 96문항'")
+    check("객관식 0/64 · 서술형 첨삭 0/32" in kor_card and "객관식 정답 0/64" in kor_card, "A: 홈 국어 카드 진행률 0/64 · 0/32")
+    check(all(f"시즌 {n}" in kor_card for n in range(1, 7)), "A: 홈 국어 카드 시즌 1~6 구분 라벨")
     steps = pageA.locator('[data-study-open="korean"] .sc-step').all_inner_texts()
-    check(len(steps) == 12, f"A: 홈 국어 카드 지문 칩 12개 — {len(steps)}")
-    check("국어 서술형 12문항" in (pageA.locator("#key-panel").text_content() or ""), "A: AI 키 패널 문구 '국어 서술형 12문항'")
+    check(len(steps) == 24, f"A: 홈 국어 카드 지문 칩 24개 — {len(steps)}")
+    check("국어 서술형 32문항" in (pageA.locator("#key-panel").text_content() or ""), "A: AI 키 패널 문구 '국어 서술형 32문항'")
     no_overflow(pageA, "A 홈")
     clear_toast(pageA)
     shot(pageA, "A01_home_360.png", full=True)
 
     pageA.locator('[data-study-open="korean"]').click(); pageA.wait_for_selector(".study-passage"); pageA.wait_for_timeout(250)
-    check(pageA.locator(".unit-tab").count() == 12, "A: 국어 세트 탭 12개")
+    check(pageA.locator(".unit-tab").count() == 24, "A: 국어 세트 탭 24개")
     seps = pageA.locator(".unit-tab-sep").all_inner_texts()
-    check(seps == ["시즌 1", "시즌 2", "시즌 3"], f"A: 세트 탭 시즌 구분 라벨 — {seps}")
+    check(seps == ["시즌 1", "시즌 2", "시즌 3", "시즌 4", "시즌 5", "시즌 6"], f"A: 세트 탭 시즌 구분 라벨 — {seps}")
     tabs = pageA.locator(".unit-tab").all_inner_texts()
-    check(len(tabs) == 12 and tabs[4].startswith("5.") and tabs[7].startswith("8.") and tabs[8].startswith("9.") and tabs[11].startswith("12."), f"A: 세트 탭 라벨 — {tabs}")
-    check("객관식 0/36 정답 · 서술형 첨삭 0/12" in pageA.inner_text("#app .study-progress-row .spr-text"), "A: 국어 진행률 줄 0/36 · 0/12")
-    for i in range(12):
+    check(len(tabs) == 24 and tabs[4].startswith("5.") and tabs[7].startswith("8.") and tabs[8].startswith("9.") and tabs[11].startswith("12.") and tabs[12].startswith("13.") and tabs[23].startswith("24."), f"A: 세트 탭 라벨 — {tabs}")
+    check("객관식 0/64 정답 · 서술형 첨삭 0/32" in pageA.inner_text("#app .study-progress-row .spr-text"), "A: 국어 진행률 줄 0/64 · 0/32")
+    for i in range(24):
         go_tab(pageA, i)
         codes = pageA.locator(".q-item .qi-code").all_inner_texts()
         title = pageA.inner_text(".study-title")
         check(codes == SET_CODES[i], f"A: 세트 {i+1} 코드 {codes}")
         check(SET_SHORT[i] in title, f"A: 세트 {i+1} 헤더 '{SET_SHORT[i]}' — {title}")
-        check(pageA.locator(".study-passage .para").count() == 4 and pageA.locator(".q-item").count() == 4, f"A: 세트 {i+1} 문단 4 · 문항 4")
+        check(pageA.locator(".study-passage .para").count() == d["sets"][i]["paras"] and pageA.locator(".q-item").count() == 4, f"A: 세트 {i+1} 문단 {d['sets'][i]['paras']} · 문항 4")
         paras = pageA.locator(".study-passage .para .para-text").all_inner_texts()
         clen = sum(len(x) for x in paras)
-        check(700 <= clen <= 1100, f"A: 세트 {i+1} 지문 분량 {clen}자")
+        check((700 <= clen <= 1100) if i < 12 else (100 <= clen <= 1150), f"A: 세트 {i+1} 지문 분량 {clen}자")
         check(pageA.locator(".study-passage .kw-mark").count() >= 4, f"A: 세트 {i+1} 핵심어 하이라이트 {pageA.locator('.study-passage .kw-mark').count()}개")
         no_overflow(pageA, f"A 세트 {i+1}")
         if i in (0, 3, 4, 5, 6, 7, 8, 10):
@@ -332,16 +344,16 @@ with sync_playwright() as p:
     }""")
     pageB.reload(wait_until="networkidle"); pageB.wait_for_timeout(450)
     kor_card = pageB.inner_text('[data-study-open="korean"]')
-    check("객관식 12/36 · 서술형 첨삭 4/12" in kor_card and "객관식 정답 12/36" in kor_card, "B: 홈 카드 시즌1 진도 유지 — 객관식 12/36 · 서술형 4/12 · 정답 12/36")
+    check("객관식 12/64 · 서술형 첨삭 4/32" in kor_card and "객관식 정답 12/64" in kor_card, "B: 홈 카드 시즌1 진도 유지 — 객관식 12/64 · 서술형 4/32 · 정답 12/64")
     fill_pct = pageB.evaluate("getComputedStyle(document.querySelector('[data-study-open=\"korean\"] .sp-fill')).width")
     box_w = pageB.evaluate("document.querySelector('[data-study-open=\"korean\"] .sp-bar').clientWidth")
-    check(abs(float(fill_pct.replace('px', '')) / box_w - (16 / 48)) < 0.03, f"B: 홈 국어 진행률 막대 33% (16/48 · {fill_pct} / {box_w}px)")
+    check(abs(float(fill_pct.replace('px', '')) / box_w - (16 / 96)) < 0.03, f"B: 홈 국어 진행률 막대 17% (16/96 · {fill_pct} / {box_w}px)")
     no_overflow(pageB, "B 홈(시즌1 진도)")
     clear_toast(pageB)
     shot(pageB, "B01_home_season1_progress_360.png", full=True)
 
     pageB.locator('[data-study-open="korean"]').click(); pageB.wait_for_selector(".study-passage"); pageB.wait_for_timeout(250)
-    check("객관식 12/36 정답 · 서술형 첨삭 4/12" in pageB.inner_text("#app .study-progress-row .spr-text"), "B: 국어 진행률 줄 시즌1 진도 유지 (12/36 · 4/12)")
+    check("객관식 12/64 정답 · 서술형 첨삭 4/32" in pageB.inner_text("#app .study-progress-row .spr-text"), "B: 국어 진행률 줄 시즌1 진도 유지 (12/64 · 4/32)")
     check(pageB.locator('.unit-tab.done').count() == 4, f"B: 시즌 1 네 세트 모두 완료 표시 — done {pageB.locator('.unit-tab.done').count()}개")
     q101 = pageB.locator('.q-item[data-code="KR101"]')
     check("정답!" in q101.locator(".qi-result").inner_text() and q101.locator(".opt.correct").count() == 1,
@@ -457,10 +469,10 @@ with sync_playwright() as p:
     pageB2.goto(URL, wait_until="networkidle"); pageB2.wait_for_timeout(1300)
     check(pageB2.evaluate("ProgressSync.getStatus().hasToken") is True and api_state["gets"] >= 1, f"B2: 토큰 감지·모의 api GET {api_state['gets']}회")
     try:
-        pageB2.wait_for_function("document.querySelector('[data-study-open=\"korean\"]') && document.querySelector('[data-study-open=\"korean\"]').innerText.includes('2/36')", timeout=6000)
+        pageB2.wait_for_function("document.querySelector('[data-study-open=\"korean\"]') && document.querySelector('[data-study-open=\"korean\"]').innerText.includes('2/64')", timeout=6000)
     except Exception as e:
         print("B2 wait card fail:", pageB2.inner_text('[data-study-open="korean"]').replace(chr(10), ' | ')[:200])
-    check("객관식 2/36 · 서술형 첨삭 1/12" in pageB2.inner_text('[data-study-open="korean"]'), "B2: 원격 시즌1 진도 병합 → 홈 카드 2/36 · 1/12")
+    check("객관식 2/64 · 서술형 첨삭 1/32" in pageB2.inner_text('[data-study-open="korean"]'), "B2: 원격 시즌1 진도 병합 → 홈 카드 2/64 · 1/32")
     pageB2.locator('[data-study-open="korean"]').click(); pageB2.wait_for_selector(".study-passage"); pageB2.wait_for_timeout(250)
     go_tab(pageB2, 4)
     kr201 = pageB2.evaluate("window.KOREAN_STUDY.questions.find(q => q.code === 'KR201').answer")

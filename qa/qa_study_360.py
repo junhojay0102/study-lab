@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """study-lab 개념·연습 공부 모드 360px QA (레벨테스트 제거 후)
-- 홈(탭 없이 공부 카드 2개) · 과학 11단원(SC101~SC130 + 보강 SC201~SC220 50문항) · 국어 12세트(KR101~KR116 · KR201~KR216 · KR301~KR316 48문항)
+- 홈(탭 없이 공부 카드 2개) · 과학 26단원(SC101~SC620 110문항) · 국어 24세트(KR101~KR616 96문항)
 - 테마 토글(자동/라이트/다크) · Gemini 키 패널(keys.enc.json) · 딥링크(?code=SC101/KR101)
 - 데스크톱 뷰포트 · 콘솔/페이지 오류 0건
 - 실행: QA_OUT=... CHROME_PATH=... python3 qa/qa_study_360.py
@@ -84,8 +84,8 @@ with sync_playwright() as p:
     check(page.locator('[data-study-open="science"]').count() == 1 and page.locator('[data-study-open="korean"]').count() == 1, "홈: 과학/국어 공부 카드 버튼")
     sci_card = page.inner_text('[data-study-open="science"]')
     kor_card = page.inner_text('[data-study-open="korean"]')
-    check("과학 · 개념 1회독 + 취약 보강" in sci_card and "11단원 · 50문항" in sci_card and "푼 문항 0/50" in sci_card, "홈: 과학 카드(개념 1회독 + 취약 보강·11단원 50문항·진행률 0/50)")
-    check("국어 · 탈내신 교양 비문학" in kor_card and "12세트 · 48문항" in kor_card and "객관식 0/36" in kor_card and "서술형 첨삭 0/12" in kor_card, "홈: 국어 카드(교양 비문학·12세트 48문항·진행률)")
+    check("과학 · 개념 1회독 + 취약 보강" in sci_card and "26단원 · 110문항" in sci_card and "푼 문항 0/110" in sci_card, "홈: 과학 카드(개념 1회독 + 취약 보강·26단원 110문항·진행률 0/110)")
+    check("국어 · 탈내신 교양 비문학" in kor_card and "24세트 · 96문항" in kor_card and "객관식 0/64" in kor_card and "서술형 첨삭 0/32" in kor_card, "홈: 국어 카드(교양 비문학·24세트 96문항·진행률)")
     check(page.evaluate("window.SCIENCE_TEST === undefined && window.KOREAN_TEST === undefined"), "레벨테스트 데이터(SCIENCE_TEST/KOREAN_TEST) 미로드")
     title = page.title()
     desc = page.locator('meta[name="description"]').get_attribute("content") or ""
@@ -160,7 +160,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(200)
     check("STUDY MODE" in page.inner_text(".study-kicker"), "과학: 공부 모드 헤더")
     check("생물의 다양성" in page.inner_text(".cc-title"), "과학 1단원: 개념 카드 제목 '생물의 다양성'")
-    check(page.locator(".unit-tab").count() == 11, "과학: 단원 탭 11개 (중1 6 + 취약 보강 5)")
+    check(page.locator(".unit-tab").count() == 26, "과학: 단원 탭 26개 (중1 6 + 취약 보강 5 + 심화 15)")
     check(page.locator(".cc-diagram svg").count() == 1, "과학 1단원: SVG 도식 표시")
     check(page.locator(".q-item").count() == 5, "과학 1단원: 확인 퀴즈 5문항")
     codes = [page.locator(".q-item .qi-code").nth(i).inner_text().strip() for i in range(5)]
@@ -252,13 +252,13 @@ with sync_playwright() as p:
     page.wait_for_selector('[data-study-open="korean"]')
     page.wait_for_timeout(200)
     check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 4, "홈 복귀: 탭 없이 공부 카드 4개")
-    check("푼 문항 2/50" in page.inner_text('[data-study-open="science"]'), "홈: 과학 진행률 반영(푼 문항 2/50)")
+    check("푼 문항 2/110" in page.inner_text('[data-study-open="science"]'), "홈: 과학 진행률 반영(푼 문항 2/110)")
 
     page.locator('[data-study-open="korean"]').click()
     page.wait_for_selector(".study-passage")
     page.wait_for_timeout(200)
     check("롤스" in page.inner_text(".study-title"), "국어 1세트: 헤더에 롤스 세트 표시")
-    check(page.locator(".unit-tab").count() == 12, "국어: 세트 탭 12개 (시즌 1·2 8세트 + 시즌 3 4세트)")
+    check(page.locator(".unit-tab").count() == 24, "국어: 세트 탭 24개 (시즌 1~6 각 4세트)")
     check(page.locator(".study-passage .para").count() == 4, "국어 1세트: 문단 4개 + 문단 번호")
     paras = page.locator(".study-passage .para .para-text")
     body_len = sum(len(paras.nth(i).inner_text()) for i in range(4))
@@ -340,9 +340,9 @@ with sync_playwright() as p:
     page.goto(BASE, wait_until="networkidle"); page.wait_for_timeout(350)
     check(page.locator(".home-tab").count() == 0 and page.locator(".study-card").count() == 4, "새로고침: 공부 홈 유지")
     sci_card = page.inner_text('[data-study-open="science"]')
-    check("푼 문항 2/50" in sci_card and "맞힌 문항 2/50" in sci_card, "새로고침: 과학 진행률 유지(2/50)")
+    check("푼 문항 2/110" in sci_card and "맞힌 문항 2/110" in sci_card, "새로고침: 과학 진행률 유지(2/110)")
     kor_card = page.inner_text('[data-study-open="korean"]')
-    check("객관식 3/36" in kor_card and "서술형 첨삭 1/12" in kor_card, "새로고침: 국어 진행률 유지(객관식 3/36 · 서술형 첨삭 1/12)")
+    check("객관식 3/64" in kor_card and "서술형 첨삭 1/32" in kor_card, "새로고침: 국어 진행률 유지(객관식 3/64 · 서술형 첨삭 1/32)")
     check(len(errs) == 0, f"콘솔/페이지 오류 없음 (ctx1) — {errs[:3]}")
     ctx1.close()
 

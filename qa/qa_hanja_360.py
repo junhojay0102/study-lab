@@ -204,9 +204,9 @@ def scenario_cache_data(b):
         srcs = page.evaluate("Array.from(document.scripts).map(s => s.getAttribute('src') || '')")
         hrefs = page.evaluate("Array.from(document.querySelectorAll('link[rel=\"stylesheet\"]')).map(l => l.getAttribute('href') || '')")
         check(any(f"study-hanja.js?v={BUSTER}" in s for s in srcs), f"index.html: study-hanja.js?v={BUSTER} 로드")
-        for needle in ("study.js?v=20270101-season3", "sync.js?v=20261223-geom", "app.js?v=20261223-title"):
+        for needle in ("study.js?v=20270102-season456", "sync.js?v=20261223-geom", "app.js?v=20261223-title"):
             check(any(needle in s for s in srcs), f"index.html: {needle} 로드")
-        check(any("style.css?v=20270101-season3" in h for h in hrefs), "style.css?v=20270101-season3")
+        check(any("style.css?v=20270102-season456" in h for h in hrefs), "style.css?v=20270102-season456")
         check(any("reward.js?v=20261225-rewardcenter" in s for s in srcs) and any("poca.js?v=20261226-pocafix" in s for s in srcs),
               "기존 reward.js·poca.js 버스터 유지(rewardcenter·pocafix)")
         font = page.evaluate("""async () => {
@@ -241,7 +241,7 @@ def scenario_cache_data(b):
           for (let i=1;i<=16;i++) { oldKr.push("KR1"+String(i).padStart(2,"0")); oldKr.push("KR2"+String(i).padStart(2,"0")); }
           return oldSc.every(c=>sc.indexOf(c)>=0) && oldKr.every(c=>kr.indexOf(c)>=0);
         }""")
-        check(info["sci"] == 50 and info["kor"] == 48 and old_ok, f"기존 데이터 무손상(SC101~130·KR101~216 유지) + 시즌 3 보강 — 과학 50 · 국어 48문항 ({info['sci']}/{info['kor']})")
+        check(info["sci"] == 110 and info["kor"] == 96 and old_ok, f"기존 데이터 무손상(SC101~130·KR101~216 유지) + 시즌 3~6 보강 — 과학 110 · 국어 96문항 ({info['sci']}/{info['kor']})")
         home = page.inner_text("#app")
         check("漢 독해 한자" in home and "3과목 · 80단어" in home and "알겠음 0/80" in home, "홈 漢 카드(3과목 · 80단어 · 알겠음 0/80)")
         check(page.locator(".subject-card").count() == 4 and page.locator(".study-card").count() == 4, "홈 공부 카드 4개(과학·국어·漢·도형)")
@@ -256,7 +256,7 @@ def scenario_existing_questions(b):
     ctx, page, api, errs = open_app(b, base_remote_doc(sci_seed=False))
     try:
         enter(page, "science", "#q-SC101")
-        check(page.locator(".q-item").count() == 5 and page.locator(".unit-tab").count() == 11, "과학 1단원 확인 퀴즈 5문항 · 단원 탭 11개(중1 6 + 취약 보강 5)")
+        check(page.locator(".q-item").count() == 5 and page.locator(".unit-tab").count() == 26, "과학 1단원 확인 퀴즈 5문항 · 단원 탭 26개(중1 6 + 취약 보강 5 + 심화 15)")
         box = page.locator('details.hj-box[data-hjk="sci:SC1"]')
         check(box.count() == 1, "과학 개념 카드: 접이식 독해 한자 박스(sci:SC1)")
         summ = box.locator("summary").inner_text()
@@ -317,7 +317,7 @@ def scenario_existing_questions(b):
         page.wait_for_selector('[data-study-open="korean"]', timeout=8000)
         page.wait_for_timeout(120)
         kor_card = page.inner_text('[data-study-open="korean"]')
-        check("12세트 · 48문항" in kor_card and "객관식 0/36" in kor_card, "국어 카드 진행률(12세트 48문항 · 객관식 0/36)")
+        check("24세트 · 96문항" in kor_card and "객관식 0/64" in kor_card, "국어 카드 진행률(24세트 96문항 · 객관식 0/64)")
         enter(page, "korean", "#q-KR101")
         check(page.locator(".q-item").count() == 4, "국어 세트 1: 객관식 3 + 서술형 1")
         kbox = page.locator('details.hj-box[data-hjk="kor:KR1"]')

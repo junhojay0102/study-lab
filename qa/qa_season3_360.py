@@ -96,13 +96,13 @@ with sync_playwright() as p:
       };
     }""")
     sci, kor = D["sci"], D["kor"]
-    check(sci["total"] == 50 and len(sci["units"]) == 11, f"A: 과학 50문항 · 11단원 — {sci['total']} / {len(sci['units'])}")
-    check(kor["total"] == 48 and len(kor["sets"]) == 12, f"A: 국어 48문항 · 12세트 — {kor['total']} / {len(kor['sets'])}")
+    check(sci["total"] == 110 and len(sci["units"]) == 26, f"A: 과학 110문항 · 26단원(시즌 3 이후 누적) — {sci['total']} / {len(sci['units'])}")
+    check(kor["total"] == 96 and len(kor["sets"]) == 24, f"A: 국어 96문항 · 24세트(시즌 3 이후 누적) — {kor['total']} / {len(kor['sets'])}")
     sc_codes = [q["code"] for u in sci["units"] for q in u["qs"]]
     kr_codes = [q["code"] for s in kor["sets"] for q in s["qs"]]
-    check(sc_codes == [f"SC1{i:02d}" for i in range(1, 31)] + [f"SC2{i:02d}" for i in range(1, 21)], "A: 과학 코드 SC101~SC130 + SC201~SC220 연속·고유 50개")
-    check(kr_codes == [f"KR1{i:02d}" for i in range(1, 17)] + [f"KR2{i:02d}" for i in range(1, 17)] + [f"KR3{i:02d}" for i in range(1, 17)], "A: 국어 코드 KR101~KR116 · KR201~KR216 · KR301~KR316 연속·고유 48개")
-    new_units = sci["units"][6:]
+    check(sc_codes[:50] == [f"SC1{i:02d}" for i in range(1, 31)] + [f"SC2{i:02d}" for i in range(1, 21)] and len(set(sc_codes)) == 110, "A: 과학 앞 50개 코드 SC101~SC130 + SC201~SC220 유지(뒤에 시즌 4~6 추가)")
+    check(kr_codes[:48] == [f"KR1{i:02d}" for i in range(1, 17)] + [f"KR2{i:02d}" for i in range(1, 17)] + [f"KR3{i:02d}" for i in range(1, 17)] and len(set(kr_codes)) == 96, "A: 국어 앞 48개 코드 KR101~KR316 유지(뒤에 시즌 4~6 추가)")
+    new_units = sci["units"][6:11]
     check([u["from"] for u in new_units] == ["SC201", "SC205", "SC209", "SC213", "SC217"] and [u["to"] for u in new_units] == ["SC204", "SC208", "SC212", "SC216", "SC220"],
           "A: 새 과학 단원 7~11 = SC201~204 · SC205~208 · SC209~212 · SC213~216 · SC217~220 (각 4문항)")
     ok_u = all(u["pts"] == 5 and u["svg"] and len(u["qs"]) == 4 for u in new_units)
@@ -119,7 +119,7 @@ with sync_playwright() as p:
     for kw in ("척추동물", "무척추동물", "겉씨", "속씨", "융해", "기화", "승화", "부피", "밀도", "양이온", "음이온", "질량 보존", "아밀레이스", "라이페이스", "담즙", "유전자형", "표현형", "속력", "옴의 법칙", "V = I × R"):
         check(kw in all_txt, f"A: 과학 보강 개념어 포함 — '{kw}'")
 
-    ks = kor["sets"][8:]
+    ks = kor["sets"][8:12]
     check(all(s["season"] == 3 for s in ks) and [s["no"] for s in ks] == [9, 10, 11, 12], "A: 국어 세트 9~12 = 시즌 3")
     check(all(s["paras"] == 4 and s["kw"] >= 4 and len(s["qs"]) == 4 for s in ks), "A: 시즌 3 네 세트 모두 지문 4문단 · 핵심어 4+ · 문항 4")
     gram = ks[:2]
@@ -152,18 +152,18 @@ with sync_playwright() as p:
     pb.route("https://api.github.com/**", api_stub)
     pb.goto(BASE, wait_until="networkidle"); pb.wait_for_timeout(350)
     sc_card = pb.inner_text('[data-study-open="science"]'); kr_card = pb.inner_text('[data-study-open="korean"]')
-    check("11단원 · 50문항" in sc_card and "과학 · 개념 1회독 + 취약 보강" in sc_card and "푼 문항 0/50" in sc_card and "맞힌 문항 0/50" in sc_card,
-          "B: 홈 과학 카드 — 11단원 · 50문항 · 개념 1회독 + 취약 보강 · 진행률 0/50")
+    check("26단원 · 110문항" in sc_card and "과학 · 개념 1회독 + 취약 보강" in sc_card and "푼 문항 0/110" in sc_card and "맞힌 문항 0/110" in sc_card,
+          "B: 홈 과학 카드 — 26단원 · 110문항 · 개념 1회독 + 취약 보강 · 진행률 0/110")
     check("생물 분류 2" in sc_card and "계산·그래프" in sc_card and "소화·유전" in sc_card and "온·화학 반응" in sc_card, "B: 홈 과학 카드 새 단원 칩(생물 분류 2·이온·화학 반응·소화·유전·계산·그래프)")
-    check("12세트 · 48문항" in kr_card and "객관식 0/36 · 서술형 첨삭 0/12" in kr_card and "객관식 정답 0/36" in kr_card, "B: 홈 국어 카드 — 12세트 · 48문항 · 0/36 · 0/12")
+    check("24세트 · 96문항" in kr_card and "객관식 0/64 · 서술형 첨삭 0/32" in kr_card and "객관식 정답 0/64" in kr_card, "B: 홈 국어 카드 — 24세트 · 96문항 · 0/64 · 0/32")
     check("시즌 3" in kr_card and "문장 성분" in kr_card and "파스퇴르 실험" in kr_card and "확증 편향·반증" in kr_card, "B: 홈 국어 카드 시즌 3 라벨·새 세트 칩")
-    check("국어 서술형 12문항" in (pb.locator("#key-panel").text_content() or ""), "B: AI 키 패널 문구 '국어 서술형 12문항'")
+    check("국어 서술형 32문항" in (pb.locator("#key-panel").text_content() or ""), "B: AI 키 패널 문구 '국어 서술형 32문항'")
     check(len(errsB) == 0, f"B: 콘솔·페이지 오류 0건 — {errsB[:2]}")
     shot(pb, "B01_home_360.png")
 
     # ═════════════ C) 과학 새 단원 렌더 ═════════════
     pb.locator('[data-study-open="science"]').click(); pb.wait_for_timeout(300)
-    check(pb.locator(".unit-tab").count() == 11, f"C: 과학 단원 탭 11개 — {pb.locator('.unit-tab').count()}")
+    check(pb.locator(".unit-tab").count() == 26, f"C: 과학 단원 탭 26개 — {pb.locator('.unit-tab').count()}")
     for i in range(6, 11):
         pb.locator(f'.unit-tab[data-i="{i}"]').click(); pb.wait_for_timeout(220)
         u = sci["units"][i]
@@ -196,7 +196,7 @@ with sync_playwright() as p:
     check(pop.count() == 1 and "SC217 보상" in pop.inner_text(), "D: SC217 첫 정답 → 포카 조각 팝업 1회('SC217 보상')")
     shot(pb, "D_SC217_correct_award_360.png", full=False)
     dismiss_poca(pb)
-    check("전체 1/50 풀이 · 1 맞힘" in pb.inner_text("#app .study-progress-row .spr-text"), f"D: 과학 진행률 줄 '전체 1/50 풀이 · 1 맞힘' — {pb.inner_text('#app .study-progress-row .spr-text')}")
+    check("전체 1/110 풀이 · 1 맞힘" in pb.inner_text("#app .study-progress-row .spr-text"), f"D: 과학 진행률 줄 '전체 1/110 풀이 · 1 맞힘' — {pb.inner_text('#app .study-progress-row .spr-text')}")
     # 힌트 선공개 게이트: SC218 미응답에서 해설 클릭 → 힌트만 열림 + toast, 해설 없음
     q218 = pb.locator("#q-SC218")
     q218.locator('[data-st-action="sci-explain"]').click(); pb.wait_for_timeout(250)
@@ -223,8 +223,8 @@ with sync_playwright() as p:
     # ═════════════ E) 국어 새 세트 렌더 ═════════════
     pb.locator('[data-st-action="home"]').first.click(); pb.wait_for_timeout(300)
     pb.locator('[data-study-open="korean"]').click(); pb.wait_for_selector(".study-passage"); pb.wait_for_timeout(250)
-    check(pb.locator(".unit-tab").count() == 12, f"E: 국어 세트 탭 12개 — {pb.locator('.unit-tab').count()}")
-    check(pb.locator(".unit-tab-sep").all_inner_texts() == ["시즌 1", "시즌 2", "시즌 3"], f"E: 시즌 구분 라벨 3개 — {pb.locator('.unit-tab-sep').all_inner_texts()}")
+    check(pb.locator(".unit-tab").count() == 24, f"E: 국어 세트 탭 24개 — {pb.locator('.unit-tab').count()}")
+    check(pb.locator(".unit-tab-sep").all_inner_texts() == ["시즌 1", "시즌 2", "시즌 3", "시즌 4", "시즌 5", "시즌 6"], f"E: 시즌 구분 라벨 6개 — {pb.locator('.unit-tab-sep').all_inner_texts()}")
     tabs = pb.locator(".unit-tab").all_inner_texts()
     check(tabs[8].startswith("9. 문장 성분") and tabs[9].startswith("10. 품사·어절") and tabs[10].startswith("11. 파스퇴르 실험") and tabs[11].startswith("12. 확증 편향·반증"), f"E: 새 세트 탭 라벨 — {tabs[8:]}")
     for i in range(8, 12):
@@ -256,7 +256,7 @@ with sync_playwright() as p:
     check(pop.count() == 1 and "KR301 보상" in pop.inner_text(), "F: KR301 첫 정답 → 포카 조각 팝업('KR301 보상')")
     shot(pb, "F_KR301_correct_award_360.png", full=False)
     dismiss_poca(pb)
-    check("객관식 1/36 정답 · 서술형 첨삭 0/12" in pb.inner_text("#app .study-progress-row .spr-text"), f"F: 국어 진행률 줄 '객관식 1/36 정답 · 서술형 첨삭 0/12' — {pb.inner_text('#app .study-progress-row .spr-text')}")
+    check("객관식 1/64 정답 · 서술형 첨삭 0/32" in pb.inner_text("#app .study-progress-row .spr-text"), f"F: 국어 진행률 줄 '객관식 1/64 정답 · 서술형 첨삭 0/32' — {pb.inner_text('#app .study-progress-row .spr-text')}")
     pb.locator('.unit-tab[data-i="10"]').click(); pb.wait_for_timeout(250)
     q311 = pb.locator('.q-item[data-code="KR311"]')
     check(q311.locator(".self-check").count() == 1 and q311.locator('input[data-st-change="kor-self"]').count() == 3, "F: KR311 서술형(키 없음) → 자가 체크 3개")
@@ -276,7 +276,7 @@ with sync_playwright() as p:
     pop = pb.locator("#poca-root .poca-award")
     check(pop.count() == 1 and "KR311 보상" in pop.inner_text(), "F: KR311 자가 채점 통과(0.5점) → 포카 조각 팝업 1회('KR311 보상')")
     dismiss_poca(pb)
-    check("서술형 첨삭 1/12" in pb.inner_text("#app .study-progress-row .spr-text"), "F: 진행률 줄 '서술형 첨삭 1/12' 반영")
+    check("서술형 첨삭 1/32" in pb.inner_text("#app .study-progress-row .spr-text"), "F: 진행률 줄 '서술형 첨삭 1/32' 반영")
     # 답안·채점 지우기 → 미채점 복귀
     pb.locator('#q-KR311 [data-st-action="kor-essay-reset"]').click(); pb.wait_for_timeout(250)
     q311 = pb.locator('.q-item[data-code="KR311"]')

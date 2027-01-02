@@ -479,6 +479,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 .para-no { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 10.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 .para-main { flex: 1 1 auto; min-width: 0; }
 .para-text { margin: 0; font-size: 13.6px; line-height: 1.8; cursor: pointer; }
+/* 시(詩) 지문처럼 줄바꿈(\n)이 있는 문단은 줄을 그대로 살려 보여 준다 (산문 문단에는 \n이 없어 영향 없음) */
+.study-passage .para-text { white-space: pre-line; }
 .kw-mark { background: linear-gradient(transparent 58%, var(--accent-soft) 58%); color: inherit; font-weight: 800; padding: 0 1px; border-radius: 3px; }
 .para-memo { margin-top: 3px; }
 .para-memo > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: var(--muted); padding: 2px 6px; border-radius: 6px; background: var(--paper); border: 1px solid var(--line); }
