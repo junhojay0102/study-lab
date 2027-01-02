@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T04:21:23.685Z",
+  "updated_at": "2027-01-02T04:22:31.243Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -1875,19 +1875,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9292,
-    "bucket_seconds": 131,
+    "total_seconds": 9354,
+    "bucket_seconds": 193,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798855949540,
-    "updated_at": 1798855949875,
+    "last_active": 1798863748328,
+    "updated_at": 1798863748411,
     "proof": {
       "sci_actions": 75,
-      "kor_actions": 18,
+      "kor_actions": 20,
       "vocab_actions": 200,
       "discarded_seconds": 532,
       "discarded_events": 33,
-      "last_action_at": 1798796875114,
+      "last_action_at": 1798863748410,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -2301,12 +2301,13 @@
       },
       "memoAt": {},
       "highlightAt": {
-        "KR8:1": 1798766431048
+        "KR8:1": 1798766431048,
+        "KR10:3": 1798863748410
       }
     },
     "updated_at": {
       "science": 1798768318323,
-      "korean": 1798793740834
+      "korean": 1798863749076
     }
   },
   "vocab": {
