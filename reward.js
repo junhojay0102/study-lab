@@ -23,7 +23,7 @@
   var TIME_KEY = "study_lab_time_v1";
   var REWARD_URL = "http://151.145.74.100:5000/study/reward/";
   var CARDS_PER_TICKET = 5;
-  var CARDS_TOTAL = 10;
+  var CARDS_TOTAL = 20;              // 4시즌 × 5멤버 — 2027-01-02 시즌 3·4 추가로 10 → 20 (최대 시청권 4장)
   var TICK_MS = 5000;
   var RECEIPT_KEY = "study_lab_reward_receipt_v1";   // 🔐 오라클 서명 영수증 미러 (sync.js 가 progress.json 으로 동기화)
   var KEY_URL = "reward-key.json";                    // 오라클 공개키(공개 정보만)

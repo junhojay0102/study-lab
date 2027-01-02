@@ -63,6 +63,50 @@ test("poca: merge idempotent", () => {
   assert.deepStrictEqual(m2, m1);
 });
 
+test("poca 20장(시즌 1~4): POCA_CARD_IDS 20개 · 기존 10장 완성 데이터 무손상 · 새 카드 병합 보존", () => {
+  assert.strictEqual(Core.POCA_CARD_IDS.length, 20, "POCA_CARD_IDS 20장");
+  const newIds = ["s3_beomgyu", "s3_taehyun", "s3_soobin", "s3_yeonjun", "s3_hueningkai",
+                  "s4_beomgyu", "s4_taehyun", "s4_soobin", "s4_yeonjun", "s4_hueningkai"];
+  newIds.forEach((id) => assert.ok(Core.POCA_CARD_IDS.indexOf(id) >= 0, "POCA_CARD_IDS 누락: " + id));
+  assert.deepStrictEqual(Core.POCA_CARD_IDS, ["beomgyu", "taehyun", "soobin", "yeonjun", "hueningkai",
+    "s2_beomgyu", "s2_taehyun", "s2_soobin", "s2_yeonjun", "s2_hueningkai",
+    "s3_beomgyu", "s3_taehyun", "s3_soobin", "s3_yeonjun", "s3_hueningkai",
+    "s4_beomgyu", "s4_taehyun", "s4_soobin", "s4_yeonjun", "s4_hueningkai"], "카드 id 순서 = poca.js CARDS");
+  /* 실제 sync-data 형태: 기존 시즌 1·2 10장 완성 + 포인트/이력 */
+  const oldPieces = { beomgyu: 4, taehyun: 4, soobin: 4, yeonjun: 4, hueningkai: 4,
+    s2_beomgyu: 4, s2_taehyun: 4, s2_soobin: 4, s2_yeonjun: 4, s2_hueningkai: 4 };
+  const legacy = { v: 2, rev: 1, pieces: oldPieces, dup: { s2_beomgyu: 3 }, dupSeq: { s2_beomgyu: 5 }, special: { beomgyu: true },
+    awardedQuestions: { SC101: { member: "beomgyu", card: "beomgyu", season: "s1", at: 1 } },
+    history: [{ code: "SC101", card: "beomgyu", at: 1 }], completedCount: 10 };
+  const n = Core.normalizePoca(legacy);
+  assert.strictEqual(Object.keys(n.pieces).length, 20, "normalizePoca → 20장 키");
+  assert.strictEqual(n.completedCount, 10, "기존 완성 10장 유지");
+  Object.keys(oldPieces).forEach((id) => assert.strictEqual(n.pieces[id], 4, "기존 카드 유지: " + id));
+  newIds.forEach((id) => { assert.strictEqual(n.pieces[id], 0, "새 카드는 0에서 시작: " + id); assert.strictEqual(n.dup[id], 0); });
+  assert.strictEqual(n.dup.s2_beomgyu, 3);
+  assert.strictEqual(n.special.beomgyu, true);
+  assert.ok(n.awardedQuestions.SC101 && n.history.length === 1, "awardedQuestions·history 보존");
+  /* 두 기기: 한쪽은 s3_yeonjun 2조각, 다른 쪽은 s4_hueningkai 3조각 + 여분 중복 2 → 새 카드도 병합 보존 */
+  const a = { v: 2, rev: 1, pieces: Object.assign({}, oldPieces, { s3_yeonjun: 2 }), dup: {}, dupSeq: {}, special: {},
+    awardedQuestions: { SC401: { member: "yeonjun", card: "s3_yeonjun", at: 2 } }, history: [{ code: "SC401", card: "s3_yeonjun", at: 2 }] };
+  const b = { v: 2, rev: 1, pieces: Object.assign({}, oldPieces, { s4_hueningkai: 3 }), dup: { s4_hueningkai: 2 }, dupSeq: { s4_hueningkai: 1 }, special: {},
+    awardedQuestions: {}, history: [] };
+  const m = Core.mergePoca(a, b);
+  assert.strictEqual(m.pieces.s3_yeonjun, 2, "s3 카드 조각 병합");
+  assert.strictEqual(m.pieces.s4_hueningkai, 3, "s4 카드 조각 병합");
+  assert.strictEqual(m.dup.s4_hueningkai, 2, "s4 여분 중복");
+  assert.strictEqual(m.pieces.beomgyu, 4, "기존 시즌 1 유지");
+  assert.strictEqual(m.completedCount, 10, "완성 10장 유지");
+  /* 빈 상태(서버에 새 카드 키 없음)와 병합해도 새 카드 유실 없음 */
+  const withEmpty = Core.mergePoca(m, Core.emptyDoc().poca);
+  assert.strictEqual(withEmpty.pieces.s4_hueningkai, 3);
+  assert.strictEqual(withEmpty.pieces.s3_yeonjun, 2);
+  assert.strictEqual(withEmpty.completedCount, 10);
+  /* 새 카드 4/4 완성분이 합쳐지면 completedCount 11 로 재계산 */
+  const m2 = Core.mergePoca(m, { v: 2, rev: 1, pieces: { s3_yeonjun: 4 }, dup: {}, dupSeq: {}, special: {}, awardedQuestions: {}, history: [] });
+  assert.strictEqual(m2.completedCount, 11, "새 시즌 카드 완성 시 completedCount 11");
+});
+
 /* ── 2. 공부 시간 max + reset_seq 우선 ── */
 test("time: total_seconds 최댓값 · reset_seq 높은 쪽이 bucket 유지 (오래된 기기가 리셋을 되돌리지 않음)", () => {
   const local = { v: 1, total_seconds: 1200, bucket_seconds: 30, reset_seq: 2, spent_seq: 2, last_active: 500, updated_at: 1000 };

@@ -865,7 +865,9 @@
   };
   var POCA_CARD_IDS = [
     "beomgyu", "taehyun", "soobin", "yeonjun", "hueningkai",
-    "s2_beomgyu", "s2_taehyun", "s2_soobin", "s2_yeonjun", "s2_hueningkai"
+    "s2_beomgyu", "s2_taehyun", "s2_soobin", "s2_yeonjun", "s2_hueningkai",
+    "s3_beomgyu", "s3_taehyun", "s3_soobin", "s3_yeonjun", "s3_hueningkai",
+    "s4_beomgyu", "s4_taehyun", "s4_soobin", "s4_yeonjun", "s4_hueningkai"
   ];
   var HISTORY_MAX = 120;
   var PER_CARD = 4;

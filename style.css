@@ -761,6 +761,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
 }
 .poca-season-chip.s1 { background: linear-gradient(135deg, #38bdf8, #1d4ed8); }
 .poca-season-chip.s2 { background: linear-gradient(135deg, #f43f5e, #a855f7 55%, #f59e0b); }
+.poca-season-chip.s3 { background: linear-gradient(135deg, #86efac, #22c55e 55%, #0d9488); }
+.poca-season-chip.s4 { background: linear-gradient(135deg, #4c1d95, #a855f7 55%, #f472b6); }
 .poca-season-chip.mini { font-size: 8px; padding: 0 4px; }
 .poca-art .poca-season-chip { position: absolute; left: 6px; bottom: 6px; z-index: 4; }
 
@@ -781,7 +783,8 @@ label.crit.checked { border-color: var(--accent); background: var(--accent-soft)
   font-size: 11px; font-weight: 800; line-height: 1.45;
 }
 
-.poca-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0 0 8px; }
+.poca-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin: 0 0 8px; }
+.poca-tab[data-season="all"] { grid-column: 1 / -1; }
 .poca-tab {
   display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0;
   padding: 5px 6px; border-radius: 11px; border: 1.5px solid var(--line);

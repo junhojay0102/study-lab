@@ -1,16 +1,19 @@
-/*! study-lab · 🃏 투바투 포카 조각 뽑기 + 포카 바인더(도감) — 시즌 2(7TH YEAR) + 스페셜 홀로그램
+/*! study-lab · 🃏 투바투 포카 조각 뽑기 + 포카 바인더(도감) — 시즌 1~4(20장) + 스페셜 홀로그램
  *  의존: 없음(자체 완결) — app.js(홈 진입 카드), study.js(정답 지급)가 window.Poca를 호출한다.
  *  - 저장: localStorage "study_lab_poca_v1" — english/vocab.html(함보카)과 정확히 같은 스키마를 공유한다.
  *      v2 = { v:2, pieces:{cardId:0..4}, dup:{cardId:n}, special:{cardId:true},
  *             awardedQuestions:{CODE:{member,card,season,at}}, completedCount, history }
  *      · v1({v:1, pieces:{beomgyu:n,...}})은 normalize()에서 자동 마이그레이션:
  *        n>4 초과분은 dup(여분 중복 조각)으로 보존 → 기존 진행도 100% 유지.
- *  - 바인더 총 10장:
- *      시즌 1 · Perfect Storm (휴닝카이 핑머)      5장 — card id = beomgyu · taehyun · soobin · yeonjun · hueningkai
- *      시즌 2 · 7TH YEAR (가시덤불에 잠시 바람이 멈췄을 때) 5장 — card id = s2_beomgyu · s2_taehyun · s2_soobin · s2_yeonjun · s2_hueningkai
+ *  - 바인더 총 20장(4시즌 × 5멤버):
+ *      시즌 1 · Perfect Storm (휴닝카이 핑머)                5장 — card id = beomgyu · taehyun · soobin · yeonjun · hueningkai
+ *      시즌 2 · 7TH YEAR (가시덤불에 잠시 바람이 멈췄을 때)    5장 — card id = s2_beomgyu · s2_taehyun · s2_soobin · s2_yeonjun · s2_hueningkai
+ *      시즌 3 · STAR 2019 (데뷔 초 아기 투바투)               5장 — card id = s3_beomgyu · s3_taehyun · s3_soobin · s3_yeonjun · s3_hueningkai
+ *      시즌 4 · LULLABY (TEMPTATION 'Lullaby' · 연준 NO LABELS 새깅룩) 5장 — card id = s4_beomgyu · s4_taehyun · s4_soobin · s4_yeonjun · s4_hueningkai
  *  - 멤버 확률(합 100%): 범규 40%(N) · 태현 25%(N+) · 수빈 20%(R) · 연준 10%(SR) · 휴닝카이 5%(SSR)
- *      → 먼저 멤버를 뽑고, 그 멤버의 시즌 1 / 시즌 2 중 하나를 고른다(pickSeason):
- *        한쪽 시즌만 미완성이면 그 미완성 시즌 70% · 완성 쪽 30%, 둘 다 완성이거나 둘 다 미완성이면 50/50.
+ *      → 먼저 멤버를 뽑고, 그 멤버의 시즌 1~4 중 하나를 고른다(pickSeason):
+ *        미완성 시즌 가중치 1.0(10) · 완성 시즌 가중치 0.3(3) 으로 합 100 정규화.
+ *        예) 3개 미완성 + 1개 완성 ≈ 미완성 각 30% · 완성 10%, 전부 미완성·전부 완성이면 25%씩 균등.
  *  - 같은 카드 4조각 = 포카 1장 완성.
  *      · 완성 카드의 조각이 또 나오면 dup(여분 중복 조각) +1.
  *      · ✨ 스페셜 홀로그램 업그레이드: 완성 카드 dup 4개 소모 → special:true 영구 적용
@@ -39,10 +42,12 @@
 
   const SEASONS = [
     { id: "s1", tag: "S1", label: "시즌 1", title: "Perfect Storm", sub: "휴닝카이 핑머", imgPrefix: "", idPrefix: "" },
-    { id: "s2", tag: "S2", label: "시즌 2", title: "7TH YEAR", sub: "가시덤불에 잠시 바람이 멈췄을 때", imgPrefix: "s2-", idPrefix: "s2_" }
+    { id: "s2", tag: "S2", label: "시즌 2", title: "7TH YEAR", sub: "가시덤불에 잠시 바람이 멈췄을 때", imgPrefix: "s2-", idPrefix: "s2_" },
+    { id: "s3", tag: "S3", label: "시즌 3", title: "STAR 2019", sub: "데뷔 초 아기 투바투 · The Dream Chapter: STAR (CROWN)", imgPrefix: "s3-", idPrefix: "s3_" },
+    { id: "s4", tag: "S4", label: "시즌 4", title: "LULLABY", sub: "섹시/다크 · TEMPTATION 'Lullaby' (연준: NO LABELS 새깅룩)", imgPrefix: "s4-", idPrefix: "s4_" }
   ];
 
-  /* 카드 10장 — 시즌 1 5장(기존 id 그대로) → 시즌 2 5장 */
+  /* 카드 20장 — 시즌 1~4 각 5장 (시즌 1 id는 기존 그대로) */
   const CARDS = [];
   SEASONS.forEach((sea) => {
     MEMBERS.forEach((m) => {
@@ -69,8 +74,8 @@
     return null;
   }
   function cardOf(memberId, season) {
-    const sea = season === "s2" ? "s2" : "s1";
-    return cardById((sea === "s2" ? "s2_" : "") + memberId);
+    const sea = seasonById(season) || SEASONS[0];
+    return cardById(sea.idPrefix + memberId);
   }
   function seasonById(id) {
     for (let i = 0; i < SEASONS.length; i++) if (SEASONS[i].id === id) return SEASONS[i];
@@ -107,7 +112,7 @@
   let layer = null;        // null | "binder" | "zoom" | "award" | "exchange"
   let zoomId = null;       // 확대 중인 카드 id
   let awardRes = null;     // 마지막 획득 결과
-  let seasonFilter = "all"; // 바인더 탭: "all" | "s1" | "s2"
+  let seasonFilter = "all"; // 바인더 탭: "all" | 시즌 id(s1~s4)
   let flash = null;        // 바인더 상단 1회 안내(교환/업그레이드 결과)
   let exResult = null;     // 교환 창에서 방금 교환한 결과(창을 직접 닫을 때까지 유지)
 
@@ -245,25 +250,43 @@
     return MEMBERS[MEMBERS.length - 1];
   }
 
-  /* 시즌 선택 — 멤버를 뽑은 뒤 시즌 1/2 중 하나.
-   *  한쪽 시즌만 미완성이면 그 시즌 70% · 완성 쪽 30% (미완성 도감을 먼저 채우도록)
-   *  둘 다 완성이거나 둘 다 미완성이면 50/50. */
-  function seasonBias(st, memberId) {
-    const d1 = isComplete(st, cardOf(memberId, "s1")), d2 = isComplete(st, cardOf(memberId, "s2"));
-    let pS2 = 0.5;
-    if (!d1 && d2) pS2 = 0.3;       // 시즌 1 미완성 → 시즌 1 70%
-    else if (d1 && !d2) pS2 = 0.7;  // 시즌 2 미완성 → 시즌 2 70%
-    return pS2;
+  /* 시즌 선택 — 멤버를 뽑은 뒤 시즌 1~4 중 하나.
+   *  미완성 시즌 weight 10(1.0) · 완성 시즌 weight 3(0.3) → 총합으로 정규화(미완성 도감을 먼저 채우도록).
+   *  rand ∈ [0,1) → 0~99 정수 눈금을 누적 가중치 경계(floor(cum*100/total))로 나눈다.
+   *  오라클 hyp_score_sync.py(draw_piece) 와 정확히 같은 정수 계산을 쓴다. */
+  const SEASON_W_INCOMPLETE = 10;
+  const SEASON_W_COMPLETE = 3;
+  function seasonWeights(st, memberId) {
+    return SEASONS.map((sea) => ({
+      id: sea.id,
+      w: isComplete(st, cardOf(memberId, sea.id)) ? SEASON_W_COMPLETE : SEASON_W_INCOMPLETE
+    }));
+  }
+  function seasonBounds(ws) {
+    let total = 0;
+    for (let i = 0; i < ws.length; i++) total += ws[i].w;
+    const bounds = [];
+    let cum = 0;
+    for (let i = 0; i < ws.length; i++) {
+      cum += ws[i].w;
+      bounds.push(i === ws.length - 1 ? 100 : Math.floor(cum * 100 / total));
+    }
+    return bounds;
   }
   function pickSeason(st, memberId, rand) {
-    const pS2 = seasonBias(st, memberId);
-    const pS1 = Math.round((1 - pS2) * 100);   // 시즌 1 확률(%): 50 또는 70/30
-    /* rand ∈ [0,1) → 0~99 정수 눈금: [0, pS1) → 시즌 1, [pS1, 100) → 시즌 2 (50/50이면 0.5 미만 = 시즌 1) */
-    return Math.floor(clampRand(rand) * 100) < pS1 ? "s1" : "s2";
+    const ws = seasonWeights(st, memberId);
+    const bounds = seasonBounds(ws);
+    const roll = Math.floor(clampRand(rand) * 100);
+    for (let i = 0; i < ws.length; i++) if (roll < bounds[i]) return ws[i].id;
+    return ws[ws.length - 1].id;
   }
   function seasonProb(st, memberId) {
-    const s2 = seasonBias(st, memberId);
-    return { s1: Math.round((1 - s2) * 100), s2: Math.round(s2 * 100) };
+    const ws = seasonWeights(st, memberId);
+    const bounds = seasonBounds(ws);
+    const out = {};
+    let prev = 0;
+    for (let i = 0; i < ws.length; i++) { out[ws[i].id] = bounds[i] - prev; prev = bounds[i]; }
+    return out;
   }
   function drawCard(randMember, randSeason) {
     const st = state();
@@ -474,23 +497,23 @@
       const m = memberById(h.member);
       if (!m) return "";
       const card = cardById(h.card);
-      const tag = card ? card.seasonTag : (h.season === "s2" ? "S2" : "S1");
+      const sea = card ? seasonById(card.season) : seasonById(h.season);
+      const tag = card ? card.seasonTag : (sea ? sea.tag : "S1");
+      const chipCls = sea ? sea.id : "s1";
       let mark = "";
       if (h.type === "special") mark = `<span class="poca-hist-done">★ 스페셜</span>`;
       else if (h.type === "exchange") mark = `<span class="poca-hist-done">🔁 교환</span>`;
       else if (h.duplicate) mark = `<span class="poca-hist-done">여분 +1</span>`;
       else if (h.completed) mark = `<span class="poca-hist-done">🎊 완성</span>`;
-      return `<li class="g-${m.cls}"><span class="poca-season-chip ${tag === "S2" ? "s2" : "s1"} mini">${esc(tag)}</span><span class="poca-hist-code">${esc(h.type === "exchange" || h.type === "special" ? "" : (h.code || ""))}</span><span class="poca-hist-name">${esc(m.name)}</span><span class="poca-grade-badge g-${m.cls} mini">${esc(m.grade)}</span>${mark}</li>`;
+      return `<li class="g-${m.cls}"><span class="poca-season-chip ${chipCls} mini">${esc(tag)}</span><span class="poca-hist-code">${esc(h.type === "exchange" || h.type === "special" ? "" : (h.code || ""))}</span><span class="poca-hist-name">${esc(m.name)}</span><span class="poca-grade-badge g-${m.cls} mini">${esc(m.grade)}</span>${mark}</li>`;
     }).join("");
     return `<div class="poca-history"><div class="poca-history-title">📜 최근 뽑은 조각</div><ul class="poca-hist-list">${items}</ul></div>`;
   }
 
   function tabsHTML(st) {
-    const defs = [
-      { id: "all", label: "전체 (10)" },
-      { id: "s1", label: "시즌 1 · Perfect Storm (5)" },
-      { id: "s2", label: "시즌 2 · 7TH YEAR (5)" }
-    ];
+    const defs = [{ id: "all", label: `전체 (${CARDS.length})` }].concat(SEASONS.map((sea) => ({
+      id: sea.id, label: `${sea.label} · ${sea.title} (${seasonCards(sea.id).length})`
+    })));
     return `<div class="poca-tabs" role="tablist" aria-label="시즌별 보기">` + defs.map((d) => {
       const on = seasonFilter === d.id;
       const done = completedIn(st, d.id), sp = specialIn(st, d.id);
@@ -523,7 +546,7 @@
       <div class="modal poca-binder" role="dialog" aria-modal="true" aria-label="포카 바인더">
         <div class="poca-head">
           <div class="poca-head-main">
-            <div class="poca-kicker">TXT POCA BINDER · 시즌 1 + 시즌 2</div>
+            <div class="poca-kicker">TXT POCA BINDER · 시즌 1 ~ 시즌 4</div>
             <h3>🃏 포카 바인더</h3>
           </div>
           <button type="button" class="ask-close poca-x" data-poca-action="close" aria-label="바인더 닫기">✕</button>
@@ -542,7 +565,7 @@
         ${ticketBlockHTML()}
         ${flashHtml}
         ${tabsHTML(st)}
-        <p class="poca-rule">문제를 처음 맞히면 확률에 따라 <b>조각 1개</b>! 멤버를 먼저 뽑고(<b>범규 40%</b>·태현 25%·수빈 20%·연준 10%·휴닝카이 5%) 그 멤버의 <b>시즌 1 / 시즌 2</b>를 고른다 — 한쪽만 미완성이면 그 시즌 <b>70%</b>, 둘 다 같으면 <b>50/50</b>. 같은 카드 <b>4조각</b>을 모으면 완성! 완성 카드에 조각이 더 나오면 <b>여분 중복</b>으로 쌓여(4개 → ✨ 스페셜 업그레이드 or 🔁 교환).</p>
+        <p class="poca-rule">문제를 처음 맞히면 확률에 따라 <b>조각 1개</b>! 멤버를 먼저 뽑고(<b>범규 40%</b>·태현 25%·수빈 20%·연준 10%·휴닝카이 5%) 그 멤버의 <b>시즌 1~4</b> 중 하나를 고른다 — <b>미완성 시즌 1.0 : 완성 시즌 0.3</b> 가중치로 정규화(전부 미완성·전부 완성이면 <b>25%씩</b>). 같은 카드 <b>4조각</b>을 모으면 완성! 완성 카드에 조각이 더 나오면 <b>여분 중복</b>으로 쌓여(4개 → ✨ 스페셜 업그레이드 or 🔁 교환).</p>
         <div class="poca-grid">${shown.map((c) => cardHTML(st, c)).join("")}</div>
         ${exchangePanelHTML(st)}
         ${historyHTML(st)}
@@ -723,7 +746,7 @@
     const sub = `완성 ${done}/${CARDS.length}장${sp ? ` · ★${sp}` : ""} · 조각 ${total}개 · 국어·과학 ${earned.main}/${qTotal}${earned.bonus ? ` · 영어 ${earned.bonus}개` : ""}`;
     return `<button type="button" class="poca-entry" data-poca-action="open" aria-label="포카 바인더 열기 — 완성 ${done}장, 스페셜 ${sp}장, 모은 조각 ${total}개">`
       + `<span class="poca-entry-ico" aria-hidden="true">🃏</span>`
-      + `<span class="poca-entry-main"><b>포카 바인더 <span class="poca-entry-tag">TXT</span><span class="poca-entry-tag s2">S2</span></b><span class="poca-entry-sub">${esc(sub)}</span></span>`
+      + `<span class="poca-entry-main"><b>포카 바인더 <span class="poca-entry-tag">TXT</span><span class="poca-entry-tag s2">S1–S4</span></b><span class="poca-entry-sub">${esc(sub)}</span></span>`
       + `<span class="poca-entry-go">열기 →</span>`
       + `</button>`;
   }
@@ -825,7 +848,8 @@
       else toast("완성 카드만 스페셜 업그레이드할 수 있어.");
       return;
     }
-    flash = `✨ ${res.name} ${res.season === "s2" ? "S2" : "S1"} 스페셜 홀로그램 업그레이드 완료! (여분 중복 ${res.dupLeft}개 남음)`;
+    const sea = seasonById(res.season);
+    flash = `✨ ${res.name} ${sea ? sea.tag : "S1"} 스페셜 홀로그램 업그레이드 완료! (여분 중복 ${res.dupLeft}개 남음)`;
     toast(`✨ ${res.name} 스페셜 홀로그램 업그레이드 완료!`);
     openZoom(cardId, true);
   }
@@ -866,7 +890,7 @@
     if (act === "card") { onCard(el.getAttribute("data-m")); return; }
     if (act === "season") {
       const s = el.getAttribute("data-season");
-      seasonFilter = (s === "s1" || s === "s2") ? s : "all";
+      seasonFilter = seasonById(s) ? s : "all";
       flash = null;
       renderLayer();
       return;
@@ -904,7 +928,7 @@
     normalize: normalize,
     drawMember: drawMember,
     pickSeason: pickSeason,
-    seasonBias: seasonBias,
+    seasonWeights: seasonWeights,
     seasonProb: seasonProb,
     drawCard: drawCard,
     award: award,
