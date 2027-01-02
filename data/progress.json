@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:05:52.546Z",
+  "updated_at": "2027-01-02T10:05:55.505Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9628,
-    "bucket_seconds": 467,
+    "total_seconds": 9631,
+    "bucket_seconds": 470,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884350851,
-    "updated_at": 1798884351729,
+    "last_active": 1798884354792,
+    "updated_at": 1798884354874,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 211,
+      "vocab_actions": 212,
       "discarded_seconds": 645,
       "discarded_events": 35,
-      "last_action_at": 1798884351729,
+      "last_action_at": 1798884354874,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4276,6 +4276,15 @@
         "lapses": 0,
         "last": 1798884351723,
         "due": 1798884951723
+      },
+      "d27-30": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884354871,
+        "due": 1798884954871
       }
     },
     "customSets": [],
@@ -4290,11 +4299,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 343,
+      "answered": 344,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798884351729,
+      "updatedAt": 1798884354874,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4342,9 +4351,9 @@
           "d27-39",
           "d27-40"
         ],
-        "idx": 29,
+        "idx": 30,
         "correct": 4,
-        "wrong": 25,
+        "wrong": 26,
         "wrongIds": [
           "d27-03",
           "d27-04",
@@ -4370,12 +4379,13 @@
           "d27-26",
           "d27-27",
           "d27-28",
-          "d27-29"
+          "d27-29",
+          "d27-30"
         ],
-        "total": 29
+        "total": 30
       }
     },
-    "updatedAt": 1798884350354
+    "updatedAt": 1798884351746
   },
   "listStars": {
     "v": 1,
