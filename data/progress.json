@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:09:25.589Z",
+  "updated_at": "2027-01-02T10:09:31.413Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9774,
-    "bucket_seconds": 613,
+    "total_seconds": 9780,
+    "bucket_seconds": 619,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884562991,
-    "updated_at": 1798884563085,
+    "last_active": 1798884568815,
+    "updated_at": 1798884568951,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 245,
+      "vocab_actions": 246,
       "discarded_seconds": 646,
       "discarded_events": 36,
-      "last_action_at": 1798884563085,
+      "last_action_at": 1798884568951,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4456,6 +4456,15 @@
         "lapses": 0,
         "last": 1798884563081,
         "due": 1799008962778.4954
+      },
+      "d28-10": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884568949,
+        "due": 1798885168949
       }
     },
     "customSets": [],
@@ -4470,11 +4479,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 377,
+      "answered": 378,
       "correct": 168
     },
     "activeSession": {
-      "updatedAt": 1798884563085,
+      "updatedAt": 1798884568951,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4536,9 +4545,9 @@
           "d28-39",
           "d28-40"
         ],
-        "idx": 23,
+        "idx": 24,
         "correct": 3,
-        "wrong": 20,
+        "wrong": 21,
         "wrongIds": [
           "d27-03",
           "d27-04",
@@ -4559,12 +4568,13 @@
           "d28-05",
           "d28-06",
           "d28-07",
-          "d28-08"
+          "d28-08",
+          "d28-10"
         ],
-        "total": 23
+        "total": 24
       }
     },
-    "updatedAt": 1798884563354
+    "updatedAt": 1798884569354
   },
   "listStars": {
     "v": 1,
