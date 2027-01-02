@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:05:57.596Z",
+  "updated_at": "2027-01-02T10:06:02.542Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9631,
-    "bucket_seconds": 470,
+    "total_seconds": 9639,
+    "bucket_seconds": 478,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884354792,
-    "updated_at": 1798884354874,
+    "last_active": 1798884361672,
+    "updated_at": 1798884362379,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 212,
+      "vocab_actions": 215,
       "discarded_seconds": 645,
       "discarded_events": 35,
-      "last_action_at": 1798884354874,
+      "last_action_at": 1798884362379,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4285,6 +4285,33 @@
         "lapses": 0,
         "last": 1798884354871,
         "due": 1798884954871
+      },
+      "d27-31": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884357911,
+        "due": 1798884957911
+      },
+      "d27-32": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884359869,
+        "due": 1798884959869
+      },
+      "d27-33": {
+        "state": 1,
+        "S": 0.4072,
+        "D": 7.2102,
+        "reps": 1,
+        "lapses": 0,
+        "last": 1798884362376,
+        "due": 1798884962376
       }
     },
     "customSets": [],
@@ -4299,11 +4326,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 344,
+      "answered": 347,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798884354874,
+      "updatedAt": 1798884362379,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4351,9 +4378,9 @@
           "d27-39",
           "d27-40"
         ],
-        "idx": 30,
+        "idx": 33,
         "correct": 4,
-        "wrong": 26,
+        "wrong": 29,
         "wrongIds": [
           "d27-03",
           "d27-04",
@@ -4380,12 +4407,15 @@
           "d27-27",
           "d27-28",
           "d27-29",
-          "d27-30"
+          "d27-30",
+          "d27-31",
+          "d27-32",
+          "d27-33"
         ],
-        "total": 30
+        "total": 33
       }
     },
-    "updatedAt": 1798884355354
+    "updatedAt": 1798884360354
   },
   "listStars": {
     "v": 1,
