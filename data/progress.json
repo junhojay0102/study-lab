@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T04:31:18.554Z",
+  "updated_at": "2027-01-02T09:10:42.359Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -14,31 +14,61 @@
       "s2_taehyun": 4,
       "s2_soobin": 4,
       "s2_yeonjun": 4,
-      "s2_hueningkai": 4
+      "s2_hueningkai": 4,
+      "s3_beomgyu": 4,
+      "s3_taehyun": 1,
+      "s3_soobin": 0,
+      "s3_yeonjun": 0,
+      "s3_hueningkai": 0,
+      "s4_beomgyu": 0,
+      "s4_taehyun": 0,
+      "s4_soobin": 0,
+      "s4_yeonjun": 0,
+      "s4_hueningkai": 0
     },
     "dup": {
-      "beomgyu": 9,
-      "taehyun": 1,
-      "soobin": 1,
-      "yeonjun": 1,
-      "hueningkai": 1,
-      "s2_beomgyu": 3,
-      "s2_taehyun": 1,
-      "s2_soobin": 3,
+      "beomgyu": 0,
+      "taehyun": 0,
+      "soobin": 0,
+      "yeonjun": 0,
+      "hueningkai": 0,
+      "s2_beomgyu": 0,
+      "s2_taehyun": 0,
+      "s2_soobin": 0,
       "s2_yeonjun": 1,
-      "s2_hueningkai": 0
+      "s2_hueningkai": 0,
+      "s3_beomgyu": 0,
+      "s3_taehyun": 0,
+      "s3_soobin": 0,
+      "s3_yeonjun": 0,
+      "s3_hueningkai": 0,
+      "s4_beomgyu": 0,
+      "s4_taehyun": 0,
+      "s4_soobin": 0,
+      "s4_yeonjun": 0,
+      "s4_hueningkai": 0
     },
     "dupSeq": {
-      "beomgyu": 20,
-      "taehyun": 6,
-      "soobin": 6,
-      "yeonjun": 1,
-      "hueningkai": 1,
-      "s2_beomgyu": 14,
-      "s2_taehyun": 11,
-      "s2_soobin": 3,
+      "beomgyu": 23,
+      "taehyun": 7,
+      "soobin": 7,
+      "yeonjun": 2,
+      "hueningkai": 2,
+      "s2_beomgyu": 15,
+      "s2_taehyun": 12,
+      "s2_soobin": 5,
       "s2_yeonjun": 1,
-      "s2_hueningkai": 0
+      "s2_hueningkai": 0,
+      "s3_beomgyu": 0,
+      "s3_taehyun": 0,
+      "s3_soobin": 0,
+      "s3_yeonjun": 0,
+      "s3_hueningkai": 0,
+      "s4_beomgyu": 0,
+      "s4_taehyun": 0,
+      "s4_soobin": 0,
+      "s4_yeonjun": 0,
+      "s4_hueningkai": 0
     },
     "special": {},
     "awardedQuestions": {
@@ -577,8 +607,132 @@
         "at": 1798863837890
       }
     },
-    "completedCount": 10,
+    "completedCount": 11,
     "history": [
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "taehyun",
+        "card": "s3_taehyun",
+        "season": "s3",
+        "grade": "N+",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "soobin",
+            "n": 1
+          },
+          {
+            "card": "yeonjun",
+            "n": 1
+          },
+          {
+            "card": "hueningkai",
+            "n": 1
+          },
+          {
+            "card": "s2_taehyun",
+            "n": 1
+          }
+        ],
+        "at": 1798881040003
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "s3_beomgyu",
+        "season": "s3",
+        "grade": "N",
+        "total": 4,
+        "progress": 4,
+        "completed": true,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "s2_soobin",
+            "n": 2
+          },
+          {
+            "card": "beomgyu",
+            "n": 1
+          },
+          {
+            "card": "taehyun",
+            "n": 1
+          }
+        ],
+        "at": 1798881039118
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "s3_beomgyu",
+        "season": "s3",
+        "grade": "N",
+        "total": 3,
+        "progress": 3,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "s2_beomgyu",
+            "n": 3
+          },
+          {
+            "card": "s2_soobin",
+            "n": 1
+          }
+        ],
+        "at": 1798881037959
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "s3_beomgyu",
+        "season": "s3",
+        "grade": "N",
+        "total": 2,
+        "progress": 2,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "beomgyu",
+            "n": 4
+          }
+        ],
+        "at": 1798881037517
+      },
+      {
+        "type": "exchange",
+        "code": "교환",
+        "member": "beomgyu",
+        "card": "s3_beomgyu",
+        "season": "s3",
+        "grade": "N",
+        "total": 1,
+        "progress": 1,
+        "completed": false,
+        "duplicate": false,
+        "dup": 0,
+        "deducted": [
+          {
+            "card": "beomgyu",
+            "n": 4
+          }
+        ],
+        "at": 1798881036850
+      },
       {
         "code": "KR308",
         "member": "beomgyu",
