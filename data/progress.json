@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated_at": "2027-01-02T10:06:44.974Z",
+  "updated_at": "2027-01-02T10:06:50.416Z",
   "poca": {
     "v": 2,
     "rev": 1,
@@ -2129,19 +2129,19 @@
   },
   "time": {
     "v": 1,
-    "total_seconds": 9669,
-    "bucket_seconds": 508,
+    "total_seconds": 9676,
+    "bucket_seconds": 515,
     "reset_seq": 1,
     "spent_seq": 1,
-    "last_active": 1798884401543,
-    "updated_at": 1798884401616,
+    "last_active": 1798884408281,
+    "updated_at": 1798884408358,
     "proof": {
       "sci_actions": 75,
       "kor_actions": 26,
-      "vocab_actions": 223,
+      "vocab_actions": 224,
       "discarded_seconds": 646,
       "discarded_events": 36,
-      "last_action_at": 1798884401616,
+      "last_action_at": 1798884408358,
       "idle_cap_s": 90,
       "version": 2
     }
@@ -4044,13 +4044,13 @@
         "due": 1798964223679.696
       },
       "d27-04": {
-        "state": 1,
-        "S": 0.4072,
-        "D": 7.2102,
-        "reps": 1,
-        "lapses": 0,
-        "last": 1798796832331,
-        "due": 1798797432331
+        "state": 3,
+        "S": 0.2557116477279654,
+        "D": 9.198653481986167,
+        "reps": 2,
+        "lapses": 1,
+        "last": 1798884408355,
+        "due": 1798885008355
       },
       "d27-05": {
         "state": 1,
@@ -4389,11 +4389,11 @@
       "flashShowEx": false
     },
     "stats": {
-      "answered": 355,
+      "answered": 356,
       "correct": 165
     },
     "activeSession": {
-      "updatedAt": 1798884401616,
+      "updatedAt": 1798884408359,
       "data": {
         "v": 1,
         "mode": "flash",
@@ -4455,16 +4455,17 @@
           "d28-39",
           "d28-40"
         ],
-        "idx": 1,
+        "idx": 2,
         "correct": 0,
-        "wrong": 1,
+        "wrong": 2,
         "wrongIds": [
-          "d27-03"
+          "d27-03",
+          "d27-04"
         ],
-        "total": 1
+        "total": 2
       }
     },
-    "updatedAt": 1798884398354
+    "updatedAt": 1798884408376
   },
   "listStars": {
     "v": 1,
